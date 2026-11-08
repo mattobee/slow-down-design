@@ -1,0 +1,17 @@
+{
+  "name": "slow-down-design",
+  "description": "Agent skills to help you slow down and think.",
+  "owner": {
+    "name": "Matt Obee",
+    "url": "https://github.com/mattobee"
+  },
+  "plugins": [
+    {
+      "name": "slow-down-design",
+      "description": "Agent skills to help you slow down and think.",
+      "source": "./",
+      "category": "productivity",
+      "skills": "skills/"
+    }
+  ]
+}

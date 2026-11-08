@@ -1,0 +1,9 @@
+{
+  "name": "slow-down-design",
+  "version": "0.1.0",
+  "description": "Agent skills to help you slow down and think.",
+  "author": {
+    "name": "Matt Obee",
+    "url": "https://github.com/mattobee"
+  }
+}
