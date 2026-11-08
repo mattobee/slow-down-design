@@ -6,39 +6,39 @@ license: MIT
 
 # Checking what exists
 
-You cannot see the whole codebase, so the near-duplicate is the easy thing to write. This looks first. If nothing comparable turns up, carry on and say nothing.
+You cannot see the whole codebase, so writing a second version of something by accident is easy. Search before writing. If nothing comparable turns up, carry on and say nothing.
 
 ## Search
 
-Search before writing, not after. A second implementation is cheap to create and expensive to own, because the two drift and the bug gets fixed in one of them.
+A second implementation is cheap to write and expensive to own: the two drift apart, and a bug gets fixed in one of them.
 
 Three passes, in this order, stopping at the first that finds something:
 
-1. **Name.** Grep for the thing's likely names, including the words a different author would have chosen. A date formatter may be `formatDate`, `toDisplayDate`, `humanizeDate` or `prettyDate`.
+1. **Name.** Grep for the names it might have, including ones a different author would have picked. A date formatter may be `formatDate`, `toDisplayDate`, `humanizeDate` or `prettyDate`.
 2. **Shape.** Grep for the signature or the call site rather than the name: the argument types, the returned shape, the route pattern, the table name.
-3. **Neighbourhood.** List the directory where this would belong and read its index or barrel file. Conventions cluster, so the answer is usually filed next to where you were about to write.
+3. **Neighbourhood.** List the directory where this would belong and read its index or barrel file. Related code tends to sit together, so it is often in the directory you were about to write in.
 
-Check the dependency manifest too. A package already installed often carries the thing, and adding a second library to do what an installed one does is the same duplication one level up.
+Check the dependency manifest too. An installed package may already do this, and adding a second library for it duplicates at the dependency level.
 
 ## When something exists
 
 Use it the way the surrounding code uses it. If it almost fits, extend it in place rather than copying it, and say in one line what you changed and why the original shape was not enough.
 
-If it fits badly enough that extending it would distort it, say so and write the new one, naming the existing thing and the difference. That sentence is what stops the next person repeating this search.
+If extending it would distort it, write the new one and name both it and the difference, so the next person does not repeat this search.
 
 ## Output
 
-One line when something exists: what you found, where, and whether you used or extended it. Silence when nothing does. No report of a successful search.
+One line when something exists: what you found, where, and whether you used or extended it. Say nothing when nothing does.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 
-Reuse stops at behaviour. Code that is close in shape but different in validation, error handling, accessibility or security is not the same code, and bending one to serve both is how those protections get dropped from the path that needed them.
+Code that is close in shape but different in validation, error handling, accessibility or security is not interchangeable. Bending one to serve both drops those protections from the path that needed them.
 
 ## Gotchas
 
 - Grepping only the name you would have used. Search the synonyms.
-- Reporting the search when it found nothing. Silence is the output.
+- Reporting the search when it found nothing.
 - Reusing something whose error handling or validation differs from what this path needs.
 - Treating a utility in a different package boundary as reusable when importing across that boundary is not something the project does.

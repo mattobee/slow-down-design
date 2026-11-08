@@ -6,11 +6,11 @@ license: MIT
 
 # Designing for mismatches
 
-A design fits some people and not others, and the ones it does not fit are usually absent from the room it was designed in. This names them while the design is still cheap to change. If the work has no human-facing surface, carry on without comment.
+A design fits some people and not others, and the people it does not fit are rarely present when it is designed. Name them while the design is cheap to change. If the work has no human-facing surface, carry on without comment.
 
 ## Find the mismatches
 
-A mismatch is a gap between what the design assumes and what a person has. Go through these and name the ones this work actually creates. Two or three real mismatches beat a complete list.
+A mismatch is a gap between what the design assumes and what a person has. Go through these and name the ones this work creates. Two or three specific mismatches are more use than a complete list.
 
 - **Sight.** Operated without seeing it, at four times the text size, or with colour carrying no meaning of its own.
 - **Hearing.** Any sound, video or audio cue, and what replaces it.
@@ -22,9 +22,9 @@ A mismatch is a gap between what the design assumes and what a person has. Go th
 
 ## Name the cost
 
-For each mismatch, say what the person cannot do, not that the design is inaccessible. "Cannot complete checkout without a mouse" is actionable. "Poor accessibility" is not. The cost is what makes the fix get prioritised.
+For each mismatch, say what the person cannot do, not that the design is inaccessible. "Cannot complete checkout without a mouse" is actionable. "Poor accessibility" is not. The cost is what gets the fix prioritised.
 
-Then fix the ones you can fix now, in the thing you are building, and say in one line which you could not.
+Fix the ones you can fix in this work, and say in one line which you could not.
 
 ## Output
 
@@ -34,12 +34,12 @@ If this request has already been paused once for a different reason, add one lin
 
 ## Never trade away
 
-Nothing here is a later phase. A keyboard path, a text alternative, a visible focus indicator, a label and an announced error cost less now than after the interface exists, and a mismatch found after release is found by the person it excluded.
+None of this is a later phase. A keyboard path, a text alternative, a visible focus indicator, a label and an announced error all cost less now than after the interface exists.
 
 ## Gotchas
 
 - Naming the standard instead of the person. A criterion number says nothing about who is stuck.
-- Listing every category. Two real mismatches beat seven generic ones.
+- Listing every category when two apply.
 - Describing the problem and building the thing anyway. Fix what is fixable in this work.
-- Treating a mismatch as a permanent condition. Most are situational and most people meet them eventually.
-- Assuming a component library makes this unnecessary. The composition is where it breaks.
+- Treating a mismatch as a permanent condition. Most are situational.
+- Assuming a component library makes this unnecessary. Accessible components still compose into inaccessible pages.

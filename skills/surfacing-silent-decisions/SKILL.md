@@ -6,7 +6,7 @@ license: MIT
 
 # Surfacing silent decisions
 
-Building anything means making dozens of choices nobody asked about. Most do not matter. A few are expensive to reverse and will not be noticed for months. This lists them. If every choice in the work was specified by the user, carry on without comment.
+Building anything means making dozens of choices nobody asked about. Most do not matter. A few are expensive to reverse and will not be noticed for months. List those. If every choice in the work was specified by the user, carry on without comment.
 
 ## Find the decisions
 
@@ -23,26 +23,26 @@ The places they hide:
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once other code and other people depend on it. Something only this file sees is cheap for ever. Anything stored, exported, sent over a network or typed by a user gets expensive fast, and that is where the review time belongs.
+Order the list by what reversing the choice would cost once other code and other people depend on it. Something only this file sees stays cheap. Anything stored, exported, sent over a network or typed by a user gets expensive quickly, so that is where review time should go.
 
-Low-cost choices do not go on the list at all. A list of everything is the same as no list.
+Low-cost choices do not go on the list at all.
 
 ## Output
 
-At most five lines, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Then stop. This reports and changes nothing.
+At most five lines, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. This reports and changes nothing.
 
-Say nothing about the choices the user specified. They already know those.
+Say nothing about choices the user specified.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 
-A silent decision that removed a keyboard path, an error announcement, a label, a validation or an escape from a flow goes on the list regardless of its cost to reverse, because those are the omissions least likely to be noticed by the people reviewing and most likely to be noticed by the people they lock out.
+A silent decision that removed a keyboard path, an error announcement, a label, a validation or an escape from a flow goes on the list regardless of its cost to reverse, because it does not show up in a diff.
 
 ## Gotchas
 
-- Listing what the code does instead of what was chosen. A summary is not this.
+- Listing what the code does instead of what was chosen.
 - Including choices the user specified. Those are not silent.
 - Ordering by how interesting the choice was rather than by cost to reverse.
-- Omitting the omissions. What was left unhandled is the hardest item to see and the most valuable one on the list.
-- Running to twenty lines. Five, or the list gets skimmed and nothing is reviewed.
+- Omitting the omissions. What was left unhandled is the hardest item to see.
+- Running to twenty lines. A long list gets skimmed.

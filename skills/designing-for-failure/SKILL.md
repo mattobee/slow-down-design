@@ -6,27 +6,27 @@ license: MIT
 
 # Designing for failure
 
-Most of the design effort goes on the path where everything works, and the rest is improvised later by whoever is on call. Decide the other states now, while deciding costs a sentence. If the work has no state that can fail, carry on without comment.
+Most of the design effort goes on the path where everything works, and the rest gets improvised later by whoever is on call. Decide the other states now, while each one costs a sentence. If the work has no state that can fail, carry on without comment.
 
 ## The states
 
 Name the behaviour for each of these that applies. One line each, and skip any that cannot happen here rather than writing "not applicable".
 
-- **Empty.** No data yet, first run, nothing matches the filter. Not an error, and the most common state a new feature is seen in.
-- **Loading.** What the person sees while waiting, and at what point the wait needs acknowledging rather than just continuing.
+- **Empty.** No data yet, first run, nothing matches the filter. Not an error, and the state most people see first.
+- **Loading.** What the person sees while waiting, and at what point the wait needs acknowledging.
 - **Slow.** It works but takes ten times longer than expected. Whether anything times out, and what happens to the work in progress if it does.
 - **Partial.** Some of it succeeded. Whether the rest retries, rolls back, or is left for someone to notice.
 - **Cut off.** Signal lost or the process killed mid-write. Whether the data is left consistent.
-- **Denied.** Not signed in, signed in without permission, or the session expired during the action. These are three different states and they need three different messages.
+- **Denied.** Not signed in, signed in without permission, or the session expired during the action. Each one needs a different message.
 - **Failed.** It did not work and will not work by retrying. What the person is told and what they can do next.
 - **Left and came back.** Closed the tab, took a call, or returned an hour later on another device. Whether their input survives and whether they can see where they got to.
 - **Backed out.** Cancelled or changed their mind mid-sequence. Whether a half-made record is left behind.
 
 ## Decide, do not enumerate
 
-A list of states with no decisions attached is a list. Each state needs a behaviour, and where two states can share one behaviour, say so and write it once.
+Each state needs a behaviour, not only a name. Where two states can share one behaviour, say so and write it once.
 
-Pick recovery over notification where the system can act: a retry with backoff beats a message asking the person to try again, because the person cannot do anything the system could not.
+Where the system can recover, recover. A retry with backoff is better than asking the person to try again, since they cannot do anything the system could not.
 
 ## Output
 
@@ -36,13 +36,13 @@ If this request has already been paused once for a different reason, add one lin
 
 ## Never trade away
 
-An error state is not an exemption. Error messages need to be announced to assistive technology, focus needs to move somewhere sensible, and a failure must not leave data in a shape that loses the person's work. Cutting these is the most common way a failure path fails twice.
+An error state is not an exemption. Error messages need to be announced to assistive technology, focus needs to move somewhere sensible, and a failure must not leave data in a shape that loses the person's work.
 
 ## Gotchas
 
-- Treating empty as an error. It is the state most people see first.
+- Treating empty as an error.
 - One message for denied, expired and unauthorised. Three states, three messages.
 - A retry button where an automatic retry would work.
 - An error that is announced visually but not to a screen reader, so the person who cannot see it is told nothing.
 - Listing the states without deciding any of them.
-- Treating the person leaving as an error. Most abandonment is ordinary, and their work should still be there when they return.
+- Treating the person leaving as an error. Their work should still be there when they return.
