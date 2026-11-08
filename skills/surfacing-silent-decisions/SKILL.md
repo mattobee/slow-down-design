@@ -41,8 +41,6 @@ A silent decision that removed a keyboard path, an error announcement, a label, 
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Listing what the code does instead of what was chosen. A summary is not this.
 - Including choices the user specified. Those are not silent.
 - Ordering by how interesting the choice was rather than by cost to reverse.
