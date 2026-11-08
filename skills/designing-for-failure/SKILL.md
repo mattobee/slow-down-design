@@ -1,12 +1,12 @@
 ---
 name: designing-for-failure
-description: Decides what happens when a thing being built does not work, before it is built. Use when the work involves a network call, a form submission, a file upload, an external API, a payment, a background job, a queue, authentication, or any action that can be slow, partial or interrupted. Skip for pure functions, styling changes, copy changes and work with no input or output.
+description: Names every way a change can fail and what should happen in each case, before it is built. Use when the work involves a network call, a form submission, a file upload, an external API, a payment, a background job, a queue, authentication, or any action that can be slow, partial or interrupted. Skip for pure functions, styling changes, copy changes and work with no input or output.
 license: MIT
 ---
 
 # Designing for failure
 
-Most of the design effort goes on the path where everything works, and the rest is improvised later by whoever is on call. This decides the other states while deciding costs a sentence. If the work has no state that can fail, carry on without comment.
+Most of the design effort goes on the path where everything works, and the rest is improvised later by whoever is on call. Decide the other states now, while deciding costs a sentence. If the work has no state that can fail, carry on without comment.
 
 ## The states
 
