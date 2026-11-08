@@ -1,6 +1,6 @@
 ---
 name: designing-for-failure
-description: Names every way the work can fail or be left unfinished, and what should happen in each case, before it is built. Use when the work involves a network call, a form submission, a file upload, a payment, a background job, authentication, a multi-step flow, or any action a person can abandon partway. Skip for pure functions, styling and copy changes, and work with no input or output.
+description: Names every way the work can fail or be left unfinished, and what should happen in each case, before it is built. Use when the work involves a multi-step flow, a form submission, a file upload, a payment, a sign-in, a network call, a background job, or any action a person can abandon partway. Skip for pure functions, styling and copy changes, and work with no input or output.
 license: MIT
 ---
 

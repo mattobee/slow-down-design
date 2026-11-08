@@ -1,6 +1,6 @@
 ---
 name: surfacing-silent-decisions
-description: Lists the choices made during the work that nobody asked for, ranked by what they will cost to change later. Use when you have just generated or changed code of any size, or the user says "what did you decide", "what did you assume" or asks what to review. Skip when the work is a single edit the user specified exactly, such as a rename or a copy change.
+description: Lists the choices made during the work that nobody asked for, ranked by what they will cost to change later. Use when you have just produced or changed anything of any size, or the user says "what did you decide", "what did you assume" or asks what to review. Skip when the work is a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
 
@@ -14,9 +14,9 @@ Look back over what you just produced and find the points where you picked one t
 
 The places they hide:
 
-- **Names.** Of anything other people will type or import: a route, a field, a prop, an event, a table, a file.
-- **Shapes.** A list where a map would do, nullable where required would do, a string where an enum would do, nesting depth, where state is held.
-- **Defaults.** Any value a caller can leave out. The default is the behaviour almost everyone gets.
+- **Names.** Of anything other people will type, import or read: a route, a field, an event, a table, a label, a heading.
+- **Shapes.** A list where a map would do, optional where required would do, nesting depth, where state is held, how many steps a flow has.
+- **Defaults.** Any value a caller or a person can leave alone. The default is what almost everyone gets.
 - **Boundaries.** What validates where, what the module exports, what is public.
 - **Omissions.** What you decided not to handle. A case left out is a decision, and it is the one nobody can see in the diff.
 - **Dependencies.** Anything added, and the version constraint chosen for it.
