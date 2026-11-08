@@ -17,8 +17,8 @@ The places they hide:
 - **Names.** Of anything other people will type, import or read: a route, a field, an event, a table, a label, a heading.
 - **Shapes.** A list where a map would do, optional where required would do, nesting depth, where state is held, how many steps a flow has.
 - **Defaults.** Any value a caller or a person can leave alone. The default is what almost everyone gets.
-- **Boundaries.** What validates where, what the module exports, what is public.
-- **Omissions.** What you decided not to handle. A case left out is a decision, and it is the one nobody can see in the diff.
+- **Boundaries.** What validates where, what is exposed to other people, what is public.
+- **Omissions.** What you decided not to handle. A case left out is a decision, and nothing in the output shows it was left out.
 - **Dependencies.** Anything added, and the version constraint chosen for it.
 
 ## Rank by cost to change
@@ -37,7 +37,7 @@ If this request has already been paused once for a different reason, add one lin
 
 ## Never trade away
 
-A silent decision that removed a keyboard path, an error announcement, a label, a validation or an escape from a flow goes on the list regardless of its cost to reverse, because it does not show up in a diff.
+A silent decision that removed a keyboard path, an error announcement, a label, a validation or an escape from a flow goes on the list regardless of its cost to reverse, because nothing in the output shows it is missing.
 
 ## Gotchas
 

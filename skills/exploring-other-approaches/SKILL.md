@@ -12,7 +12,7 @@ A request usually arrives with a solution already attached. Check whether anothe
 
 State what the request is for in one sentence, as a need rather than a thing. Not "a notification settings page" but "people get emails they did not ask for". Options can only differ if the need is stated without a mechanism inside it.
 
-If the need is not recoverable from the request, the repository or the conversation, ask for it. That is the one question worth stopping for, because every option below depends on it and reading will not supply it.
+If the need is not recoverable from the request, the material you have, or the conversation, ask for it. That is the one question worth stopping for, because every option below depends on it and reading will not supply it.
 
 ## Generate options
 
@@ -31,7 +31,7 @@ At least one of the three must come from 1 to 5. Three variations of one screen 
 
 Three options at most. One line each: what it is, what it costs, what it gives up. Then name the one you would build and why, in one more line. Then build it.
 
-Wait for the user only when the choice would be expensive to reverse, such as a data model, a public interface or anything that changes stored data. A choice that can be redone in an afternoon gets stated, not asked.
+Wait for the user only when the choice would be expensive to reverse, such as a data model, a public interface, a navigation structure, or anything that changes stored data. A choice that can be redone in an afternoon gets stated, not asked.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
@@ -41,7 +41,7 @@ An option is not cheaper for dropping accessibility, security, validation at tru
 
 ## Gotchas
 
-- Rewording one idea three times. If two options would produce the same diff, they are one option.
+- Rewording one idea three times. If two options would lead to the same thing, they are one option.
 - Offering "change nothing" without saying what that costs. Without a cost it reads as a non-answer and gets dismissed.
 - Treating the request's wording as the need. "Add a dashboard" names a mechanism; the need is underneath it.
 - Asking the user to choose in order to look thorough. Pick and build.
