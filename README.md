@@ -4,6 +4,10 @@ Agent skills to help you slow down and think.
 
 Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](https://agentskills.io) format, so they work in any agent that supports it.
 
+## Skills
+
+- [exploring-other-approaches](skills/exploring-other-approaches): offers genuinely different ways to meet a need, including at least one that is not an interface.
+
 ## Install
 
 ### Claude Code
