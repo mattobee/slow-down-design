@@ -17,6 +17,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - The `name` in a skill's frontmatter must match its directory name: lowercase letters, numbers and single hyphens.
 - The `description` says what the skill does and when to use it. Agents use it to decide whether to load the skill.
 - Keep each skill self-contained. Put supporting files inside the skill's own directory.
+- Every skill in `skills/` must be listed in the top-level `README.md`, with a link to its directory. Add, rename or remove the README entry in the same commit as the skill.
 
 ## Manifests
 
@@ -52,6 +53,9 @@ curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-
 
 # Every manifest has the same version
 grep -h '"version"' $(git ls-files '*.json') | sort -u
+
+# Every skill is linked from the README
+find skills -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while read -r d; do grep -q "($d" README.md || echo "missing from README: $d"; done
 ```
 
 ## Commits
