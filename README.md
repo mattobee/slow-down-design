@@ -1,6 +1,6 @@
 # Slow Down Design
 
-A collection of agent skills for thoughtful design and development.
+Agent skills to help you slow down and think.
 
 Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](https://agentskills.io) format, so they work in any agent that supports it.
 
