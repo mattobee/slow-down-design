@@ -1,6 +1,6 @@
 ---
 name: establishing-design-intent
-description: Recovers why a piece of work is being done and restates the problem before anything is built. Use when a request asks for something new to be built and gives no reason or no named user, or states a problem that is really a solution. Skip for bug fixes, refactors, renames, changes to something that exists, and requests that already state the problem and who has it.
+description: Recovers why the work is being done and restates the problem before anything is built. Use when a request asks for something new to be built and gives no reason or no named user, or states a problem that is really a solution. Skip for bug fixes, refactors, renames, changes to something that exists, and requests that already state the problem and who has it.
 license: MIT
 ---
 

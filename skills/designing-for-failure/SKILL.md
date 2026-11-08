@@ -1,6 +1,6 @@
 ---
 name: designing-for-failure
-description: Names every way a change can fail and what should happen in each case, before it is built. Use when the work involves a network call, a form submission, a file upload, an external API, a payment, a background job, a queue, authentication, or any action that can be slow, partial or interrupted. Skip for pure functions, styling changes, copy changes and work with no input or output.
+description: Names every way the work can fail and what should happen in each case, before it is built. Use when the work involves a network call, a form submission, a file upload, an external API, a payment, a background job, a queue, authentication, or any action that can be slow, partial or interrupted. Skip for pure functions, styling changes, copy changes and work with no input or output.
 license: MIT
 ---
 

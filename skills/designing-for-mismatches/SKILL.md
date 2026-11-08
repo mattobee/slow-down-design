@@ -1,6 +1,6 @@
 ---
 name: designing-for-mismatches
-description: Names who a design excludes and what the exclusion costs them, before it is built. Use when the work involves a screen, form, control, flow, chart, table, notification, error message or any content a person reads or operates. Skip for work with no human-facing surface, such as internal utilities, build configuration and data migrations.
+description: Names who the work excludes and what the exclusion costs them, before it is built. Use when the work involves a screen, form, control, flow, chart, table, notification, error message or any content a person reads or operates. Skip for work with no human-facing surface, such as internal utilities, build configuration and data migrations.
 license: MIT
 ---
 
@@ -40,6 +40,6 @@ Nothing here is a later phase. A keyboard path, a text alternative, a visible fo
 
 - Naming the standard instead of the person. A criterion number says nothing about who is stuck.
 - Listing every category. Two real mismatches beat seven generic ones.
-- Describing the problem and building the thing anyway. Fix what is fixable in this change.
+- Describing the problem and building the thing anyway. Fix what is fixable in this work.
 - Treating a mismatch as a permanent condition. Most are situational and most people meet them eventually.
 - Assuming a component library makes this unnecessary. The composition is where it breaks.
