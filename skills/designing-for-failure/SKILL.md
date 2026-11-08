@@ -38,8 +38,6 @@ An error state is not an exemption. Error messages need to be announced to assis
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Treating empty as an error. It is the state most people see first.
 - One message for denied, expired and unauthorised. Three states, three messages.
 - A retry button where an automatic retry would work.

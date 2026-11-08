@@ -38,8 +38,6 @@ Nothing here is a later phase. A keyboard path, a text alternative, a visible fo
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Naming the standard instead of the person. A criterion number says nothing about who is stuck.
 - Listing every category. Two real mismatches beat seven generic ones.
 - Describing the problem and building the thing anyway. Fix what is fixable in this change.

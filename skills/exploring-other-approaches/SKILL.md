@@ -41,8 +41,6 @@ An option is not cheaper for dropping accessibility, security, validation at tru
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Rewording one idea three times. If two options would produce the same diff, they are one option.
 - Offering "change nothing" without saying what that costs. Unpriced, it reads as a non-answer and gets dismissed without examination.
 - Treating the request's wording as the need. "Add a dashboard" names a mechanism, and the need sits underneath it.

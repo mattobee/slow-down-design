@@ -38,8 +38,6 @@ Reuse stops at behaviour. Code that is close in shape but different in validatio
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Grepping only the name you would have used. Search the synonyms.
 - Reporting the search when it found nothing. Silence is the output.
 - Reusing something whose error handling or validation differs from what this path needs.

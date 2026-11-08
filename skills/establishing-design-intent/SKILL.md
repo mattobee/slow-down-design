@@ -40,8 +40,6 @@ A problem statement that names no person is not a problem statement. If the only
 
 ## Gotchas
 
-These are predicted, not yet observed in evals. Revise once there is eval evidence.
-
 - Asking for the reason when a linked ticket states it. Read first.
 - Accepting the request's own words as the problem. A feature name is not a problem.
 - Producing a second restatement that is the first one reworded. If both would lead to the same build, there is only one statement.
