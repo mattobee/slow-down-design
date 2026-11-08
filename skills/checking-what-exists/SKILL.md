@@ -1,14 +1,14 @@
 ---
 name: checking-what-exists
-description: Searches the codebase for an existing implementation before a new one is written. Use when a request asks to add or create a component, helper, utility, hook, type, endpoint, migration, config option or test fixture, or when the user says "write a function that" or "we need a component for". Skip when the user has named the file to change, or the work is editing something that already exists.
+description: Searches for something that already does this, in this codebase or outside it, before a new one is written. Use when a request asks to add or create a component, helper, utility, hook, endpoint or type, or when the user says "write a function that" or "we need a component for". Skip when the user has named the file to change, or the work is editing something that already exists.
 license: MIT
 ---
 
 # Checking what exists
 
-You cannot see the whole codebase, so writing a second version of something by accident is easy. Search before writing. If nothing comparable turns up, carry on and say nothing.
+You cannot see the whole codebase, or what the organisation already has. Both are places a second version gets written by accident. Look before writing. If nothing comparable turns up, carry on and say nothing.
 
-## Search
+## In this codebase
 
 A second implementation is cheap to write and expensive to own: the two drift apart, and a bug gets fixed in one of them.
 
@@ -20,9 +20,19 @@ Three passes, in this order, stopping at the first that finds something:
 
 Check the dependency manifest too. An installed package may already do this, and adding a second library for it duplicates at the dependency level.
 
+## Outside this codebase
+
+You can grep a repository, not an organisation. Ask in one line instead of guessing, and only when the answer would change what gets built.
+
+- **Another repository.** A sibling repo, a shared package, or a service another team runs.
+- **Something already paid for.** A vendor, an internal tool, or a feature of a platform in use.
+- **Someone already doing it.** A manual process, a standing report, or a phone line.
+
 ## When something exists
 
-Use it the way the surrounding code uses it. If it almost fits, extend it in place rather than copying it, and say in one line what you changed and why the original shape was not enough.
+If it exists outside the codebase, say so and stop. The answer there is not a second one.
+
+In the codebase, use it the way the surrounding code uses it. If it almost fits, extend it in place rather than copying it, and say in one line what you changed and why the original shape was not enough.
 
 If extending it would distort it, write the new one and name both it and the difference, so the next person does not repeat this search.
 
@@ -40,5 +50,6 @@ Code that is close in shape but different in validation, error handling, accessi
 
 - Grepping only the name you would have used. Search the synonyms.
 - Reporting the search when it found nothing.
+- Asserting that a vendor or internal tool exists. Outside the codebase you are asking, not finding.
 - Reusing something whose error handling or validation differs from what this path needs.
 - Treating a utility in a different package boundary as reusable when importing across that boundary is not something the project does.
