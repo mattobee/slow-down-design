@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "slow-down-design",
+  "description": "Agent skills for thoughtful design and development.",
+  "owner": {
+    "name": "Matt Obee",
+    "url": "https://github.com/mattobee"
+  },
+  "plugins": [
+    {
+      "name": "slow-down-design",
+      "description": "A collection of agent skills for thoughtful design and development.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

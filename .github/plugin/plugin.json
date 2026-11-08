@@ -1,0 +1,13 @@
+{
+  "name": "slow-down-design",
+  "version": "0.1.0",
+  "description": "A collection of agent skills for thoughtful design and development.",
+  "author": {
+    "name": "Matt Obee",
+    "url": "https://github.com/mattobee"
+  },
+  "homepage": "https://github.com/mattobee/slow-down-design",
+  "repository": "https://github.com/mattobee/slow-down-design",
+  "license": "MIT",
+  "skills": "skills/"
+}
