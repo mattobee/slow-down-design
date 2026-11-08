@@ -8,7 +8,7 @@ license: MIT
 
 Most of the design effort goes on the path where everything works, and the rest is improvised later by whoever is on call. Decide the other states now, while deciding costs a sentence. If the work has no state that can fail, carry on without comment.
 
-## When the system does not deliver
+## The states
 
 Name the behaviour for each of these that applies. One line each, and skip any that cannot happen here rather than writing "not applicable".
 
@@ -19,15 +19,8 @@ Name the behaviour for each of these that applies. One line each, and skip any t
 - **Cut off.** Signal lost or the process killed mid-write. Whether the data is left consistent.
 - **Denied.** Not signed in, signed in without permission, or the session expired during the action. These are three different states and they need three different messages.
 - **Failed.** It did not work and will not work by retrying. What the person is told and what they can do next.
-
-## When the person does not finish
-
-The sequence not completing is as ordinary as the system breaking, and it is the half that gets left out. None of these is an error.
-
-- **Left and came back.** Closed the tab, took a call, or returned an hour later on a different device. Whether their input survives, whether they can see where they got to, and whether they have to start again.
-- **Backed out.** Cancelled, pressed back, or changed their mind mid-sequence. Whether a half-made record is left behind for someone to find later.
-- **Did it twice.** Double submit, a refresh, or two tabs open on the same thing. Whether the second one creates a second thing.
-- **Entered something the field will not take.** Whether they find out before submitting or after, and whether the rest of their input survives the correction.
+- **Left and came back.** Closed the tab, took a call, or returned an hour later on another device. Whether their input survives and whether they can see where they got to.
+- **Backed out.** Cancelled or changed their mind mid-sequence. Whether a half-made record is left behind.
 
 ## Decide, do not enumerate
 
