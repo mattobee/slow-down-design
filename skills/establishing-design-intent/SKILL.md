@@ -12,13 +12,13 @@ Work arrives with a solution attached and no reason given. Find the reason and c
 
 Look for the answer before asking for it. A ticket, a linked issue, a commit history, a changelog, a design file or earlier messages in the conversation usually hold it. Ask only for what none of those contain.
 
-Three things have to be known:
+Three questions have to be answered:
 
 - **Who has the problem.** A role or a situation, not "users".
 - **What goes wrong for them now.** Observable behaviour, not a missing feature.
 - **What changes if this ships.** What those people would do differently.
 
-If any of the three is not in what you have, ask for that one. Every other gap can be filled with a proposal instead.
+If one of the answers is not in what you have, ask for that one. Every other gap can be filled with a proposal instead.
 
 ## Restate the problem
 
@@ -30,7 +30,7 @@ Then write the problem a second way, from a different angle: a different person 
 
 Two lines. The problem restated without a mechanism in it, and who has it. Then start building. The other two answers inform the work without needing to be printed.
 
-Stop for an answer only when none of the three could be found and the work is expensive to redo. A wrong guess on a small change costs less than the wait.
+Stop for an answer only when none of the three questions could be answered and the work is expensive to redo. A wrong guess on a small change costs less than the wait.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
