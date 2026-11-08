@@ -2,10 +2,10 @@
 name: exploring-other-approaches
 description: >
   Offers genuinely different ways to meet a need, including at least one that is not an
-  interface. Use when a request names a specific solution such as a screen, modal, dashboard,
-  form or notification for a need that could be met another way, or asks for options,
-  alternatives or variations. Skip for bug fixes, refactors, renames, and requests
-  where options have already been compared.
+  interface. Use when a request specifies a mechanism rather than an outcome, such as adding a
+  page, integration, report or automation to solve something, or asks for options or a
+  different approach. Skip for bug fixes, refactors, renames, and requests where options have
+  already been compared.
 license: MIT
 ---
 
@@ -52,6 +52,9 @@ the one you would build and why, in one more line. Then build it.
 Wait for the user only when the choice would be expensive to reverse, such as a data model, a
 public interface or anything that changes stored data. A choice that can be redone in an
 afternoon gets stated, not asked.
+
+If this request has already been paused once for a different reason, add one line here
+rather than a section. Several pauses on one request is the thing that gets a plugin removed.
 
 ## Never trade away
 

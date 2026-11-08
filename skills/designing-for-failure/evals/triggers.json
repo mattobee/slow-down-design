@@ -1,0 +1,93 @@
+{
+  "skill": "designing-for-failure",
+  "method": "Run each query in a clean context with the plugin installed. Record whether this skill fired. Three runs per query. A should-fire query passes above a 0.5 fire rate, a should-not-fire query below it. Tune the description against train failures only, then report the validation rate.",
+  "gates": {
+    "validation_pass_rate": 0.8,
+    "max_false_fire_rate": 0.1,
+    "runs_per_query": 3
+  },
+  "should_fire": [
+    {
+      "query": "add a form to invite teammates by email",
+      "split": "train"
+    },
+    {
+      "query": "wire up the stripe checkout",
+      "split": "train"
+    },
+    {
+      "query": "add a CSV upload to the import page",
+      "split": "train"
+    },
+    {
+      "query": "build the sync with their calendar API",
+      "split": "train"
+    },
+    {
+      "query": "add a background job to send the weekly digest",
+      "split": "train"
+    },
+    {
+      "query": "add login with google",
+      "split": "train"
+    },
+    {
+      "query": "the save button should post to /api/draft",
+      "split": "validation"
+    },
+    {
+      "query": "add infinite scroll to the activity feed",
+      "split": "validation"
+    },
+    {
+      "query": "add a delete account flow",
+      "split": "validation"
+    },
+    {
+      "query": "pull the exchange rates from the fx service on page load",
+      "split": "validation"
+    }
+  ],
+  "should_not_fire": [
+    {
+      "query": "change the button colour to the brand blue",
+      "split": "train"
+    },
+    {
+      "query": "write a pure function that sums an array of line items",
+      "split": "train"
+    },
+    {
+      "query": "fix the typo in the footer copy",
+      "split": "train"
+    },
+    {
+      "query": "add a unit test for formatDuration",
+      "split": "train"
+    },
+    {
+      "query": "increase the heading font size on mobile",
+      "split": "train"
+    },
+    {
+      "query": "rename the Invoice type to Bill",
+      "split": "train"
+    },
+    {
+      "query": "reorder the nav items",
+      "split": "validation"
+    },
+    {
+      "query": "update the README install steps",
+      "split": "validation"
+    },
+    {
+      "query": "extract these styles into a css module",
+      "split": "validation"
+    },
+    {
+      "query": "add a tailwind class to centre the logo",
+      "split": "validation"
+    }
+  ]
+}
