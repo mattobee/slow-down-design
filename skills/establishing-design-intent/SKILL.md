@@ -1,14 +1,14 @@
 ---
 name: establishing-design-intent
-description: Recovers why the work is being done and restates the problem before anything is built. Use when a request asks for something new, including a spec, a PRD or a sketch, and gives no reason or no named user, or states a solution as though it were the problem. Skip for bug fixes, refactors, renames, and requests that already state the problem and who has it.
+description: Establishes why the work is being done and restates the problem before anything is built. Use when a request asks for something new, including a spec, a PRD or a sketch, and gives no reason or no named user, or states a solution as though it were the problem. Skip for bug fixes, refactors, renames, and requests that already state the problem and who has it.
 license: MIT
 ---
 
 # Establishing design intent
 
-Work arrives with a solution attached and the reason left behind. Recover the reason and check that the stated problem is the real one. If the request already says what problem it solves and who has it, carry on without comment.
+Work arrives with a solution attached and no reason given. Find the reason and check that the stated problem is the real one. If the request already says what problem it solves and who has it, carry on without comment.
 
-## Recover the reason
+## Find the reason
 
 Look for the answer before asking for it. A ticket, a linked issue, a commit history, a changelog, a design file or earlier messages in the conversation usually hold it. Ask only for what none of those contain.
 
@@ -18,7 +18,7 @@ Three things have to be known:
 - **What goes wrong for them now.** Observable behaviour, not a missing feature.
 - **What changes if this ships.** What those people would do differently.
 
-If any of the three cannot be recovered from what is available, ask for that one. Every other gap can be filled with a proposal instead.
+If any of the three is not in what you have, ask for that one. Every other gap can be filled with a proposal instead.
 
 ## Restate the problem
 
@@ -30,7 +30,7 @@ Then write the problem a second way, from a different angle: a different person 
 
 Two lines. The problem restated without a mechanism in it, and who has it. Then start building. The other two answers inform the work without needing to be printed.
 
-Stop for an answer only when none of the three could be recovered and the work is expensive to redo. A wrong guess on a small change costs less than the wait.
+Stop for an answer only when none of the three could be found and the work is expensive to redo. A wrong guess on a small change costs less than the wait.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
