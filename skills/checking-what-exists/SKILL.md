@@ -6,7 +6,7 @@ license: MIT
 
 # Checking what exists
 
-Agents build the near-duplicate because they cannot see the rest of the codebase. This looks first. If nothing comparable turns up, carry on and say nothing.
+You cannot see the whole codebase, so the near-duplicate is the easy thing to write. This looks first. If nothing comparable turns up, carry on and say nothing.
 
 ## Search
 
@@ -30,7 +30,7 @@ If it fits badly enough that extending it would distort it, say so and write the
 
 One line when something exists: what you found, where, and whether you used or extended it. Silence when nothing does. No report of a successful search.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

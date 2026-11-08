@@ -33,7 +33,7 @@ At most five lines, highest cost first. Each line: the choice, the alternative, 
 
 Say nothing about the choices the user specified. They already know those.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

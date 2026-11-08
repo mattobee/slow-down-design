@@ -30,7 +30,7 @@ Pick recovery over notification where the system can act: a retry with backoff b
 
 One line per state that applies, with its behaviour. Then build it. No question unless a state needs a product decision only the user can make, such as whether a partial write is kept.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

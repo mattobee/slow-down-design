@@ -30,7 +30,7 @@ Then fix the ones you can fix now, in the thing you are building, and say in one
 
 Two or three mismatches, one line each: who, what they cannot do, and what you did about it. Then build. No question unless a fix needs a product decision, such as dropping a timer.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

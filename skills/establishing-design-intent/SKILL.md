@@ -10,7 +10,7 @@ Work arrives with a solution attached and the reason left behind. This recovers 
 
 ## Recover the reason
 
-Look for the answer before asking for it. A ticket, a linked issue, a commit history, a changelog, a design file or earlier messages in the conversation usually hold it, and asking for something already written is the fastest way to be switched off.
+Look for the answer before asking for it. A ticket, a linked issue, a commit history, a changelog, a design file or earlier messages in the conversation usually hold it. Ask only for what none of those contain.
 
 Three things have to be known:
 
@@ -18,7 +18,7 @@ Three things have to be known:
 - **What goes wrong for them now.** Observable behaviour, not a missing feature.
 - **What changes if this ships.** What those people would do differently.
 
-If any of the three cannot be recovered from what is available, ask for that one. Nothing else in this skill is worth a question, because every other gap can be filled with a proposal.
+If any of the three cannot be recovered from what is available, ask for that one. Nothing else here is worth a question, because every other gap can be filled with a proposal.
 
 ## Restate the problem
 
@@ -32,7 +32,7 @@ Two lines. The problem restated without a mechanism in it, and who has it. Then 
 
 Stop for an answer only when none of the three could be recovered and the work is expensive to redo. A wrong guess on a small change costs less than the wait.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

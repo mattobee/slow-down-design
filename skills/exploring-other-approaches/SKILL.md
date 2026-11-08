@@ -33,7 +33,7 @@ Three options at most. One line each: what it is, what it costs, what it gives u
 
 Wait for the user only when the choice would be expensive to reverse, such as a data model, a public interface or anything that changes stored data. A choice that can be redone in an afternoon gets stated, not asked.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request is the thing that gets a plugin removed.
+If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 
