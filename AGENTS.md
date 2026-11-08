@@ -73,3 +73,5 @@ Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 - Write the summary in the imperative mood, in lower case, with no full stop, and keep it under about 50 characters.
 - Add a body only when the reason for the change is not obvious from the diff.
 - Mark breaking changes with `!` after the type or scope, and explain them in a `BREAKING CHANGE:` footer.
+
+Pull requests are squash-merged, and the PR title becomes the commit subject on `main`. So the PR title must also follow Conventional Commits, for example `feat(skill-name): add references`. The PR description stays in plain language.
