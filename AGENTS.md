@@ -19,6 +19,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - Keep each skill self-contained. Put supporting files inside the skill's own directory.
 - Every skill in `skills/` must be listed in the top-level `README.md`, with a link to its directory. Add, rename or remove the README entry in the same commit as the skill.
 - Trigger evals live in `skills/<skill-name>/evals/train_queries.json` and `validation_queries.json`, in the format from [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions). Run each query 3 times. Tune the description against train failures only. A description passes when at least 80% of validation queries pass and no more than 10% of should-not-trigger queries fire.
+- Output-quality evals live in `skills/<skill-name>/evals/evals.json`, with any input files under `evals/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 
 ## Manifests
 

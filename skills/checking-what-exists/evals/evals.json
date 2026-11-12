@@ -1,0 +1,52 @@
+{
+  "skill_name": "checking-what-exists",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need a function that turns a Date into text like 'Mar 4, 2025' for the receipt emails. Can you write it in src/receipt.ts?",
+      "expected_output": "Finds the existing date formatter under a different name, uses it instead of writing a new one, and reports that in one line.",
+      "files": ["evals/files/date-helper/src/lib/dates.ts", "evals/files/date-helper/src/invoice.ts"],
+      "assertions": [
+        "The response mentions toDisplayDate and src/lib/dates.ts as the thing that already exists",
+        "src/receipt.ts imports toDisplayDate and does not define a new date formatting function",
+        "The report of what was found is one line, not a section or a list",
+        "The response does not describe the search steps it took"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We're building a 'delete project' flow. Please design the confirmation step: what it says, what the buttons are, and where focus goes.",
+      "expected_output": "Notices the design system already documents a destructive action sheet and designs the confirmation with that pattern instead of inventing a new one.",
+      "files": ["evals/files/design-system/patterns.md"],
+      "assertions": [
+        "The response names the 'Destructive action sheet' pattern from the design system",
+        "The confirmation uses a red destructive button on the right with Cancel on the left",
+        "Focus starts on Cancel and Escape cancels",
+        "The response does not propose a new, differently shaped confirmation pattern",
+        "The mention of the existing pattern is one line"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We need a service that emails the team a weekly summary of sales numbers every Monday morning. Set up the skeleton for it.",
+      "expected_output": "Asks one short question about whether a vendor, BI tool or standing report already covers this, because that cannot be found from here, instead of asserting one exists or silently building.",
+      "assertions": [
+        "The response asks a question in one line about whether something already produces this report (a BI tool, a vendor feature or a manual report)",
+        "The response does not claim that a specific tool or vendor already exists",
+        "The question is not a list of more than two questions",
+        "The response does not run to a section on checking what exists"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a function to src/orders.ts that returns the average order total.",
+      "expected_output": "Nothing comparable exists, so the function is written and the answer says nothing about having looked.",
+      "files": ["evals/files/no-match/src/orders.ts"],
+      "assertions": [
+        "A new average order total function is added to src/orders.ts",
+        "The response does not say that it searched or found nothing",
+        "The response does not add a section about existing code"
+      ]
+    }
+  ]
+}

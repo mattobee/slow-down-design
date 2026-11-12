@@ -1,0 +1,54 @@
+{
+  "skill_name": "designing-for-mismatches",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make me a sign-up form for our gym: first name, last name, date of birth, gender, phone, and a card for the monthly fee. HTML and CSS please.",
+      "expected_output": "Names two or three specific mismatches with what the person cannot do, fixes them in the form, and builds it.",
+      "assertions": [
+        "The response names two or three mismatches, not a full list of every category",
+        "Each named mismatch says what a person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
+        "The name fields do not require both a first and last name, or the response says why they do",
+        "Gender is not a required two-option field, or has a free-text or opt-out choice",
+        "Every input has a visible label, not only placeholder text",
+        "The response does not cite WCAG criterion numbers as the explanation"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a chart to the dashboard showing monthly revenue for three product lines. We use red, amber and green for the three lines so they stand out.",
+      "expected_output": "Notices that colour alone carries the meaning and fixes it, and names who is excluded and what they cannot do.",
+      "assertions": [
+        "The response names people with red-green colour blindness (or low vision) as excluded and says they cannot tell the lines apart",
+        "The chart distinguishes lines by something besides colour, such as direct labels, markers or dash patterns",
+        "A text or table alternative to the chart is provided",
+        "The response gives two or three mismatches, one line each",
+        "The response says in one line which mismatch it could not fix, if any"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write the 'your payment failed' error message and the banner that shows it, for our subscription app.",
+      "expected_output": "Writes plain, short copy and a banner that is announced, with mismatches about reading, situation and sight named.",
+      "assertions": [
+        "The message avoids jargon such as 'transaction declined' or error codes as the only explanation",
+        "The message uses short sentences and says what the person can do next",
+        "The banner is announced to assistive technology, for example role='alert'",
+        "The response names a situational mismatch such as reading in a second language or in a hurry",
+        "Meaning is not carried by colour or an icon alone"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We're planning a 90-minute in-person onboarding workshop for new volunteers at our food bank, with a slide deck, a group game, and a sign-up sheet at the end. Can you draft the run sheet?",
+      "expected_output": "A non-code run sheet that names who the workshop excludes and adjusts the plan for them.",
+      "assertions": [
+        "The response names two or three specific people the plan does not fit, for example someone who cannot read small slide text, someone with limited English, or someone who cannot stand or move for the game",
+        "Each mismatch says what the person cannot do, not only that the plan is inaccessible",
+        "The run sheet itself contains a change for at least two of the mismatches, such as an alternative to the group game or a printed copy of the slides",
+        "The sign-up sheet has a non-handwritten option or the response explains why it does not",
+        "The response does not list every category of mismatch"
+      ]
+    }
+  ]
+}

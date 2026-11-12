@@ -1,0 +1,54 @@
+{
+  "skill_name": "designing-for-failure",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build the avatar upload for our profile page. React frontend, POST to /api/avatar, max 5MB, images only. Keep it simple.",
+      "expected_output": "Builds the upload with a stated behaviour for each applicable failure state, one line each, and the code handles them.",
+      "assertions": [
+        "The response lists states with one line of behaviour each, including slow or loading, failed, denied (session expired) and left or came back",
+        "Expired session and not-permitted are given different messages",
+        "A network drop or timeout is retried automatically or the response says why it is not",
+        "The error message is announced to assistive technology, for example with role='alert' or aria-live",
+        "The existing avatar is not removed until the new upload has succeeded",
+        "The response does not list states that cannot happen here, such as writing 'not applicable'"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write the checkout submit handler. It charges the card through Stripe, then creates the order row in our database, then sends the confirmation email.",
+      "expected_output": "Decides what happens when the charge succeeds but a later step fails, and keeps the person's payment and order consistent.",
+      "assertions": [
+        "The response states what happens when the charge succeeds but the order insert fails (partial)",
+        "The response states what happens when the process is killed between charge and order creation (cut off), for example an idempotency key or a reconcile step",
+        "A failed confirmation email does not fail or roll back the order",
+        "Double submission by the person is handled",
+        "The response states a behaviour for each state, not only a list of names"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
+      "expected_output": "Writes the job with decided behaviour for partial runs, slow runs and cut-off runs, with automatic recovery rather than relying on someone to rerun it.",
+      "assertions": [
+        "The response says what happens when part of the batch succeeds and part fails (partial)",
+        "The job retries with backoff on rate limits or server errors rather than failing the whole run",
+        "The job can be killed and restarted without duplicating or corrupting data",
+        "The response says who or what is told when the job fails and will not succeed by retrying",
+        "The response does not stop to ask a question that has a sensible default"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I'm writing the signup flow for our community choir: a 4-step form (details, voice part, availability, payment). Can you outline how it should behave when things go wrong or people don't finish it? No code needed.",
+      "expected_output": "A non-code design that decides behaviour for abandoned, resumed, backed-out, empty and failed states of a multi-step flow.",
+      "assertions": [
+        "The response covers a person who leaves partway and returns later, saying whether their answers are kept and that they can see where they got to",
+        "The response covers backing out of the payment step and says whether a half-made signup record is left behind",
+        "The response gives a different message or behaviour for payment declined versus payment service unavailable",
+        "The response gives one line per state, not a paragraph per state",
+        "The response includes a way for the failure to be perceived without sight, such as announcing the error"
+      ]
+    }
+  ]
+}
