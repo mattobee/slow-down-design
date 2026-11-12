@@ -29,7 +29,7 @@ At least one of the three must come from 1 to 5. Three variations of one screen 
 
 ## Output
 
-Three options at most. One line each: what it is, what it costs, what it gives up. Then name the one you would build and why, in one more line. Then build it.
+Three options at most. One line each: what it is, what it costs, what it gives up. Then name the one you would build and why, in one more line. Write these lines in your reply to the user before you build. They are for the user to check, not for your own planning. Then build it.
 
 Wait for the user only when the choice would be expensive to reverse, such as a data model, a public interface, a navigation structure, or anything that changes stored data. A choice that can be redone in an afternoon gets stated, not asked.
 
@@ -45,3 +45,4 @@ An option is not cheaper for dropping accessibility, security, validation at tru
 - Offering "change nothing" without saying what that costs. Without a cost it reads as a non-answer and gets dismissed.
 - Treating the request's wording as the need. "Add a dashboard" names a mechanism; the need is underneath it.
 - Asking the user to choose in order to look thorough. Pick and build.
+- Weighing the options in your head and showing only the one you built. The user cannot question a choice they never saw.

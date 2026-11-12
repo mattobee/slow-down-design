@@ -28,7 +28,7 @@ Fix the ones you can fix in this work, and say in one line which you could not.
 
 ## Output
 
-Two or three mismatches, one line each: who, what they cannot do, and what you did about it. Then build. No question unless a fix needs a product decision, such as dropping a timer.
+Two or three mismatches, one line each: who, what they cannot do, and what you did about it. Write these lines in your reply to the user. They are for the user to check, not for your own planning. Then build. No question unless a fix needs a product decision, such as dropping a timer.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
@@ -41,5 +41,6 @@ None of this is a later phase. A keyboard path, a text alternative, a visible fo
 - Naming the standard instead of the person. A criterion number says nothing about who is stuck.
 - Listing every category when two apply.
 - Describing the problem and building the thing anyway. Fix what is fixable in this work.
+- Fixing the mismatches without naming them. The user cannot weigh an exclusion they never saw.
 - Treating a mismatch as a permanent condition. Most are situational.
 - Assuming a component library makes this unnecessary. Accessible components still compose into inaccessible pages.

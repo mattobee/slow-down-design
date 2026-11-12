@@ -30,7 +30,7 @@ Where the system can recover, recover. A retry with backoff is better than askin
 
 ## Output
 
-One line per state that applies, with its behaviour. Then build it. No question unless a state needs a product decision only the user can make, such as whether a partial write is kept.
+One line per state that applies, with its behaviour. Write these lines in your reply to the user before you build. They are for the user to check, not for your own planning. Then build it. No question unless a state needs a product decision only the user can make, such as whether a partial write is kept.
 
 If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
@@ -45,4 +45,5 @@ An error state is not an exemption. Error messages need to be announced to assis
 - A retry button where an automatic retry would work.
 - An error that is announced visually but not to a screen reader, so the person who cannot see it is told nothing.
 - Listing the states without deciding any of them.
+- Deciding the states in your head and showing only the code. The user cannot check a behaviour they never saw.
 - Treating the person leaving as an error. Their work should still be there when they return.
