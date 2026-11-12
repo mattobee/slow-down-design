@@ -1,0 +1,5 @@
+[
+  { "id": 1, "customer": "Hall Hire Co", "amount": 240, "dueOn": "2026-09-30", "paidOn": null },
+  { "id": 2, "customer": "Garden Club", "amount": 80, "dueOn": "2026-10-28", "paidOn": "2026-10-30" },
+  { "id": 3, "customer": "Choir Friends", "amount": 120, "dueOn": "2026-11-20", "paidOn": null }
+]
