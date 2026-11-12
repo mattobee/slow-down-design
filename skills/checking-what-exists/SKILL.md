@@ -32,7 +32,7 @@ You can search what you have, not what the organisation has. Ask in one line ins
 
 If it exists somewhere you cannot change, say so and stop. The answer there is not a second one.
 
-If you can change it, use it the way its neighbours use it. If it almost fits, extend it in place rather than copying it, and say in one line what you changed and why the original shape was not enough.
+If you can change it, use it the way its neighbours use it, and carry on with the rest of the request. If it almost fits, extend it in place rather than copying it, and say in one line what you changed and why the original shape was not enough.
 
 If extending it would distort it, write the new one and name both it and the difference, so the next person does not repeat this search.
 
@@ -51,6 +51,7 @@ Code that is close in shape but different in validation, error handling, accessi
 - Searching only the name you would have used. Try the synonyms.
 - Adding a pattern the design system already covers, because you could not find the code for it.
 - Reporting the search when it found nothing.
+- Stopping after the report. Finding the helper is not the whole request: use it and build what was asked.
 - Asserting that a vendor or internal tool exists. Beyond what you can read you are asking, not finding.
 - Reusing something whose error handling or validation differs from what this path needs.
 - Treating a utility in a different package boundary as reusable when importing across that boundary is not something the project does.
