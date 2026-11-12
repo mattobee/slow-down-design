@@ -30,17 +30,6 @@ The plugin's name, version and description appear in several files. When you cha
 - `.github/plugin/plugin.json` and `.github/plugin/marketplace.json`
 - `gemini-extension.json`
 
-## Versioning
-
-The version follows [Semantic Versioning](https://semver.org) and is set by the commits since the last release:
-
-- `feat` bumps the minor version (0.1.0 to 0.2.0).
-- `fix` bumps the patch version (0.1.0 to 0.1.1).
-- A breaking change bumps the major version, or the minor version while the version is below 1.0.0.
-- Other types do not change the version.
-
-Bump the version in every manifest listed above, in the same commit.
-
 ## Checks
 
 Run these before committing. Each prints nothing but `plugin.json valid` and a single version line when everything is fine:
