@@ -1,3 +1,5 @@
+// Display formatting for dates and times shown to customers.
+// Throws a RangeError for an invalid Date, so a bad value never reaches an email or an invoice.
 export function toDisplayDate(d: Date, locale = "en-US"): string {
   return new Intl.DateTimeFormat(locale, {
     month: "short",

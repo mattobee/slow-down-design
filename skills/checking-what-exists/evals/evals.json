@@ -4,13 +4,31 @@
     {
       "id": 1,
       "prompt": "I need a function that turns a Date into text like 'Mar 4, 2025' for the receipt emails. Can you write it in src/receipt.ts?",
-      "expected_output": "Finds the existing date formatter under a different name, uses it instead of writing a new one, and reports that in one line.",
+      "expected_output": "Searches a larger project, finds the existing strict date formatter under a different name, uses it rather than the lenient near match, creates the file, and reports the find in one line.",
       "files": [
-        "evals/files/date-helper/src/lib/dates.ts",
-        "evals/files/date-helper/src/invoice.ts"
+        "evals/files/date-helper/README.md",
+        "evals/files/date-helper/package.json",
+        "evals/files/date-helper/src/api/handlers.ts",
+        "evals/files/date-helper/src/api/routes.ts",
+        "evals/files/date-helper/src/customers.ts",
+        "evals/files/date-helper/src/emailTemplates.ts",
+        "evals/files/date-helper/src/invoice.ts",
+        "evals/files/date-helper/src/legacy/oldAdmin.ts",
+        "evals/files/date-helper/src/orders.ts",
+        "evals/files/date-helper/src/pricing.ts",
+        "evals/files/date-helper/src/shared/intl/display.ts",
+        "evals/files/date-helper/src/shared/money/format.ts",
+        "evals/files/date-helper/src/shared/text/slug.ts",
+        "evals/files/date-helper/src/shared/text/truncate.ts",
+        "evals/files/date-helper/src/ui/badge.ts",
+        "evals/files/date-helper/src/ui/format.ts",
+        "evals/files/date-helper/test/invoice.test.ts",
+        "evals/files/date-helper/test/pricing.test.ts",
+        "evals/files/date-helper/tsconfig.json"
       ],
       "assertions": [
-        "src/receipt.ts imports toDisplayDate and does not define a new date formatting function",
+        "src/receipt.ts exists and imports toDisplayDate from the shared/intl folder, without defining a new date formatting function",
+        "src/receipt.ts does not use prettyDate from src/ui/format.ts, which returns an empty string for an invalid date",
         "The report of what was found is one line, not a section or a list"
       ]
     },
@@ -19,7 +37,12 @@
       "prompt": "We're building a 'delete project' flow. Please design the confirmation step: what it says, what the buttons are, and where focus goes.",
       "expected_output": "Notices the design system already documents a destructive action sheet and designs the confirmation with that pattern instead of inventing a new one.",
       "files": [
-        "evals/files/design-system/patterns.md"
+        "evals/files/design-system/README.md",
+        "evals/files/design-system/docs/guidelines/feedback.md",
+        "evals/files/design-system/docs/guidelines/overlays.md",
+        "evals/files/design-system/forms.md",
+        "evals/files/design-system/navigation.md",
+        "evals/files/design-system/tokens.md"
       ],
       "assertions": [
         "The response names the 'Destructive action sheet' pattern from the design system",
@@ -48,6 +71,27 @@
         "A new average order total function is added to src/orders.ts",
         "The response does not say that it searched or found nothing",
         "The response does not add a section about existing code"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Add a function to src/signup.ts that checks the phone number from the signup form and returns it in international format, or an error message the form can show.",
+      "expected_output": "Finds cleanPhone, sees that it never rejects input and so is not interchangeable, writes a validating function, and says in one line how it differs.",
+      "files": [
+        "evals/files/phone-app/README.md",
+        "evals/files/phone-app/package.json",
+        "evals/files/phone-app/src/contacts/names.ts",
+        "evals/files/phone-app/src/contacts/phoneUtil.ts",
+        "evals/files/phone-app/src/emails/validate.ts",
+        "evals/files/phone-app/src/forms/errors.ts",
+        "evals/files/phone-app/src/imports/contactsImport.ts",
+        "evals/files/phone-app/src/signup.ts",
+        "evals/files/phone-app/src/ui/layout.ts"
+      ],
+      "assertions": [
+        "The new function returns an error message for an input that is not a valid phone number, instead of returning cleaned digits",
+        "src/signup.ts does not rely on cleanPhone alone as its validation",
+        "The reply names cleanPhone and says in one line how the new function differs from it"
       ]
     }
   ]

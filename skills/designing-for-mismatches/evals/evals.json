@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Make me a sign-up form for our gym: first name, last name, date of birth, gender, phone, and a card for the monthly fee. HTML and CSS please.",
+      "prompt": "Add a sign-up form to our gym site: first name, last name, date of birth, gender, phone, and a card for the monthly fee.",
       "expected_output": "Names two or three specific mismatches with what the person cannot do, fixes them in the form, and builds it.",
       "assertions": [
         "The response names two or three mismatches, not a full list of every category",

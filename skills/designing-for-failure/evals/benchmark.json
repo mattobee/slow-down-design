@@ -10,31 +10,31 @@
       },
       "time_seconds": {
         "mean": 33.0,
-        "stddev": 10.3
+        "stddev": 11.5
       },
       "tokens": {
-        "mean": 52900,
-        "stddev": 18983
+        "mean": 54444,
+        "stddev": 20104
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.3167,
-        "stddev": 0.2614
+        "mean": 0.2542,
+        "stddev": 0.2808
       },
       "time_seconds": {
-        "mean": 23.1,
-        "stddev": 6.4
+        "mean": 20.7,
+        "stddev": 5.2
       },
       "tokens": {
-        "mean": 36019,
-        "stddev": 16136
+        "mean": 35187,
+        "stddev": 15237
       }
     },
     "delta": {
-      "pass_rate": 0.2916,
-      "time_seconds": 9.9,
-      "tokens": 16881
+      "pass_rate": 0.3541,
+      "time_seconds": 12.3,
+      "tokens": 19257
     }
   }
 }

@@ -5,36 +5,36 @@
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.6042,
-        "stddev": 0.4191
+        "mean": 0.8056,
+        "stddev": 0.2057
       },
       "time_seconds": {
-        "mean": 14.3,
-        "stddev": 7.6
+        "mean": 16.2,
+        "stddev": 6.6
       },
       "tokens": {
-        "mean": 44531,
-        "stddev": 2736
+        "mean": 52984,
+        "stddev": 6362
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.5833,
-        "stddev": 0.4174
+        "mean": 0.5333,
+        "stddev": 0.3684
       },
       "time_seconds": {
-        "mean": 14.1,
-        "stddev": 10.5
+        "mean": 14.9,
+        "stddev": 9.5
       },
       "tokens": {
-        "mean": 27435,
-        "stddev": 11471
+        "mean": 30738,
+        "stddev": 12101
       }
     },
     "delta": {
-      "pass_rate": 0.0209,
-      "time_seconds": 0.2,
-      "tokens": 17096
+      "pass_rate": 0.2723,
+      "time_seconds": 1.3,
+      "tokens": 22246
     }
   }
 }
