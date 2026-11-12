@@ -1,0 +1,40 @@
+{
+  "skill_name": "designing-for-mismatches",
+  "model": "claude-sonnet-5-5",
+  "runs_per_eval": 3,
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.5222,
+        "stddev": 0.3646
+      },
+      "time_seconds": {
+        "mean": 30.3,
+        "stddev": 6.8
+      },
+      "tokens": {
+        "mean": 54612,
+        "stddev": 27471
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.2917,
+        "stddev": 0.196
+      },
+      "time_seconds": {
+        "mean": 25.1,
+        "stddev": 12.4
+      },
+      "tokens": {
+        "mean": 42276,
+        "stddev": 34788
+      }
+    },
+    "delta": {
+      "pass_rate": 0.2305,
+      "time_seconds": 5.2,
+      "tokens": 12336
+    }
+  }
+}

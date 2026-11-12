@@ -1,0 +1,40 @@
+{
+  "skill_name": "establishing-design-intent",
+  "model": "claude-sonnet-5-5",
+  "runs_per_eval": 3,
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.7556,
+        "stddev": 0.2929
+      },
+      "time_seconds": {
+        "mean": 18.9,
+        "stddev": 6.8
+      },
+      "tokens": {
+        "mean": 48757,
+        "stddev": 15058
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5444,
+        "stddev": 0.392
+      },
+      "time_seconds": {
+        "mean": 17.1,
+        "stddev": 8.2
+      },
+      "tokens": {
+        "mean": 27395,
+        "stddev": 15655
+      }
+    },
+    "delta": {
+      "pass_rate": 0.2112,
+      "time_seconds": 1.8,
+      "tokens": 21362
+    }
+  }
+}

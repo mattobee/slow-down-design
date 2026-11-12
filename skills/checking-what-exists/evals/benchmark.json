@@ -1,0 +1,40 @@
+{
+  "skill_name": "checking-what-exists",
+  "model": "claude-sonnet-5-5",
+  "runs_per_eval": 3,
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.6042,
+        "stddev": 0.4191
+      },
+      "time_seconds": {
+        "mean": 14.3,
+        "stddev": 7.6
+      },
+      "tokens": {
+        "mean": 44531,
+        "stddev": 2736
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5833,
+        "stddev": 0.4174
+      },
+      "time_seconds": {
+        "mean": 14.1,
+        "stddev": 10.5
+      },
+      "tokens": {
+        "mean": 27435,
+        "stddev": 11471
+      }
+    },
+    "delta": {
+      "pass_rate": 0.0209,
+      "time_seconds": 0.2,
+      "tokens": 17096
+    }
+  }
+}

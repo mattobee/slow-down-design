@@ -1,0 +1,40 @@
+{
+  "skill_name": "designing-for-failure",
+  "model": "claude-sonnet-5-5",
+  "runs_per_eval": 3,
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.6083,
+        "stddev": 0.1125
+      },
+      "time_seconds": {
+        "mean": 33.0,
+        "stddev": 10.3
+      },
+      "tokens": {
+        "mean": 52900,
+        "stddev": 18983
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.3167,
+        "stddev": 0.2614
+      },
+      "time_seconds": {
+        "mean": 23.1,
+        "stddev": 6.4
+      },
+      "tokens": {
+        "mean": 36019,
+        "stddev": 16136
+      }
+    },
+    "delta": {
+      "pass_rate": 0.2916,
+      "time_seconds": 9.9,
+      "tokens": 16881
+    }
+  }
+}
