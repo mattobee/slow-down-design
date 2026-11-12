@@ -1,0 +1,50 @@
+[
+  {
+    "query": "build the onboarding flow",
+    "should_trigger": true
+  },
+  {
+    "query": "add a chart showing spend over time",
+    "should_trigger": true
+  },
+  {
+    "query": "design the empty state for the inbox",
+    "should_trigger": true
+  },
+  {
+    "query": "add a table of transactions with sorting",
+    "should_trigger": true
+  },
+  {
+    "query": "write the error message for a declined card",
+    "should_trigger": true
+  },
+  {
+    "query": "add a toast when the file finishes uploading",
+    "should_trigger": true
+  },
+  {
+    "query": "add an index on orders.created_at",
+    "should_trigger": false
+  },
+  {
+    "query": "write a script to backfill the slug column",
+    "should_trigger": false
+  },
+  {
+    "query": "update the eslint config to error on unused vars",
+    "should_trigger": false
+  },
+  {
+    "query": "add a healthcheck endpoint",
+    "should_trigger": false
+  },
+  {
+    "query": "cache the config lookup in memory",
+    "should_trigger": false
+  },
+  {
+    "query": "move the build to pnpm",
+    "should_trigger": false
+  }
+]

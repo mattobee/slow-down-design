@@ -1,0 +1,34 @@
+[
+  {
+    "query": "I want a different approach to the onboarding emails",
+    "should_trigger": true
+  },
+  {
+    "query": "build a dashboard so managers can see who is overloaded",
+    "should_trigger": true
+  },
+  {
+    "query": "add an integration with zapier",
+    "should_trigger": true
+  },
+  {
+    "query": "add a weekly report email for usage",
+    "should_trigger": true
+  },
+  {
+    "query": "update the report page copy",
+    "should_trigger": false
+  },
+  {
+    "query": "revert the dashboard change",
+    "should_trigger": false
+  },
+  {
+    "query": "bump the zapier sdk",
+    "should_trigger": false
+  },
+  {
+    "query": "delete the unused report route",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "query": "I want a leaderboard on the homepage",
+    "should_trigger": true
+  },
+  {
+    "query": "stakeholder wants an AI summary button on each report",
+    "should_trigger": true
+  },
+  {
+    "query": "implement the spec in docs/rfc-payments.md",
+    "should_trigger": true
+  },
+  {
+    "query": "add a second email field to the signup form",
+    "should_trigger": true
+  },
+  {
+    "query": "our checkout abandons at 40% because the address form rejects non-UK postcodes, so add international postcode support",
+    "should_trigger": false
+  },
+  {
+    "query": "what does this regex do",
+    "should_trigger": false
+  },
+  {
+    "query": "add a comment explaining why we retry twice here",
+    "should_trigger": false
+  },
+  {
+    "query": "run the test suite",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "query": "done, anything I should look at",
+    "should_trigger": true
+  },
+  {
+    "query": "what did you assume there",
+    "should_trigger": true
+  },
+  {
+    "query": "ok now give me the summary of what you did",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm going to review this, what should I check first",
+    "should_trigger": true
+  },
+  {
+    "query": "did you make any calls I should know about",
+    "should_trigger": true
+  },
+  {
+    "query": "that's built, what is risky in it",
+    "should_trigger": true
+  },
+  {
+    "query": "rename the variable x to count",
+    "should_trigger": false
+  },
+  {
+    "query": "change the copy from Sign up to Create account",
+    "should_trigger": false
+  },
+  {
+    "query": "what does this function do",
+    "should_trigger": false
+  },
+  {
+    "query": "explain how react context works",
+    "should_trigger": false
+  },
+  {
+    "query": "is this test flaky",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the lint error on line 12",
+    "should_trigger": false
+  }
+]

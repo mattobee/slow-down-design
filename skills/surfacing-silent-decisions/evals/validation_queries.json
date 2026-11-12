@@ -1,0 +1,34 @@
+[
+  {
+    "query": "before I merge, what did you decide",
+    "should_trigger": true
+  },
+  {
+    "query": "walk me through the choices in that diff",
+    "should_trigger": true
+  },
+  {
+    "query": "you just wrote the whole module, what is in there that I didn't ask for",
+    "should_trigger": true
+  },
+  {
+    "query": "what is the most expensive thing to change later in what you built",
+    "should_trigger": true
+  },
+  {
+    "query": "what is the git command to amend a commit",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise the README",
+    "should_trigger": false
+  },
+  {
+    "query": "add a semicolon after line 40",
+    "should_trigger": false
+  },
+  {
+    "query": "what time is the standup",
+    "should_trigger": false
+  }
+]

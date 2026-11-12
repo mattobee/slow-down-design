@@ -1,0 +1,50 @@
+[
+  {
+    "query": "add a notification settings page so people can turn off emails",
+    "should_trigger": true
+  },
+  {
+    "query": "build an integration with slack to post deploy updates",
+    "should_trigger": true
+  },
+  {
+    "query": "add a report showing which teams are over budget",
+    "should_trigger": true
+  },
+  {
+    "query": "add an automation that chases unpaid invoices",
+    "should_trigger": true
+  },
+  {
+    "query": "what are my options for handling the duplicate accounts problem",
+    "should_trigger": true
+  },
+  {
+    "query": "add a page where admins can bulk edit permissions",
+    "should_trigger": true
+  },
+  {
+    "query": "we compared a cron and a queue and went with the queue, build it",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the off by one in the report totals",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the ReportPage component",
+    "should_trigger": false
+  },
+  {
+    "query": "refactor the integration client into smaller modules",
+    "should_trigger": false
+  },
+  {
+    "query": "add a test for the automation trigger",
+    "should_trigger": false
+  },
+  {
+    "query": "the slack integration is throwing 429s, add backoff",
+    "should_trigger": false
+  }
+]

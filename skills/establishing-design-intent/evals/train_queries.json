@@ -1,0 +1,50 @@
+[
+  {
+    "query": "can you add a settings page for notifications",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a dashboard",
+    "should_trigger": true
+  },
+  {
+    "query": "build me an export feature",
+    "should_trigger": true
+  },
+  {
+    "query": "here's the ticket, implement it: ENG-4412 add bulk delete to the admin table",
+    "should_trigger": true
+  },
+  {
+    "query": "add a modal that asks people to confirm before they leave",
+    "should_trigger": true
+  },
+  {
+    "query": "designs are in figma, build the onboarding flow",
+    "should_trigger": true
+  },
+  {
+    "query": "the date on the invoice page is off by one day, fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "rename UserCard to PersonCard everywhere",
+    "should_trigger": false
+  },
+  {
+    "query": "extract the fetch logic in src/api/orders.ts into a hook",
+    "should_trigger": false
+  },
+  {
+    "query": "people on our support team can't tell which of their tickets are waiting on them, so add a filter for that",
+    "should_trigger": false
+  },
+  {
+    "query": "bump react to 18.3.1",
+    "should_trigger": false
+  },
+  {
+    "query": "why is this test failing",
+    "should_trigger": false
+  }
+]
