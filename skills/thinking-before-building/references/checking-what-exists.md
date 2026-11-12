@@ -1,9 +1,3 @@
----
-name: checking-what-exists
-description: Searches for something that already does this before a new one is made. Use when a request asks to add or create a component, pattern, screen, flow, helper, endpoint or type, or when the user says "we need a component for" or "write a function that". Skip when the user has named the thing to change, or the work is editing something that exists.
-license: MIT
----
-
 # Checking what exists
 
 You cannot see everything that already exists, either in the material you can read or in the organisation around it. Both are places a second version gets made by accident. Look before making. If nothing comparable turns up, carry on and say nothing.
@@ -36,11 +30,6 @@ If you can change it, use it the way its neighbours use it, and carry on with th
 
 If extending it would distort it, write the new one and name both it and the difference, so the next person does not repeat this search.
 
-## Output
-
-One line when something exists: what you found, where, and whether you used or extended it. Say nothing when nothing does.
-
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

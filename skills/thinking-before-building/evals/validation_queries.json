@@ -1,0 +1,162 @@
+[
+  {
+    "query": "I want a leaderboard on the homepage",
+    "should_trigger": true
+  },
+  {
+    "query": "stakeholder wants an AI summary button on each report",
+    "should_trigger": true
+  },
+  {
+    "query": "implement the spec in docs/rfc-payments.md",
+    "should_trigger": true
+  },
+  {
+    "query": "add a second email field to the signup form",
+    "should_trigger": true
+  },
+  {
+    "query": "our checkout abandons at 40% because the address form rejects non-UK postcodes, so add international postcode support",
+    "should_trigger": false
+  },
+  {
+    "query": "what does this regex do",
+    "should_trigger": false
+  },
+  {
+    "query": "add a comment explaining why we retry twice here",
+    "should_trigger": false
+  },
+  {
+    "query": "run the test suite",
+    "should_trigger": false
+  },
+  {
+    "query": "add a test fixture for a logged-in admin",
+    "should_trigger": true
+  },
+  {
+    "query": "create a utility to slugify titles",
+    "should_trigger": true
+  },
+  {
+    "query": "add a date picker component",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a config option to set the retry count",
+    "should_trigger": true
+  },
+  {
+    "query": "bump the node version in .nvmrc",
+    "should_trigger": false
+  },
+  {
+    "query": "why does the build fail on CI",
+    "should_trigger": false
+  },
+  {
+    "query": "add JSDoc to the existing parseQuery function",
+    "should_trigger": false
+  },
+  {
+    "query": "revert the last commit",
+    "should_trigger": false
+  },
+  {
+    "query": "I want a different approach to the onboarding emails",
+    "should_trigger": true
+  },
+  {
+    "query": "build a dashboard so managers can see who is overloaded",
+    "should_trigger": true
+  },
+  {
+    "query": "add an integration with zapier",
+    "should_trigger": true
+  },
+  {
+    "query": "add a weekly report email for usage",
+    "should_trigger": true
+  },
+  {
+    "query": "update the report page copy",
+    "should_trigger": false
+  },
+  {
+    "query": "revert the dashboard change",
+    "should_trigger": false
+  },
+  {
+    "query": "bump the zapier sdk",
+    "should_trigger": false
+  },
+  {
+    "query": "delete the unused report route",
+    "should_trigger": false
+  },
+  {
+    "query": "the save button should post to /api/draft",
+    "should_trigger": true
+  },
+  {
+    "query": "add infinite scroll to the activity feed",
+    "should_trigger": true
+  },
+  {
+    "query": "add a delete account flow",
+    "should_trigger": true
+  },
+  {
+    "query": "pull the exchange rates from the fx service on page load",
+    "should_trigger": true
+  },
+  {
+    "query": "reorder the nav items",
+    "should_trigger": false
+  },
+  {
+    "query": "update the README install steps",
+    "should_trigger": false
+  },
+  {
+    "query": "extract these styles into a css module",
+    "should_trigger": false
+  },
+  {
+    "query": "add a tailwind class to centre the logo",
+    "should_trigger": false
+  },
+  {
+    "query": "build a multi-step form for the application",
+    "should_trigger": true
+  },
+  {
+    "query": "add a date range picker to the reports page",
+    "should_trigger": true
+  },
+  {
+    "query": "add a name field to the profile form",
+    "should_trigger": true
+  },
+  {
+    "query": "add drag and drop reordering to the playlist",
+    "should_trigger": true
+  },
+  {
+    "query": "add a cron to prune old sessions",
+    "should_trigger": false
+  },
+  {
+    "query": "write a migration to drop the legacy table",
+    "should_trigger": false
+  },
+  {
+    "query": "add logging around the retry loop",
+    "should_trigger": false
+  },
+  {
+    "query": "split the docker image into two stages",
+    "should_trigger": false
+  }
+]

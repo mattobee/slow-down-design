@@ -1,9 +1,3 @@
----
-name: designing-for-mismatches
-description: Names who the work excludes and what the exclusion costs them, before it is built. Use when the work involves a screen, form, control, flow, chart, table, notification, error message or any content a person reads or operates. Skip for work with no human-facing surface, such as internal utilities, build configuration and data migrations.
-license: MIT
----
-
 # Designing for mismatches
 
 A design fits some people and not others, and the people it does not fit are rarely present when it is designed. Name them while the design is cheap to change. If the work has no human-facing surface, carry on without comment.
@@ -26,11 +20,6 @@ For each mismatch, say what the person cannot do, not that the design is inacces
 
 Fix the ones you can fix in this work, and say in one line which you could not.
 
-## Output
-
-Two or three mismatches, one line each: who, what they cannot do, and what you did about it. Write these lines in your reply to the user. They are for the user to check, not for your own planning. Then build. No question unless a fix needs a product decision, such as dropping a timer.
-
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

@@ -1,0 +1,242 @@
+[
+  {
+    "query": "can you add a settings page for notifications",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a dashboard",
+    "should_trigger": true
+  },
+  {
+    "query": "build me an export feature",
+    "should_trigger": true
+  },
+  {
+    "query": "here's the ticket, implement it: ENG-4412 add bulk delete to the admin table",
+    "should_trigger": true
+  },
+  {
+    "query": "add a modal that asks people to confirm before they leave",
+    "should_trigger": true
+  },
+  {
+    "query": "designs are in figma, build the onboarding flow",
+    "should_trigger": true
+  },
+  {
+    "query": "the date on the invoice page is off by one day, fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "rename UserCard to PersonCard everywhere",
+    "should_trigger": false
+  },
+  {
+    "query": "extract the fetch logic in src/api/orders.ts into a hook",
+    "should_trigger": false
+  },
+  {
+    "query": "people on our support team can't tell which of their tickets are waiting on them, so add a filter for that",
+    "should_trigger": false
+  },
+  {
+    "query": "bump react to 18.3.1",
+    "should_trigger": false
+  },
+  {
+    "query": "why is this test failing",
+    "should_trigger": false
+  },
+  {
+    "query": "add a helper to format currency",
+    "should_trigger": true
+  },
+  {
+    "query": "write a function that debounces a callback",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a component for empty states",
+    "should_trigger": true
+  },
+  {
+    "query": "create a useLocalStorage hook",
+    "should_trigger": true
+  },
+  {
+    "query": "add an endpoint to list a user's invoices",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a type for the API response",
+    "should_trigger": true
+  },
+  {
+    "query": "update src/utils/formatCurrency.ts to handle JPY",
+    "should_trigger": false
+  },
+  {
+    "query": "the slugify helper breaks on emoji, fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "delete the unused useOldModal hook",
+    "should_trigger": false
+  },
+  {
+    "query": "rename formatDate to toDisplayDate",
+    "should_trigger": false
+  },
+  {
+    "query": "document the components in src/ui",
+    "should_trigger": false
+  },
+  {
+    "query": "add a changelog entry for the 0.4.0 release",
+    "should_trigger": false
+  },
+  {
+    "query": "add a notification settings page so people can turn off emails",
+    "should_trigger": true
+  },
+  {
+    "query": "build an integration with slack to post deploy updates",
+    "should_trigger": true
+  },
+  {
+    "query": "add a report showing which teams are over budget",
+    "should_trigger": true
+  },
+  {
+    "query": "add an automation that chases unpaid invoices",
+    "should_trigger": true
+  },
+  {
+    "query": "what are my options for handling the duplicate accounts problem",
+    "should_trigger": true
+  },
+  {
+    "query": "add a page where admins can bulk edit permissions",
+    "should_trigger": true
+  },
+  {
+    "query": "we compared a cron and a queue and went with the queue, build it",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the off by one in the report totals",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the ReportPage component",
+    "should_trigger": false
+  },
+  {
+    "query": "refactor the integration client into smaller modules",
+    "should_trigger": false
+  },
+  {
+    "query": "add a test for the automation trigger",
+    "should_trigger": false
+  },
+  {
+    "query": "the slack integration is throwing 429s, add backoff",
+    "should_trigger": false
+  },
+  {
+    "query": "add a form to invite teammates by email",
+    "should_trigger": true
+  },
+  {
+    "query": "wire up the stripe checkout",
+    "should_trigger": true
+  },
+  {
+    "query": "add a CSV upload to the import page",
+    "should_trigger": true
+  },
+  {
+    "query": "build the sync with their calendar API",
+    "should_trigger": true
+  },
+  {
+    "query": "add a background job to send the weekly digest",
+    "should_trigger": true
+  },
+  {
+    "query": "add login with google",
+    "should_trigger": true
+  },
+  {
+    "query": "change the button colour to the brand blue",
+    "should_trigger": false
+  },
+  {
+    "query": "write a pure function that sums an array of line items",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the typo in the footer copy",
+    "should_trigger": false
+  },
+  {
+    "query": "add a unit test for formatDuration",
+    "should_trigger": false
+  },
+  {
+    "query": "increase the heading font size on mobile",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the Invoice type to Bill",
+    "should_trigger": false
+  },
+  {
+    "query": "build the onboarding flow",
+    "should_trigger": true
+  },
+  {
+    "query": "add a chart showing spend over time",
+    "should_trigger": true
+  },
+  {
+    "query": "design the empty state for the inbox",
+    "should_trigger": true
+  },
+  {
+    "query": "add a table of transactions with sorting",
+    "should_trigger": true
+  },
+  {
+    "query": "write the error message for a declined card",
+    "should_trigger": true
+  },
+  {
+    "query": "add a toast when the file finishes uploading",
+    "should_trigger": true
+  },
+  {
+    "query": "add an index on orders.created_at",
+    "should_trigger": false
+  },
+  {
+    "query": "write a script to backfill the slug column",
+    "should_trigger": false
+  },
+  {
+    "query": "update the eslint config to error on unused vars",
+    "should_trigger": false
+  },
+  {
+    "query": "add a healthcheck endpoint",
+    "should_trigger": false
+  },
+  {
+    "query": "cache the config lookup in memory",
+    "should_trigger": false
+  },
+  {
+    "query": "move the build to pnpm",
+    "should_trigger": false
+  }
+]

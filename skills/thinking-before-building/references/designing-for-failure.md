@@ -1,9 +1,3 @@
----
-name: designing-for-failure
-description: Names every way the work can fail or be left unfinished, and what should happen in each case, before it is built. Use when the work involves a multi-step flow, a form submission, a file upload, a payment, a sign-in, a network call, a background job, or any action a person can abandon partway. Skip for pure functions, styling and copy changes, and work with no input or output.
-license: MIT
----
-
 # Designing for failure
 
 Most of the design effort goes on the path where everything works, and the rest gets improvised later by whoever is on call. Decide the other states now, while each one costs a sentence. If the work has no state that can fail, carry on without comment.
@@ -28,11 +22,6 @@ Each state needs a behaviour, not only a name. Where two states can share one be
 
 Where the system can recover, recover. A retry with backoff is better than asking the person to try again, since they cannot do anything the system could not.
 
-## Output
-
-One line per state that applies, with its behaviour. Write these lines in your reply to the user before you build. They are for the user to check, not for your own planning. Then build it. No question unless a state needs a product decision only the user can make, such as whether a partial write is kept.
-
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

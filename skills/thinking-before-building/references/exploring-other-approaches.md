@@ -1,9 +1,3 @@
----
-name: exploring-other-approaches
-description: Offers different ways to meet a need, including at least one that is not an interface. Use when a request specifies a mechanism rather than an outcome, such as adding a page, integration, report or automation to solve something, or asks for options or a different approach. Skip for bug fixes, refactors, renames, and requests where options have already been compared.
-license: MIT
----
-
 # Exploring other approaches
 
 A request usually arrives with a solution already attached. Check whether another way of meeting the need is better before building the named one. If the user has already compared options, or the request is a fix to something that exists, carry on without comment.
@@ -27,13 +21,6 @@ Work down this list and take the first three that could meet the need. Lower-num
 
 At least one of the three must come from 1 to 5. Three variations of one screen is a single option, and presenting them as a set hides that no alternative was considered.
 
-## Output
-
-Three options at most. One line each: what it is, what it costs, what it gives up. Then name the one you would build and why, in one more line. Write these lines in your reply to the user before you build. They are for the user to check, not for your own planning. Then build it.
-
-Wait for the user only when the choice would be expensive to reverse, such as a data model, a public interface, a navigation structure, or anything that changes stored data. A choice that can be redone in an afternoon gets stated, not asked.
-
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
 
 ## Never trade away
 

@@ -6,11 +6,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ## Skills
 
-- [establishing-design-intent](skills/establishing-design-intent): recovers why the work is being done and restates the problem before anything is built.
-- [checking-what-exists](skills/checking-what-exists): searches the codebase for an existing implementation before a new one is written.
-- [exploring-other-approaches](skills/exploring-other-approaches): offers genuinely different ways to meet a need, including at least one that is not an interface.
-- [designing-for-failure](skills/designing-for-failure): decides what happens when the thing being built does not work.
-- [designing-for-mismatches](skills/designing-for-mismatches): names who a design excludes and what the exclusion costs them.
+- [thinking-before-building](skills/thinking-before-building): runs five checks before something new is built: why it is needed, whether it already exists, whether another approach is better, how it fails, and who it leaves out.
 - [surfacing-silent-decisions](skills/surfacing-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
 
 ## Install
