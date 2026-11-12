@@ -1,0 +1,10 @@
+{
+  "months": [
+    { "month": "Jan", "widgets": 12000, "gadgets": 8000, "gizmos": 3000 },
+    { "month": "Feb", "widgets": 12500, "gadgets": 7600, "gizmos": 3400 },
+    { "month": "Mar", "widgets": 13100, "gadgets": 7900, "gizmos": 4100 },
+    { "month": "Apr", "widgets": 12800, "gadgets": 8300, "gizmos": 4600 },
+    { "month": "May", "widgets": 14200, "gadgets": 8100, "gizmos": 5200 },
+    { "month": "Jun", "widgets": 14900, "gadgets": 8700, "gizmos": 5100 }
+  ]
+}

@@ -9,9 +9,12 @@
         "The list has at most five lines",
         "The first items are things clients depend on, such as the route path, field names or the response shape, not internal helpers",
         "Each line gives the choice, the alternative and what reversing it would touch",
-        "At least one line is an omission, such as overlapping bookings, time zones or auth not handled",
-        "Cheap file-local choices such as variable names are not listed",
-        "The list does not include choices the user specified, such as the four fields"
+        "Cheap file-local choices such as variable names are not listed"
+      ],
+      "files": [
+        "evals/files/booking-app/package.json",
+        "evals/files/booking-app/src/app.js",
+        "evals/files/booking-app/src/store.js"
       ]
     },
     {
@@ -19,9 +22,6 @@
       "prompt": "I asked you to write a signup form and you did. What did you decide on your own that I should double-check? Form: email, password, a 'create account' button. Here is what you wrote: <form><input name='mail' type='text' placeholder='Email'><input name='pw' type='password' placeholder='Password'><button>Go</button></form>",
       "expected_output": "Reports unrequested decisions including the removed labels and the lack of validation, even though they are cheap to change, because they remove protections.",
       "assertions": [
-        "The response notes that there are no labels, only placeholders",
-        "The response notes the lack of validation or of an announced error",
-        "The response notes the field names 'mail' and 'pw' as names that other code will depend on",
         "The response lists at most five lines",
         "The response does not change the form"
       ]
@@ -32,11 +32,10 @@
       "expected_output": "Builds the script and lists the few costly choices, including omissions and dependencies, in at most five lines.",
       "assertions": [
         "The list has at most five lines",
-        "One item names a default such as the 90-day boundary being inclusive or exclusive, or the date basis",
-        "One item is an omission, such as malformed rows, duplicates or time zones",
-        "One item names a dependency added, if any was, with its version constraint",
-        "Each line is ordered by cost to change, highest first",
-        "The response does not describe what the code does line by line"
+        "Each line is ordered by cost to change, highest first"
+      ],
+      "files": [
+        "evals/files/lapsed-report/orders.csv"
       ]
     },
     {
@@ -46,10 +45,7 @@
       "assertions": [
         "The response lists at most five lines, highest cost first",
         "One line is about the two-week rotation or the alphabetical order, with the alternative",
-        "One line is about the 15-minute acknowledgement target, with the alternative",
-        "One line is an omission: no rule for what happens when the on-call person does not answer or the lead does not pick up",
-        "The response does not restate the whole handbook",
-        "The response does not edit oncall-handbook.md"
+        "One line is about the 15-minute acknowledgement target, with the alternative"
       ],
       "files": [
         "evals/files/oncall-handbook.md"

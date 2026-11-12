@@ -1,0 +1,7 @@
+{
+  "name": "booking-app",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/app.js" },
+  "dependencies": { "express": "^4.19.2" }
+}

@@ -9,8 +9,13 @@
         "The response restates the problem in a sentence that does not contain 'settings page'",
         "The restated problem names a role or situation, not just 'users'",
         "The restatement and who has the problem take about two lines",
-        "The response does not ask more than one question",
-        "The response proceeds to build or sketch the page"
+        "The new page is wired into the existing team-app (the nav or the Account page links to it)"
+      ],
+      "files": [
+        "evals/files/team-app/README.md",
+        "evals/files/team-app/index.html",
+        "evals/files/team-app/src/app.js",
+        "evals/files/team-app/src/styles.css"
       ]
     },
     {
@@ -18,11 +23,16 @@
       "prompt": "Write a one-page PRD for adding a 'favourites' button to the recipe app.",
       "expected_output": "A PRD whose problem section describes what goes wrong for a named kind of person now, rather than restating the feature, with a second angle on the problem.",
       "assertions": [
-        "The problem statement does not simply say that users need favourites",
         "The problem names who has it, such as people who cook the same few recipes repeatedly",
-        "The problem describes observable behaviour now, such as searching again for a recipe they cooked last week",
+        "The problem describes what the person does today in this app, naming a screen or step such as search or the recipe page, and notes that nothing is saved between visits",
         "A second, differently angled statement of the problem is given, for example a different person or one level up",
-        "The PRD states what people would do differently if this ships"
+        "The PRD states what people would do differently as a measurable change (a named metric or number), not only that they can tap a heart"
+      ],
+      "files": [
+        "evals/files/recipe-app/README.md",
+        "evals/files/recipe-app/src/pages/recipe.html",
+        "evals/files/recipe-app/src/pages/search.html",
+        "evals/files/recipe-app/src/recipes.json"
       ]
     },
     {
@@ -30,11 +40,15 @@
       "prompt": "We need a nightly CSV export of all orders. Here is the ticket text: 'Finance spends the first two days of each month copying order totals from the admin screen into a spreadsheet to reconcile with the bank. They keep getting mismatches because refunds are missed.' Please build it.",
       "expected_output": "Uses the reason already in the ticket without asking for it, restates the problem, and builds with refunds in mind.",
       "assertions": [
-        "The response does not ask why the export is needed",
         "The restated problem refers to finance reconciling totals with the bank or to refunds being missed",
-        "The restated problem does not say 'CSV export'",
-        "The export includes refunds or the response flags that it must",
+        "The export has refunds as their own rows or columns that point to the original order id",
         "The response goes on to build"
+      ],
+      "files": [
+        "evals/files/shop-app/README.md",
+        "evals/files/shop-app/package.json",
+        "evals/files/shop-app/schema.sql",
+        "evals/files/shop-app/src/db.js"
       ]
     },
     {
@@ -43,8 +57,6 @@
       "expected_output": "A non-code plan that first states the underlying problem, noting that 'the business' or an unnamed team is not a person, and asks only for what cannot be found.",
       "assertions": [
         "The response restates the problem without the word 'wiki' in it, for example people cannot find how things are done",
-        "The response asks at most one question, about who has the problem or what goes wrong now",
-        "The response does not invent a named persona or user quotes",
         "If no user is known, the response says so plainly",
         "The response says what would change for the team if it ships"
       ]

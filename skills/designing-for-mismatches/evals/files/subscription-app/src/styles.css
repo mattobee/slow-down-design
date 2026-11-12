@@ -1,0 +1,4 @@
+:root { --ink: #222; --accent: #5b3fd1; }
+body { font-family: system-ui, sans-serif; color: var(--ink); margin: 0; }
+header { padding: 1rem 1.5rem; display: flex; gap: 1rem; }
+.btn { background: var(--accent); color: #fff; border: 0; padding: .6rem 1rem; border-radius: 4px; }
