@@ -6,58 +6,70 @@ license: MIT
 
 # Thinking before building
 
-Run every check that applies. Most take one line. Say nothing about checks that do not apply.
+Go through all five checks in order. For each, decide whether it applies. Write the ones that apply in your reply, in the format below, before you create or edit anything. Searching and reading first is fine. Leave out checks that do not apply, without comment.
 
-Write the results in your reply before you create or edit anything. They are for the user to check, not for your own planning. Searching and reading first is fine.
+## Format
+
+```text
+Problem: <the problem without the solution in it>
+Who has it: <a role or situation, not "users">
+
+Existing: <what you found and how you used it>
+
+Options:
+1. <option>: <cost>, gives up <what>
+2. ...
+Building: <which and why>
+
+Failure states:
+- <state>: <behaviour>
+
+Who it leaves out:
+- <who>: cannot <what>. <what you did about it>
+```
+
+Then build.
 
 ## 1. Why
 
 - **Applies:** the request names something new but not who has the problem or what goes wrong for them.
-- **Do:** look for the reason in the ticket, issue, history or conversation first. Restate the problem without the solution in it.
-- **Write:** the problem, and who has it (a role or situation, not "users"). Two lines.
-- **Detail:** [references/establishing-design-intent.md](references/establishing-design-intent.md)
+- Look for the reason in the ticket, issue, history or conversation before asking.
+- If the only answer is "the business", say so. Do not invent a user.
 
 ## 2. What exists
 
 - **Applies:** anything new is about to be made.
-- **Do:** search by likely names and synonyms, then by shape, then nearby. Check the design system and installed packages. If it exists and you can change it, use it and carry on with the request.
-- **Write:** one line on what you found and how you used it. Nothing if nothing exists.
-- **Detail:** [references/checking-what-exists.md](references/checking-what-exists.md)
+- Search by likely names and synonyms, then by shape, then nearby. Check the design system and installed packages.
+- If it exists and you can change it, use it or extend it in place, then carry on with the request.
+- If it exists somewhere you cannot change, say so and stop.
+- A near match with different validation, error handling, accessibility or security is not the same thing. Do not reuse it.
+- For things you cannot see (another team's service, a vendor, a manual process), ask in one line, only if the answer would change what gets made.
+- Write nothing if nothing exists.
 
 ## 3. Other approaches
 
-- **Applies:** the request names a mechanism (a page, report, integration, automation) rather than an outcome.
-- **Do:** state the need without the mechanism. Pick up to three options, at least one of: change nothing, change a default, change a process, change something that exists, or build something that is not an interface.
-- **Write:** one line per option (what, cost, what it gives up), then one line on which you will build and why.
-- **Detail:** [references/exploring-other-approaches.md](references/exploring-other-approaches.md)
+- **Applies:** the request names a mechanism (a page, report, integration, automation) rather than an outcome, or the user asks for options.
+- Up to three options. At least one of: change nothing, change a default, change a process, change something that exists, or build something that is not an interface.
+- Three versions of one screen are one option.
+- "Change nothing" needs its cost.
 
 ## 4. Failure
 
 - **Applies:** a form, upload, payment, sign-in, network call, background job, multi-step flow, or anything a person can abandon.
-- **Do:** decide the behaviour for each state that can happen: empty, loading, slow, partial, cut off, denied, failed, left and came back, backed out. Recover automatically where you can.
-- **Write:** one line per state, with its behaviour.
-- **Detail:** [references/designing-for-failure.md](references/designing-for-failure.md)
+- States: empty, loading, slow, partial, cut off, denied, failed, left and came back, backed out. List only the ones that can happen.
+- Recover automatically where you can. A retry with backoff beats a retry button.
+- Not signed in, not permitted and session expired each need their own message.
+- Errors are announced to assistive technology, and the person's input survives.
 
 ## 5. Who it leaves out
 
-- **Applies:** anything a person sees or operates.
-- **Do:** find two or three mismatches across sight, hearing, movement, attention and memory, reading and language, situation, and data about people. Fix them in this work.
-- **Write:** one line each: who, what they cannot do, what you did about it.
-- **Detail:** [references/designing-for-mismatches.md](references/designing-for-mismatches.md)
+- **Applies:** anything a person sees, reads or operates.
+- Two or three mismatches, across sight, hearing, movement, attention and memory, reading and language, situation, and data about people (names, genders, addresses that do not fit the field).
+- Say what the person cannot do, not that it is inaccessible. Name the person, not the standard.
+- Fix what you can in this work. Say in one line what you could not.
 
-## Then
+## Rules
 
-- Build.
 - Ask at most one question across all checks, and only when the answer cannot be found and the work is expensive to redo.
 - Wait for the user's choice only when it is expensive to reverse: a data model, stored data, a public interface or navigation.
-
-## Never trade away
-
-Accessibility, security, validation at trust boundaries, and error handling that prevents data loss. No check makes an option cheaper by dropping one.
-
-## Gotchas
-
-- Running one check and skipping the rest.
-- Doing the checks in your head and showing only the result.
-- Asking one question per check.
-- Reporting a check that found nothing.
+- No option is cheaper for dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss.
