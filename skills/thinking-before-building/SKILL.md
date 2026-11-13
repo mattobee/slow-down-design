@@ -6,7 +6,9 @@ license: MIT
 
 # Thinking before building
 
-Go through all five checks in order. For each, decide whether it applies. Write the ones that apply in your reply, in the format below, before you create or edit anything. Searching and reading first is fine. Leave out checks that do not apply, without comment.
+Go through all five checks in order. For each, decide whether it applies. Leave out checks that do not apply, without comment. If unsure, leave it out.
+
+Read and search first if you need to. Then stop and send a message with the checks that apply, in the format below. Only after that message, create or edit files.
 
 ## Format
 
@@ -33,6 +35,7 @@ Then build.
 ## 1. Why
 
 - **Applies:** the request names something new but not who has the problem or what goes wrong for them.
+- **Skip:** the request, its ticket or the conversation already says who has the problem.
 - Look for the reason in the ticket, issue, history or conversation before asking.
 - If the only answer is "the business", say so. Do not invent a user.
 
@@ -49,6 +52,7 @@ Then build.
 ## 3. Other approaches
 
 - **Applies:** the request names a mechanism (a page, report, integration, automation) rather than an outcome, or the user asks for options.
+- **Skip:** the user has already compared options or chosen one, or the request adds to something that exists.
 - Up to three options. At least one of: change nothing, change a default, change a process, change something that exists, or build something that is not an interface.
 - Three versions of one screen are one option.
 - "Change nothing" needs its cost.
@@ -70,6 +74,7 @@ Then build.
 
 ## Rules
 
+- Do not go from reading straight to editing. The checks message comes between them.
 - Ask at most one question across all checks, and only when the answer cannot be found and the work is expensive to redo.
 - Wait for the user's choice only when it is expensive to reverse: a data model, stored data, a public interface or navigation.
 - No option is cheaper for dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss.
