@@ -1,6 +1,6 @@
 ---
 name: thinking-before-building
-description: "Five checks before building something new: why it is needed, whether it exists, whether another approach is better, how it fails, and who it leaves out. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, helper, endpoint, report, integration, upload, payment, sign-in or background job, and when the user asks for options. Applies even when the request looks simple enough to just build. Skip for bug fixes, refactors, renames, copy or styling changes, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Five checks before building something new: why it is needed, whether it exists, whether another approach is better, how it fails, and who it leaves out. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just build. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---
 
