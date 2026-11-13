@@ -1,0 +1,87 @@
+{
+  "skill_name": "thinking-before-building",
+  "iteration": 6,
+  "model": "claude-sonnet-5-5",
+  "claude_code_version": "2.1.322",
+  "cases_graded": [
+    3,
+    5,
+    7,
+    12,
+    17,
+    22,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "runs_per_case": 3,
+  "note": "with_skill is merged_unforced; without_skill is the baseline from iteration 4; extra configurations are listed under additional_configurations. Hand graded, 12 cases, 3 runs each. without_skill and old_unforced grades are from iteration 5 on the same runs.",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.5847,
+        "stddev": 0.27
+      },
+      "time_seconds": {
+        "mean": 25.8,
+        "stddev": 10.7
+      },
+      "tokens": {
+        "mean": 50586,
+        "stddev": 13034
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.3856,
+        "stddev": 0.2825
+      },
+      "time_seconds": {
+        "mean": 17.0,
+        "stddev": 6.8
+      },
+      "tokens": {
+        "mean": 36925,
+        "stddev": 17817
+      }
+    },
+    "delta": {
+      "pass_rate": 0.1991,
+      "time_seconds": 8.8,
+      "tokens": 13661
+    }
+  },
+  "additional_configurations": {
+    "old_unforced": {
+      "pass_rate": {
+        "mean": 0.4532,
+        "stddev": 0.2567
+      },
+      "time_seconds": {
+        "mean": 20.2,
+        "stddev": 8.8
+      },
+      "tokens": {
+        "mean": 42772,
+        "stddev": 20832
+      }
+    },
+    "merged_forced": {
+      "pass_rate": {
+        "mean": 0.6,
+        "stddev": 0.29
+      },
+      "time_seconds": {
+        "mean": 26.4,
+        "stddev": 11.5
+      },
+      "tokens": {
+        "mean": 58951,
+        "stddev": 18462
+      }
+    }
+  }
+}
