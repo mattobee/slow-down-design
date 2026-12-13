@@ -15,7 +15,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ```text
 /plugin marketplace add mattobee/slow-down-design
-/plugin install slow-down-design@slow-down-design
+/plugin install slow-design@slow-down-design
 ```
 
 In Claude Code you can also turn on slow design mode for a session with `/slow-down-design:slow-design on` (type `/slow-design` and press Tab). While it is on, every prompt reminds Claude to use the slow-down-design skill when designing something new. Turn it off with `off`.
@@ -24,14 +24,14 @@ In Claude Code you can also turn on slow design mode for a session with `/slow-d
 
 ```bash
 codex plugin marketplace add mattobee/slow-down-design
-codex plugin add slow-down-design@slow-down-design
+codex plugin add slow-design@slow-down-design
 ```
 
 ### GitHub Copilot CLI
 
 ```bash
 copilot plugin marketplace add mattobee/slow-down-design
-copilot plugin install slow-down-design@slow-down-design
+copilot plugin install slow-design@slow-down-design
 ```
 
 ### Gemini CLI
