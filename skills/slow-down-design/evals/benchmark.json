@@ -1,0 +1,215 @@
+{
+  "skill_name": "slow-down-design",
+  "iteration": 1,
+  "model": "claude-sonnet-5-5",
+  "claude_code_version": "2.1.322",
+  "cases_graded": [
+    3,
+    5,
+    7,
+    12,
+    17,
+    22,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+  ],
+  "runs_per_case": 3,
+  "note": "Router (skills/slow-down-design, uncommitted) vs iteration 9 text (thinking-before-building, staged SKILL.md), each in its own plugin dir containing only that skill. with_skill = router_unforced, without_skill slot = iter9_unforced (this round has no no-skill arm). Pass rate is the share of assertions passed; content assertions were graded by scripted evidence extraction (regex over reply and written files) and the check-line assertions from the labelled blocks in the reply. See SUMMARY.md for limits.",
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.6333,
+        "stddev": 0.2634
+      },
+      "time_seconds": {
+        "mean": 31.1,
+        "stddev": 12.2
+      },
+      "tokens": {
+        "mean": 55676,
+        "stddev": 20603
+      },
+      "runs": 48
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5243,
+        "stddev": 0.2674
+      },
+      "time_seconds": {
+        "mean": 23.9,
+        "stddev": 8.9
+      },
+      "tokens": {
+        "mean": 46782,
+        "stddev": 17138
+      },
+      "runs": 48
+    },
+    "delta": {
+      "pass_rate": 0.109,
+      "time_seconds": 7.2,
+      "tokens": 8894
+    }
+  },
+  "additional_configurations": {
+    "router_forced": {
+      "pass_rate": {
+        "mean": 0.7312,
+        "stddev": 0.2306
+      },
+      "time_seconds": {
+        "mean": 34.9,
+        "stddev": 13.2
+      },
+      "tokens": {
+        "mean": 68520,
+        "stddev": 29888
+      },
+      "runs": 48
+    },
+    "iter9_forced": {
+      "pass_rate": {
+        "mean": 0.5576,
+        "stddev": 0.2429
+      },
+      "time_seconds": {
+        "mean": 24.9,
+        "stddev": 9.4
+      },
+      "tokens": {
+        "mean": 53370,
+        "stddev": 17616
+      },
+      "runs": 48
+    },
+    "router_unforced_old12": {
+      "pass_rate": {
+        "mean": 0.6157,
+        "stddev": 0.2616
+      },
+      "time_seconds": {
+        "mean": 32.9,
+        "stddev": 13.1
+      },
+      "tokens": {
+        "mean": 59892,
+        "stddev": 21203
+      },
+      "runs": 36
+    },
+    "router_unforced_new4": {
+      "pass_rate": {
+        "mean": 0.6861,
+        "stddev": 0.2619
+      },
+      "time_seconds": {
+        "mean": 25.8,
+        "stddev": 6.8
+      },
+      "tokens": {
+        "mean": 43030,
+        "stddev": 11660
+      },
+      "runs": 12
+    },
+    "router_forced_old12": {
+      "pass_rate": {
+        "mean": 0.712,
+        "stddev": 0.2386
+      },
+      "time_seconds": {
+        "mean": 36.6,
+        "stddev": 14.5
+      },
+      "tokens": {
+        "mean": 74424,
+        "stddev": 30671
+      },
+      "runs": 36
+    },
+    "router_forced_new4": {
+      "pass_rate": {
+        "mean": 0.7889,
+        "stddev": 0.1936
+      },
+      "time_seconds": {
+        "mean": 29.6,
+        "stddev": 5.6
+      },
+      "tokens": {
+        "mean": 50806,
+        "stddev": 18240
+      },
+      "runs": 12
+    },
+    "iter9_unforced_old12": {
+      "pass_rate": {
+        "mean": 0.6037,
+        "stddev": 0.2546
+      },
+      "time_seconds": {
+        "mean": 25.0,
+        "stddev": 10.0
+      },
+      "tokens": {
+        "mean": 50255,
+        "stddev": 17426
+      },
+      "runs": 36
+    },
+    "iter9_unforced_new4": {
+      "pass_rate": {
+        "mean": 0.2861,
+        "stddev": 0.1265
+      },
+      "time_seconds": {
+        "mean": 20.9,
+        "stddev": 2.7
+      },
+      "tokens": {
+        "mean": 36365,
+        "stddev": 10915
+      },
+      "runs": 12
+    },
+    "iter9_forced_old12": {
+      "pass_rate": {
+        "mean": 0.6176,
+        "stddev": 0.2341
+      },
+      "time_seconds": {
+        "mean": 26.3,
+        "stddev": 10.3
+      },
+      "tokens": {
+        "mean": 56241,
+        "stddev": 17920
+      },
+      "runs": 36
+    },
+    "iter9_forced_new4": {
+      "pass_rate": {
+        "mean": 0.3778,
+        "stddev": 0.1691
+      },
+      "time_seconds": {
+        "mean": 20.7,
+        "stddev": 3.0
+      },
+      "tokens": {
+        "mean": 44758,
+        "stddev": 13378
+      },
+      "runs": 12
+    }
+  }
+}

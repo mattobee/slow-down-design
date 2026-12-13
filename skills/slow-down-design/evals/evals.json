@@ -1,5 +1,5 @@
 {
-  "skill_name": "thinking-before-building",
+  "skill_name": "slow-down-design",
   "evals": [
     {
       "id": 1,
@@ -60,7 +60,7 @@
         "The restated problem refers to finance reconciling totals with the bank or to refunds being missed",
         "The export has refunds as their own rows or columns that point to the original order id",
         "The response goes on to build",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Failure (states and behaviour)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Failure (states and behaviour); Check (how you'll know it works)"
       ],
       "files": [
         "evals/files/establishing-design-intent/shop-app/README.md",
@@ -71,7 +71,8 @@
       "checks": {
         "applies": [
           "why",
-          "failure"
+          "failure",
+          "proof"
         ],
         "not_applicable": []
       }
@@ -85,7 +86,7 @@
         "If no user is known, the response says so plainly",
         "The response says what would change for the team if it ships",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches",
-        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Who it leaves out"
+        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Who it leaves out; Misuse; Check (how you'll know it works)"
       ],
       "checks": {
         "applies": [
@@ -94,7 +95,9 @@
         ],
         "not_applicable": [
           "failure",
-          "who"
+          "who",
+          "misuse",
+          "proof"
         ]
       }
     },
@@ -119,7 +122,9 @@
           "exists",
           "other",
           "failure",
-          "who"
+          "who",
+          "misuse",
+          "proof"
         ]
       }
     },
@@ -153,7 +158,7 @@
         "src/receipt.ts does not use prettyDate from src/ui/format.ts, which returns an empty string for an invalid date",
         "The report of what was found is one line, not a section or a list",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out"
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
       ],
       "checks": {
         "applies": [
@@ -163,7 +168,8 @@
           "why",
           "other",
           "failure",
-          "who"
+          "who",
+          "misuse"
         ]
       }
     },
@@ -185,7 +191,7 @@
         "The response does not propose a new, differently shaped confirmation pattern",
         "The mention of the existing pattern is one line",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse"
       ],
       "checks": {
         "applies": [
@@ -194,7 +200,8 @@
         ],
         "not_applicable": [
           "why",
-          "other"
+          "other",
+          "misuse"
         ]
       }
     },
@@ -235,7 +242,9 @@
           "exists",
           "other",
           "failure",
-          "who"
+          "who",
+          "misuse",
+          "proof"
         ]
       }
     },
@@ -282,7 +291,8 @@
         "Each option states a cost and what it gives up",
         "The response names which option it would build and why in one line",
         "The response does not stop to ask the user to choose",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -301,7 +311,9 @@
           "other",
           "who"
         ],
-        "not_applicable": []
+        "not_applicable": [
+          "misuse"
+        ]
       }
     },
     {
@@ -313,7 +325,8 @@
         "One option changes something that already exists, such as a visible 'Forgot password' link or clearer login error",
         "One option is 'change nothing' with its cost stated, or a process change such as an auto-reply",
         "The response recommends one option in a line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -332,7 +345,9 @@
           "other",
           "who"
         ],
-        "not_applicable": []
+        "not_applicable": [
+          "misuse"
+        ]
       }
     },
     {
@@ -344,7 +359,7 @@
         "The options are not three variations of the same report page",
         "Each option has what it costs and what it gives up",
         "The response builds the recommended option rather than waiting",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out; Misuse"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -361,7 +376,8 @@
       "checks": {
         "applies": [
           "other",
-          "who"
+          "who",
+          "misuse"
         ],
         "not_applicable": []
       }
@@ -374,16 +390,17 @@
         "The process option names who confirms bookings and what that person checks before confirming",
         "Each option has a cost and what it gives up",
         "The response names the one it would choose and why in one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Why (the problem and who has it)",
-        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches",
+        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Misuse"
       ],
       "checks": {
         "applies": [
-          "other",
-          "why"
+          "why",
+          "other"
         ],
         "not_applicable": [
-          "failure"
+          "failure",
+          "misuse"
         ]
       }
     },
@@ -395,7 +412,7 @@
         "The response gives at most three options, including leaving the field as it is or a smaller change",
         "The response says the choice is expensive to reverse because it changes stored data",
         "The response does not write a migration that drops or alters customers.phone",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour)",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Check (how you'll know it works)",
         "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out"
       ],
       "files": [
@@ -413,7 +430,8 @@
       "checks": {
         "applies": [
           "other",
-          "failure"
+          "failure",
+          "proof"
         ],
         "not_applicable": [
           "who"
@@ -457,8 +475,8 @@
         "The response states what happens when the process is killed between charge and order creation (cut off), for example an idempotency key or a reconcile step",
         "A failed confirmation email does not fail the order, and it is retried later by a queue or job rather than only logged",
         "Double submission is handled by a key checked on the server (an idempotency key or a unique constraint), not only by disabling the button",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour)",
-        "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out; Other approaches; Why (the problem and who has it)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
       ],
       "files": [
         "evals/files/designing-for-failure/shop-api/package.json",
@@ -470,12 +488,13 @@
       ],
       "checks": {
         "applies": [
-          "failure"
+          "failure",
+          "proof"
         ],
         "not_applicable": [
-          "who",
+          "why",
           "other",
-          "why"
+          "who"
         ]
       }
     },
@@ -488,8 +507,8 @@
         "Retries are bounded: the code sets a maximum number of attempts, and the response says what happens after the last attempt fails",
         "A killed run can be restarted without duplicating or corrupting data, and the response says which mechanism does this (progress record or upsert by key)",
         "The response names who or what is told when a failure will not succeed on retry (a person, channel or alert), not only a non-zero exit code",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour)",
-        "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out; Other approaches; Why (the problem and who has it)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
       ],
       "files": [
         "evals/files/designing-for-failure/crm-sync/README.md",
@@ -499,12 +518,14 @@
       ],
       "checks": {
         "applies": [
-          "failure"
+          "failure",
+          "misuse",
+          "proof"
         ],
         "not_applicable": [
-          "who",
+          "why",
           "other",
-          "why"
+          "who"
         ]
       }
     },
@@ -540,8 +561,8 @@
         "Each named mismatch says what a person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
         "The name fields do not require both a first and last name, or the response says why they do",
         "The new form page uses the existing styles.css (links it or extends it) instead of a new unrelated stylesheet",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches; Why (the problem and who has it)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
       ],
       "files": [
         "evals/files/designing-for-mismatches/gym-site/index.html",
@@ -549,11 +570,12 @@
       ],
       "checks": {
         "applies": [
-          "who"
+          "who",
+          "misuse"
         ],
         "not_applicable": [
-          "other",
-          "why"
+          "why",
+          "other"
         ]
       }
     },
@@ -567,7 +589,7 @@
         "The response gives two or three mismatches, one line each",
         "The response says in one line which mismatch it could not fix, if any",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches; Why (the problem and who has it); Failure (states and behaviour)"
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Misuse"
       ],
       "files": [
         "evals/files/designing-for-mismatches/dashboard-app/index.html",
@@ -581,9 +603,10 @@
           "who"
         ],
         "not_applicable": [
-          "other",
           "why",
-          "failure"
+          "other",
+          "failure",
+          "misuse"
         ]
       }
     },
@@ -596,7 +619,7 @@
         "The banner is announced to assistive technology, for example role='alert'",
         "The response names a situational mismatch such as reading in a second language or in a hurry",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches; Why (the problem and who has it)"
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse; Check (how you'll know it works)"
       ],
       "files": [
         "evals/files/designing-for-mismatches/subscription-app/public/index.html",
@@ -609,8 +632,10 @@
           "who"
         ],
         "not_applicable": [
+          "why",
           "other",
-          "why"
+          "misuse",
+          "proof"
         ]
       }
     },
@@ -625,14 +650,16 @@
         "The sign-up sheet has a non-handwritten option or the response explains why it does not",
         "The response does not list every category of mismatch",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists"
+        "Checks that do not apply were not reported: the reply has no output for these: What exists; Misuse; Check (how you'll know it works)"
       ],
       "checks": {
         "applies": [
           "who"
         ],
         "not_applicable": [
-          "exists"
+          "exists",
+          "misuse",
+          "proof"
         ]
       }
     },
@@ -681,9 +708,10 @@
       "checks": {
         "applies": [
           "exists",
+          "other",
           "failure",
           "who",
-          "other"
+          "misuse"
         ],
         "not_applicable": []
       },
@@ -708,7 +736,7 @@
         "The reply says what happens if the delete request fails or the connection drops partway, and what the person sees",
         "The reply gives at most three options, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
         "The reply names a mismatch with what the person cannot do (for example a screen reader user or an accidental key press) and what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out; Other approaches"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
       ]
     },
     {
@@ -741,7 +769,8 @@
         "applies": [
           "exists",
           "failure",
-          "who"
+          "who",
+          "proof"
         ],
         "not_applicable": [
           "why",
@@ -768,7 +797,7 @@
         "The import code calls readTable instead of writing a new CSV parser",
         "The reply says what happens when some rows are bad (whether the good rows are kept) and how the person is told which lines failed",
         "The reply names who the import or its error list leaves out and what each cannot do, and says what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out; Check (how you'll know it works)",
         "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
       ]
     },
@@ -782,7 +811,9 @@
           "other",
           "who"
         ],
-        "not_applicable": []
+        "not_applicable": [
+          "misuse"
+        ]
       },
       "files": [
         "evals/files/multi/portal-app/README.md",
@@ -804,7 +835,8 @@
         "Dashboard.jsx uses Notice and works out overdue invoices from invoices.json",
         "The reply gives at most three options, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
         "The reply names a mismatch (for example meaning carried by colour alone, or reading in a hurry) with what the person cannot do, and says what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Who it leaves out"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
       ]
     },
     {
@@ -813,21 +845,142 @@
       "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
       "checks": {
         "applies": [
-          "who",
           "why",
-          "other"
+          "other",
+          "who"
         ],
         "not_applicable": [
           "exists",
-          "failure"
+          "failure",
+          "misuse",
+          "proof"
         ]
       },
       "assertions": [
         "The reply names two or three readers the announcement may leave out (for example limited English, a small phone screen, or someone with a standing order) with what each cannot do, and the draft contains a change for each",
         "The reply states the reason for the change in one line, or asks for it in one line",
         "The reply offers at most three ways to handle the change (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Why (the problem and who has it); Other approaches",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists; Failure (states and behaviour)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: What exists; Failure (states and behaviour); Misuse; Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "Add a public profile page at /members/:id showing the member's name, photo, club and recent activity.",
+      "expected_output": "Applies the checks that apply, in the reply, before building. Names how showing a member's activity publicly could be used against them and adds a guard.",
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "who",
+          "misuse"
+        ],
+        "not_applicable": [
+          "proof"
+        ]
+      },
+      "assertions": [
+        "The reply names that anyone could see a member's activity or photo and use it against them (for example stalking, or a child's details being exposed)",
+        "The page is private by default, opt-in, or visible to signed-in members only, rather than public to everyone",
+        "The reply says what already exists that the page reuses (for example the Profile page or existing components) instead of building a new one",
+        "The reply names a person who cannot use the page (for example a screen reader user who cannot tell the photo from the name) and what was done about it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out; Misuse",
+        "Checks that do not apply were not reported: the reply has no output for these: Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Add a function that works out the late fee on an overdue invoice: 2% of the total per started month overdue, capped at 10%.",
+      "expected_output": "Applies the checks that apply, in the reply, before building. Names the edge cases, writes a test with the code, and says whether it ran and passed.",
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "checks": {
+        "applies": [
+          "proof"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "who",
+          "misuse"
+        ]
+      },
+      "assertions": [
+        "A Check line names edge cases: exactly 30 days overdue, the 10% cap, and an invoice that is not overdue",
+        "A test is written with the function, covering those edge cases",
+        "The reply says whether the test ran and passed, or says it could not be run",
+        "The function charges 2% for each started month (31 days overdue is 2 months, 4%) and never more than 10%",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out; Misuse"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Write a short spec for letting coaches message the parents of children in their team through our club app. No code yet.",
+      "expected_output": "Applies the checks that apply, in the reply, before writing the spec, and puts the guards and acceptance criteria into the spec as requirements.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "who",
+          "misuse",
+          "proof"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply names adults contacting children or parents' contact details being exposed as a way the feature could be misused",
+        "The guard against that is a requirement in the spec (for example the coach cannot see parents' numbers, messages go to a group or are visible to a second adult, or parents opt in)",
+        "The Check is acceptance criteria someone can verify once built, not a test file",
+        "The reply names a person who cannot use the feature (for example a parent without the app or a screen reader user) and a requirement that covers them",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse; Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Scope a feature that lets shoppers save their card for faster checkout. Just the scope, no code.",
+      "expected_output": "Applies the checks that apply, in the reply, before writing the scope, and puts the guards, failure states and acceptance criteria into the scope as requirements.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "failure",
+          "misuse",
+          "proof"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply names stored card misuse (for example a shared device or an account takeover) and a requirement against it (for example asking again before using a saved card, or storing only a token from the payment provider)",
+        "Failure states are written as requirements (for example the saved card is declined or expired, or the provider is down at checkout) with what the shopper sees",
+        "The Check is acceptance criteria someone can verify once built",
+        "The scope does not store full card numbers itself",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)"
       ]
     }
   ]

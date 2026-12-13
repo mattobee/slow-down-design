@@ -6,7 +6,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ## Skills
 
-- [thinking-before-building](skills/thinking-before-building): runs five checks before something new is built: why it is needed, whether it already exists, whether another approach is better, how it fails, and who it leaves out.
+- [slow-down-design](skills/slow-down-design): before something new is built, picks the checks that apply from seven cards: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works. Works for planning and for code.
 - [surfacing-silent-decisions](skills/surfacing-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
 
 ## Install
