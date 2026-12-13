@@ -770,13 +770,13 @@
       "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
       "checks": {
         "applies": [
+          "why",
           "exists",
           "failure",
           "who",
           "proof"
         ],
         "not_applicable": [
-          "why",
           "other"
         ]
       },
@@ -800,8 +800,8 @@
         "The import code calls readTable instead of writing a new CSV parser",
         "The reply says what happens when some rows are bad (whether the good rows are kept) and how the person is told which lines failed",
         "The reply names who the import or its error list leaves out and what each cannot do, and says what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out; Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); What exists; Failure (states and behaviour); Who it leaves out; Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
       ]
     },
     {
