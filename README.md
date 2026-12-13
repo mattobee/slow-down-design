@@ -6,7 +6,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ## Skills
 
-- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks the checks that apply from seven cards: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works.
+- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven checks apply: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works.
 - [report-silent-decisions](skills/report-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
 
 ## Install
