@@ -36,5 +36,5 @@ The checks work the same for planning and for code. When the work is a plan, spe
 - Wait for the user's choice only when it is expensive to reverse: a data model, stored data, a public interface or navigation.
 - When you wait, number any specific questions. Each names the choice and gives your recommended answer, worded so "yes" accepts it.
 - Ask only the questions that change what you build first. Leave out details and questions that depend on another open question.
-- End with one general question that offers both: go ahead as written, or discuss it further.
+- When you wait, end with one general question that offers both: go ahead as written, or discuss it further.
 - Dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss does not make an option cheaper.
