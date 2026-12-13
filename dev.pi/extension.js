@@ -1,6 +1,6 @@
 // Slow design mode for Pi: /slow-design on|off, kept in the session.
 // While on, each prompt reminds the agent to use the think-before-designing skill.
-const REMINDER =
+export const REMINDER =
   "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and send its checks before you create or edit anything.";
 const ENTRY = "slow-design-mode";
 const VALUES = ["on", "off"];

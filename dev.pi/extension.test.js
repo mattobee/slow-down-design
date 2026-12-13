@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import slowDesign, { completeArgs, isOn, parseArg } from "./extension.js";
+import { readFileSync } from "node:fs";
+import slowDesign, { REMINDER, completeArgs, isOn, parseArg } from "./extension.js";
 
 function fakePi() {
   const pi = { commands: {}, handlers: {}, entries: [] };
@@ -62,4 +63,9 @@ test("restores the mode from the session", async () => {
   const sections = {};
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
   assert.ok(sections["slow-design"]);
+});
+
+test("sends the same reminder as the Claude Code and Codex hook", () => {
+  const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
+  assert.ok(hook.includes(REMINDER));
 });
