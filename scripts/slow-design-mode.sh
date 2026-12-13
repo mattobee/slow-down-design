@@ -9,7 +9,7 @@ prompt=$(printf '%s' "$input" | sed -n 's/.*"prompt" *: *"\([^"]*\)".*/\1/p' | t
 [ -n "$session" ] || exit 0
 
 # shortcut: one empty file per session that turned the mode on, never cleaned up
-dir="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}/slow-design"
+dir="${PLUGIN_DATA:-${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}}/slow-design"
 flag="$dir/$session"
 
 case "$prompt" in
