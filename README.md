@@ -18,7 +18,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too.
+In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, when you ask for something new the agent sends its checks and then waits for you to agree or change something before it builds. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too. Leave it off for agents that run without you, because they will wait for a reply that never comes. With the mode off, the skills still load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
 
 Unless you use auto mode, Claude Code asks before the skill reads its own files, because the plugin is installed outside your project. Choose to allow reading from that folder for the session, or add this to the `permissions.allow` list in your settings so it doesn't ask again:
 
@@ -50,7 +50,7 @@ pi install npm:@mattobee/slow-design
 
 Or install from GitHub with `pi install git:github.com/mattobee/slow-down-design`.
 
-Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new.
+Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, when you ask for something new the agent sends its checks and then waits for you to agree or change something before it builds. Leave it off for agents that run without you, because they will wait for a reply that never comes. With the mode off, the skills still load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
 
 ### Antigravity CLI
 

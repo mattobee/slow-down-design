@@ -1,7 +1,8 @@
 #!/bin/sh
 # Prompt hook for slow design mode, shared by Claude Code and Codex.
 # "/slow-design on|off" or "slow design on|off" sets a per-session flag. While it
-# is set, each prompt gets a reminder to use the think-before-designing skill.
+# is set, each prompt tells the agent to use the think-before-designing skill and
+# wait for the user after its checks.
 input=$(tr -d '\n')
 field() { printf '%s' "$input" | sed -n "s/.*\"$1\" *: *\"\\([^\"]*\\)\".*/\\1/p"; }
 session=$(field session_id | tr -cd 'A-Za-z0-9_-')
@@ -26,5 +27,5 @@ case "$prompt" in
     say "The user turned slow design mode off. Confirm it in one line and do nothing else."; exit 0 ;;
 esac
 
-[ -f "$flag" ] && say "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and send its checks before you create or edit anything."
+[ -f "$flag" ] && say "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and send its checks, then stop. Wait for the user to agree or change something before you create or edit anything."
 exit 0
