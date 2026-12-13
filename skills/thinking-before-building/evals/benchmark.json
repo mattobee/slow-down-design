@@ -1,6 +1,6 @@
 {
   "skill_name": "thinking-before-building",
-  "iteration": 6,
+  "iteration": 9,
   "model": "claude-sonnet-5-5",
   "claude_code_version": "2.1.322",
   "cases_graded": [
@@ -18,20 +18,20 @@
     29
   ],
   "runs_per_case": 3,
-  "note": "with_skill is merged_unforced; without_skill is the baseline from iteration 4; extra configurations are listed under additional_configurations. Hand graded, 12 cases, 3 runs each. without_skill and old_unforced grades are from iteration 5 on the same runs.",
+  "note": "Same format as iterations 6 to 8. with_skill is merged_unforced (working-tree SKILL.md: one Format section, plain \"If <check> applies:\" lines outside the code blocks); without_skill and old_unforced are the iteration-4 runs with iteration-5 grades. Hand graded, 12 cases, 3 runs each, blind. A first iteration-9 attempt used a SKILL.md with duplicate Block sections and is kept in failed/iteration-9-dup, not used.",
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.5847,
-        "stddev": 0.27
+        "mean": 0.6227,
+        "stddev": 0.2633
       },
       "time_seconds": {
-        "mean": 25.8,
-        "stddev": 10.7
+        "mean": 25.4,
+        "stddev": 10.5
       },
       "tokens": {
-        "mean": 50586,
-        "stddev": 13034
+        "mean": 51803,
+        "stddev": 17892
       }
     },
     "without_skill": {
@@ -49,9 +49,9 @@
       }
     },
     "delta": {
-      "pass_rate": 0.1991,
-      "time_seconds": 8.8,
-      "tokens": 13661
+      "pass_rate": 0.2371,
+      "time_seconds": 8.4,
+      "tokens": 14878
     }
   },
   "additional_configurations": {
@@ -71,16 +71,16 @@
     },
     "merged_forced": {
       "pass_rate": {
-        "mean": 0.6,
-        "stddev": 0.29
+        "mean": 0.6319,
+        "stddev": 0.2916
       },
       "time_seconds": {
-        "mean": 26.4,
-        "stddev": 11.5
+        "mean": 25.6,
+        "stddev": 10.7
       },
       "tokens": {
-        "mean": 58951,
-        "stddev": 18462
+        "mean": 55702,
+        "stddev": 15696
       }
     }
   }

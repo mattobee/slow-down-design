@@ -8,24 +8,42 @@ license: MIT
 
 Go through all five checks in order. For each, decide whether it applies. Leave out checks that do not apply, without comment. If unsure, leave it out.
 
-Read and search first if you need to. Then stop and send a message with the checks that apply, in the format below. Only after that message, create or edit files.
+Read and search first if you need to. Then stop and send one message with the blocks for the checks that apply, in check order. Only after that message, create or edit files. If what you are making is text in your reply, such as a plan, message or announcement, put the blocks above it.
 
 ## Format
+
+If Why applies:
 
 ```text
 Problem: <the problem without the solution in it>
 Who has it: <a role or situation, not "users">
+```
 
+If something exists:
+
+```text
 Existing: <what you found and how you used it>
+```
 
+If Other approaches applies:
+
+```text
 Options:
 1. <option>: <cost>, gives up <what>
 2. ...
 Building: <which and why>
+```
 
+If Failure applies:
+
+```text
 Failure states:
 - <state>: <behaviour>
+```
 
+If Who it leaves out applies:
+
+```text
 Who it leaves out:
 - <who>: cannot <what>. <what you did about it>
 ```
@@ -51,8 +69,8 @@ Then build.
 
 ## 3. Other approaches
 
-- **Applies:** the request names a mechanism (a page, report, integration, automation) rather than an outcome, or the user asks for options.
-- **Skip:** the user has already compared options or chosen one, or the request adds to something that exists.
+- **Applies:** the request names a mechanism (a page, button, banner, report, integration, automation) rather than an outcome, or the user asks for options.
+- **Skip:** the user has already compared options or chosen one.
 - Up to three options. At least one of: change nothing, change a default, change a process, change something that exists, or build something that is not an interface.
 - Three versions of one screen are one option.
 - "Change nothing" needs its cost.
