@@ -6,6 +6,9 @@
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
   },
-  "commands": "./com.anthropic.claude-code/commands/",
-  "hooks": "./com.anthropic.claude-code/hooks/hooks.json"
+  "hooks": "./com.anthropic.claude-code/hooks/hooks.json",
+  "skills": [
+    "./skills/",
+    "./com.anthropic.claude-code/skills/"
+  ]
 }

@@ -11,8 +11,8 @@ dir="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}/slow-design"
 flag="$dir/$session"
 
 case "$prompt" in
-  "/slow-design on"* | "/slow-down-design:slow-design on"*) mkdir -p "$dir" && touch "$flag"; exit 0 ;;
-  "/slow-design off"* | "/slow-down-design:slow-design off"*) rm -f "$flag"; exit 0 ;;
+  "/slow-design on"* | "/slow-design:slow-design on"*) mkdir -p "$dir" && touch "$flag"; exit 0 ;;
+  "/slow-design off"* | "/slow-design:slow-design off"*) rm -f "$flag"; exit 0 ;;
 esac
 
 [ -f "$flag" ] && echo "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the slow-down-design skill first."

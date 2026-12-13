@@ -18,7 +18,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-In Claude Code you can also turn on slow design mode for a session with `/slow-down-design:slow-design on` (type `/slow-design` and press Tab). While it is on, every prompt reminds Claude to use the slow-down-design skill when designing something new. Turn it off with `off`.
+In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds Claude to use the slow-down-design skill when designing something new. Turn it off with `off`.
 
 ### Codex
 

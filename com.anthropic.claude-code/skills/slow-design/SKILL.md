@@ -1,4 +1,5 @@
 ---
+name: slow-design
 description: Turn slow design mode on or off for this session. While on, every prompt reminds Claude to use the slow-down-design skill when designing something new.
 argument-hint: "[on|off]"
 disable-model-invocation: true
