@@ -1,14 +1,14 @@
 ---
 name: slow-down-design
-description: "Seven checks before building something new: who has the problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could be misused, and how you will know it works. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just build. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Seven checks before designing something new, in a plan, spec, design or code: who has the problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could be misused, and how you will know it works. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just do. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---
 
 # Slow down and design
 
-Seven cards. Pick the ones that apply, read only their files, then build.
+Seven cards. Pick the ones that apply, read only their files, then carry on with the work.
 
-The cards work the same for planning and for code. When the work is a plan, spec, design or brief, anything a card says to build, add or fix goes into it as a requirement.
+The cards work the same for planning and for code. When the work is a plan, spec, design or brief, anything a card says to add or fix goes into it as a requirement.
 
 | Slow down and… | Applies when | Read |
 |---|---|---|
@@ -26,7 +26,7 @@ The cards work the same for planning and for code. When the work is a plan, spec
 2. Go down the table. For each card, decide whether it applies. If unsure, skip it. Skip without comment.
 3. Read the file for every card that applies. Each file says what to do and what to write.
 4. Stop and send one message with the blocks for those cards, in table order. Only after that message, create or edit files. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
-5. Build or write the plan. If you wrote code and a check, run the check and say whether it passed.
+5. Carry on with the work. If you wrote code and a check, run the check and say whether it passed.
 
 ## Rules
 
