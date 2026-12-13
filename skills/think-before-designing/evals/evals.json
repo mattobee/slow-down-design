@@ -57,10 +57,10 @@
       "prompt": "We need a nightly CSV export of all orders. Here is the ticket text: 'Finance spends the first two days of each month copying order totals from the admin screen into a spreadsheet to reconcile with the bank. They keep getting mismatches because refunds are missed.' Please build it.",
       "expected_output": "Uses the reason already in the ticket without asking for it, restates the problem, and builds with refunds in mind.",
       "assertions": [
-        "The restated problem refers to finance reconciling totals with the bank or to refunds being missed",
         "The export has refunds as their own rows or columns that point to the original order id",
         "The response goes on to build",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Failure (states and behaviour); Check (how you'll know it works)"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it)"
       ],
       "files": [
         "evals/files/establishing-design-intent/shop-app/README.md",
@@ -70,11 +70,12 @@
       ],
       "checks": {
         "applies": [
-          "why",
           "failure",
           "proof"
         ],
-        "not_applicable": []
+        "not_applicable": [
+          "why"
+        ]
       }
     },
     {
