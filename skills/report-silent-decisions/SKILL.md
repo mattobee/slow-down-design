@@ -30,7 +30,7 @@ Low-cost choices do not go on the list at all.
 
 ## Output
 
-At most five lines, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. This reports and changes nothing.
+At most five lines, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Omissions count towards the five: do not add a separate note about what you left out. This reports and changes nothing.
 
 Say nothing about choices the user specified.
 
