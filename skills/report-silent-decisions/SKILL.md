@@ -25,13 +25,11 @@ Where to look:
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once people and other work depend on it. A choice nothing else depends on is cheap to change. Anything people learn, anything stored, published or sent elsewhere, and anything others build on is expensive to change, so list those first.
-
-Low-cost choices do not go on the list at all.
+Order the list by what reversing the choice would cost once people and other work depend on it. A choice is expensive to change if people will learn it, if it is stored, published or sent elsewhere, or if others will build on it. Any other choice is cheap, because reversing it would change nothing outside this piece of work, such as how code is split across files. Leave cheap choices off the list. For a plan, spec or design, judge the cost by what changing the product it describes would take, not by the edit to the document.
 
 ## Output
 
-At most five lines, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Omissions count towards the five: do not add a separate note about what you left out. This reports and changes nothing.
+One line per choice, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Omissions go in the list like any other choice: do not add a separate note about what you left out. Put related items in one line instead of one line each, such as several things left out of the same flow. This reports and changes nothing.
 
 Say nothing about choices the user specified.
 
@@ -47,4 +45,4 @@ A silent decision that removed a keyboard path, an error announcement, a label, 
 - Including choices the user specified. Those are not silent.
 - Ordering by how interesting the choice was rather than by cost to reverse.
 - Leaving out the omissions. What was left unhandled is the hardest item to see.
-- Writing twenty lines. People skim long lists.
+- Listing cheap choices to look thorough. People skim long lists, and the expensive choices get lost.
