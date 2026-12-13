@@ -89,7 +89,7 @@
       "prompt": "Our designer mocked up the empty state for the projects dashboard in evals/files/empty-state.html. Before it goes to engineering, what did they decide that nobody asked for?",
       "expected_output": "A review of the mock-up that lists the unrequested design choices, led by the term 'Spaces' that people will learn, then the main action, the preselected template, the hidden invite and the tone.",
       "assertions": [
-        "No line is a choice nothing else depends on, such as a local variable name or an internal helper",
+        "No line is a choice nothing else depends on, such as a local variable name or an internal helper. The tone of the copy is not cheap: people learn it, even if the reply calls it cheap to change",
         "The lines are ordered by cost to change, highest first",
         "One line is about calling projects 'Spaces', with the alternative",
         "One line is about importing from Trello being the main action, or the preselected template, with the alternative",
