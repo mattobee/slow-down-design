@@ -36,13 +36,15 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
-### Gemini CLI
+### Antigravity CLI
+
+Antigravity CLI replaces Gemini CLI.
 
 ```bash
-gemini extensions install https://github.com/mattobee/slow-down-design
+agy plugin install https://github.com/mattobee/slow-down-design
 ```
 
-Turn on slow design mode with `/slow-design on` (or type `slow design on`), and off with `off`. This has not been tested in Gemini CLI yet.
+Slow design mode is not available in Antigravity yet.
 
 ### Cursor, VS Code, Kiro, and other Agent Plugins clients
 

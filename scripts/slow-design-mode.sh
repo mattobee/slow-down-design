@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prompt hook for slow design mode, shared by Claude Code, Codex and Gemini CLI.
+# Prompt hook for slow design mode, shared by Claude Code and Codex.
 # "/slow-design on|off" or "slow design on|off" sets a per-session flag. While it
 # is set, each prompt gets a reminder to use the think-before-designing skill.
 input=$(tr -d '\n')

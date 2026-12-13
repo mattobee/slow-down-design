@@ -11,9 +11,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
 - `com.anthropic.claude-code/`, `com.openai.codex/`: parts for one client only (the `/slow-design` skill and the hook files), in client extension directories as the Agent Plugins spec requires. Each client's manifest points to them.
-- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code, Codex and Gemini CLI.
-- `hooks/hooks.json`, `commands/`: Gemini CLI only. Gemini reads hooks and commands from these fixed paths, so they cannot go in a client extension directory. Other clients' manifests point elsewhere, so they ignore them.
-- `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`, `gemini-extension.json`: manifests and marketplaces for individual agents.
+- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
+- `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
 ## Skills
 
@@ -32,7 +31,6 @@ The plugin's name, version and description appear in several files. When you cha
 - `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
 - `.codex-plugin/plugin.json`
 - `.github/plugin/plugin.json` and `.github/plugin/marketplace.json`
-- `gemini-extension.json`
 
 ## Versioning
 
