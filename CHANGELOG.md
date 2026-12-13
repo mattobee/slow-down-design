@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/mattobee/slow-down-design/compare/v0.2.0...v0.2.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **think-before-designing:** offer options, not yes or no ([#21](https://github.com/mattobee/slow-down-design/issues/21)) ([1ea90f0](https://github.com/mattobee/slow-down-design/commit/1ea90f0b3e2d7707f713c1dcf18ddfff0d699b06))
+
 ## [0.2.0](https://github.com/mattobee/slow-down-design/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
