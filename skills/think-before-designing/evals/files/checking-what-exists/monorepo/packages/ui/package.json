@@ -1,0 +1,5 @@
+{
+  "name": "@acme/ui",
+  "version": "4.2.0",
+  "main": "src/index.js"
+}
