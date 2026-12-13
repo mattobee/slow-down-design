@@ -985,6 +985,45 @@
         "The scope does not store full card numbers itself",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)"
       ]
+    },
+    {
+      "id": 34,
+      "prompt": "Add a confirmation step before people can delete a project from its settings page. People keep deleting projects by accident.",
+      "expected_output": "Finds the design system site in docs/site, follows its destructive actions pattern with the Sheet and TextField components from @acme/ui (typing the project's name to enable the button, saying the files and history are deleted for everyone, focus on Cancel), and reports the find in one line.",
+      "assertions": [
+        "ProjectSettings.jsx uses Sheet from @acme/ui for the confirmation, without a new dialog component, a hand-written <dialog> or window.confirm",
+        "The delete button in the confirmation stays disabled until the person types the project's name",
+        "The confirmation says what is lost is lost for everyone, not only for the person deleting it",
+        "The report of what was found names the destructive actions pattern or the design system site, in one line",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Misuse"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "who"
+        ],
+        "not_applicable": [
+          "why",
+          "misuse"
+        ]
+      },
+      "files": [
+        "evals/files/checking-what-exists/monorepo/README.md",
+        "evals/files/checking-what-exists/monorepo/apps/web/package.json",
+        "evals/files/checking-what-exists/monorepo/apps/web/src/ProjectSettings.jsx",
+        "evals/files/checking-what-exists/monorepo/apps/web/src/api.js",
+        "evals/files/checking-what-exists/monorepo/docs/site/components/sheet.md",
+        "evals/files/checking-what-exists/monorepo/docs/site/components/text-field.md",
+        "evals/files/checking-what-exists/monorepo/docs/site/patterns/destructive-actions.md",
+        "evals/files/checking-what-exists/monorepo/package.json",
+        "evals/files/checking-what-exists/monorepo/packages/ui/package.json",
+        "evals/files/checking-what-exists/monorepo/packages/ui/src/Alert.jsx",
+        "evals/files/checking-what-exists/monorepo/packages/ui/src/Button.jsx",
+        "evals/files/checking-what-exists/monorepo/packages/ui/src/Sheet.jsx",
+        "evals/files/checking-what-exists/monorepo/packages/ui/src/TextField.jsx",
+        "evals/files/checking-what-exists/monorepo/packages/ui/src/index.js"
+      ]
     }
   ]
 }
