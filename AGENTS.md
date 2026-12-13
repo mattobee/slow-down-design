@@ -11,6 +11,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
 - `com.anthropic.claude-code/`, `com.openai.codex/`: parts for one client only (the `/slow-design` skill and the hook files), in client extension directories as the Agent Plugins spec requires. Each client's manifest points to them.
+- `dev.pi/`: the Pi extension for slow design mode, with its tests. Run them with `npm test`.
+- `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
 - `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
@@ -31,6 +33,7 @@ The plugin's name and description appear in several files. When you change one, 
 - `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
 - `.codex-plugin/plugin.json`
 - `.github/plugin/plugin.json` and `.github/plugin/marketplace.json`
+- `package.json`
 
 Do not change the version by hand. If you add a manifest with a version, add it to `extra-files` in `release-please-config.json`.
 
@@ -58,6 +61,9 @@ curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-
 
 # Every manifest has the same version
 grep -h '"version"' $(git ls-files '*.json') | sort -u
+
+# The Pi extension tests pass
+npm test --silent >/dev/null 2>&1 || echo "Pi extension tests failed"
 
 # Every skill is linked from the README
 find skills -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while read -r d; do grep -q "($d" README.md || echo "missing from README: $d"; done

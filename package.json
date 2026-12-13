@@ -1,0 +1,35 @@
+{
+  "name": "@mattobee/slow-design",
+  "version": "0.1.0",
+  "description": "Agent skills to help you slow down and think.",
+  "keywords": [
+    "pi-package"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Matt Obee",
+    "url": "https://github.com/mattobee"
+  },
+  "homepage": "https://github.com/mattobee/slow-down-design",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mattobee/slow-down-design.git"
+  },
+  "type": "module",
+  "files": [
+    "dev.pi/extension.js",
+    "skills/*/SKILL.md",
+    "skills/*/references/*.md"
+  ],
+  "scripts": {
+    "test": "node --test dev.pi/extension.test.js"
+  },
+  "pi": {
+    "extensions": [
+      "./dev.pi/extension.js"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  }
+}
