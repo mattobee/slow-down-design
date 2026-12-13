@@ -995,17 +995,17 @@
         "The delete button in the confirmation stays disabled until the person types the project's name",
         "The confirmation says what is lost is lost for everyone, not only for the person deleting it",
         "The report of what was found names the destructive actions pattern or the design system site, in one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Misuse"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out; Misuse",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it)"
       ],
       "checks": {
         "applies": [
           "exists",
-          "who"
+          "who",
+          "misuse"
         ],
         "not_applicable": [
-          "why",
-          "misuse"
+          "why"
         ]
       },
       "files": [
