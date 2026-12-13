@@ -12,9 +12,9 @@ The cards work the same for planning and for code. When the work is a plan, spec
 
 | Slow down and… | Applies when | Read |
 |---|---|---|
-| Say who has the problem | The request names something new but not who has the problem | [intent.md](references/intent.md) |
+| Say who has the problem | Nothing in the request, its ticket, the conversation or the project says who has the problem and what goes wrong for them, even in passing. Naming who it is aimed at is not enough | [intent.md](references/intent.md) |
 | Look for what already exists | Anything new is about to be made | [ground.md](references/ground.md) |
-| Design three, not one | The request names a mechanism (page, button, banner, report, integration) rather than an outcome, or asks for options | [alternatives.md](references/alternatives.md) |
+| Design three, not one | The user asks for options, or names a mechanism (page, button, banner, report, integration) with no reason, or with a reason that something smaller or already there could meet | [alternatives.md](references/alternatives.md) |
 | Design for failure | A form, upload, payment, sign-in, network call, background job, multi-step flow, or anything a person can abandon | [strain.md](references/strain.md) |
 | Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
