@@ -25,11 +25,11 @@ Where to look:
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once people and other work depend on it. A choice is expensive to change if people will learn it, if it is stored, published or sent elsewhere, or if others will build on it. A choice nothing else depends on is cheap to change. Leave cheap choices off the list.
+Order the list by what reversing the choice would cost once people and other work depend on it. A choice is expensive to change if people will learn it, if it is stored, published or sent elsewhere, or if others will build on it. Any other choice is cheap, because reversing it touches only the files in this change, such as how the code is laid out across files. Leave cheap choices off the list.
 
 ## Output
 
-One line per choice, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Omissions go in the list like any other choice: do not add a separate note about what you left out. This reports and changes nothing.
+One line per choice, highest cost first. Each line: the choice, the alternative, and what reversing it would touch later. Omissions go in the list like any other choice: do not add a separate note about what you left out. Put related items in one line instead of one line each, such as several things left out of the same flow. This reports and changes nothing.
 
 Say nothing about choices the user specified.
 
