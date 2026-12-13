@@ -15,5 +15,5 @@ case "$prompt" in
   "/slow-design off"* | "/slow-design:slow-design off"*) rm -f "$flag"; exit 0 ;;
 esac
 
-[ -f "$flag" ] && echo "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the slow-down-design skill first."
+[ -f "$flag" ] && echo "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the slow-down-design skill and send its checks before you create or edit anything."
 exit 0
