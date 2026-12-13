@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/com.anthropic.claude-code/hooks/slow-design.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

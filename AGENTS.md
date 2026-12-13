@@ -10,6 +10,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
+- `com.anthropic.claude-code/`: Claude Code only parts (the `/slow-design` command and its hook), in a client extension directory as the Agent Plugins spec requires. `.claude-plugin/plugin.json` points to them.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`, `gemini-extension.json`: manifests and marketplaces for individual agents.
 
 ## Skills
