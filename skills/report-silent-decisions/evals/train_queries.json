@@ -46,5 +46,21 @@
   {
     "query": "fix the lint error on line 12",
     "should_trigger": false
+  },
+  {
+    "query": "that's the settings screen done, what should I look at before I show the team",
+    "should_trigger": true
+  },
+  {
+    "query": "what did you assume when you wrote that spec",
+    "should_trigger": true
+  },
+  {
+    "query": "make the heading bigger",
+    "should_trigger": false
+  },
+  {
+    "query": "what's the difference between a modal and a drawer",
+    "should_trigger": false
   }
 ]

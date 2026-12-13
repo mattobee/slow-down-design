@@ -30,5 +30,21 @@
   {
     "query": "what time is the standup",
     "should_trigger": false
+  },
+  {
+    "query": "before this flow goes to engineering, what calls did you make on your own",
+    "should_trigger": true
+  },
+  {
+    "query": "you've drafted the onboarding screens, what's in there I didn't ask for",
+    "should_trigger": true
+  },
+  {
+    "query": "change the button colour to our brand blue",
+    "should_trigger": false
+  },
+  {
+    "query": "what does WCAG say about target size",
+    "should_trigger": false
   }
 ]
