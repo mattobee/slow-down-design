@@ -2,7 +2,7 @@
 # Prompt hook for slow design mode, shared by Claude Code and Codex.
 # "/slow-design on|off" (Claude Code) or "slow design on|off" (Codex) sets a
 # per-session flag. While it is set, each prompt gets a reminder to use the
-# slow-down-design skill.
+# think-before-designing skill.
 input=$(tr -d '\n')
 session=$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')
 prompt=$(printf '%s' "$input" | sed -n 's/.*"prompt" *: *"\([^"]*\)".*/\1/p' | tr 'A-Z' 'a-z')
@@ -21,5 +21,5 @@ case "$prompt" in
     echo "The user turned slow design mode off. Confirm it in one line and do nothing else."; exit 0 ;;
 esac
 
-[ -f "$flag" ] && echo "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the slow-down-design skill and send its checks before you create or edit anything."
+[ -f "$flag" ] && echo "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and send its checks before you create or edit anything."
 exit 0

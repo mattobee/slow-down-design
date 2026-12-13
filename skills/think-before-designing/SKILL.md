@@ -1,5 +1,5 @@
 ---
-name: slow-down-design
+name: think-before-designing
 description: "Seven checks before designing something new, in a plan, spec, design or code: who has the problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could be misused, and how you will know it works. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just do. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---

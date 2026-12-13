@@ -1,6 +1,6 @@
 ---
 name: slow-design
-description: Turn slow design mode on or off for this session. While on, every prompt reminds the agent to use the slow-down-design skill when designing something new.
+description: Turn slow design mode on or off for this session. While on, every prompt reminds the agent to use the think-before-designing skill when designing something new.
 argument-hint: "[on|off]"
 disable-model-invocation: true
 ---

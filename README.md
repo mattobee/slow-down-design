@@ -6,7 +6,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ## Skills
 
-- [slow-down-design](skills/slow-down-design): before something new is built, picks the checks that apply from seven cards: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works. Works for planning and for code.
+- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks the checks that apply from seven cards: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works.
 - [surfacing-silent-decisions](skills/surfacing-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
 
 ## Install
@@ -18,7 +18,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the slow-down-design skill when designing something new. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too.
+In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too.
 
 ### Codex
 
