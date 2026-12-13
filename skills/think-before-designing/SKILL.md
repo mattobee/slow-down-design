@@ -25,7 +25,7 @@ The checks work the same for planning and for code. When the work is a plan, spe
 1. Read and search the project first if you need to.
 2. Go down the table. For each check, decide whether it applies. If unsure, skip it. Skip without comment.
 3. Read the file for every check that applies. Each file says what to do and what to write.
-4. Write the blocks for those checks as text, in table order, before your first call to a tool that creates or edits a file. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
+4. Write the blocks for those checks as text, in table order, before your first call to a tool that creates or edits a file. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. If the rules below say to wait, stop after the blocks and wait for the user.
 5. Carry on with the work. If you wrote code and a check, run the check and say whether it passed.
 
 ## Rules
