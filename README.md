@@ -33,7 +33,7 @@ codex plugin marketplace add mattobee/slow-down-design
 codex plugin add slow-design@slow-down-design
 ```
 
-To use slow design mode in Codex, trust the plugin's hook in `/hooks`, then type `slow design on` or `slow design off` as a prompt. Codex plugins cannot add slash commands. This has not been tested in Codex yet.
+Slow design mode is not available in Codex yet. Codex does not load the plugin's hook, so typing `slow design on` does nothing. The skills work as normal.
 
 ### GitHub Copilot CLI
 
