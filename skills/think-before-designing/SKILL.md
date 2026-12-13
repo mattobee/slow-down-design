@@ -34,4 +34,4 @@ The checks work the same for planning and for code. When the work is a plan, spe
 - Do not mention this skill or its files in the reply. Show only the blocks.
 - Ask at most one question across all checks, and only when the answer cannot be found and the work is expensive to redo.
 - Wait for the user's choice only when it is expensive to reverse: a data model, stored data, a public interface or navigation.
-- No option is cheaper for dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss.
+- Dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss does not make an option cheaper.

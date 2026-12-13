@@ -12,7 +12,7 @@ Building anything means making dozens of choices nobody asked about. Most do not
 
 Look back over what you just produced and find the points where you picked one thing over another without being told to. The question is not "what did I make" but "where could a reasonable person have made something else".
 
-The places they hide:
+Where to look:
 
 - **Names and words:** Anything people will read, learn or type: the term for a concept, a label, a heading, the tone of a message, a route, a field, an event, a table.
 - **Structure:** How many steps a flow has, what goes on which page, what is grouped together, what is hidden behind a click, which fields are required, where data is held.
@@ -24,7 +24,7 @@ The places they hide:
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once people and other work depend on it. Something nothing else sees stays cheap. Anything people learn, anything stored, published or sent elsewhere, and anything others build on gets expensive quickly, so that is where review time should go.
+Order the list by what reversing the choice would cost once people and other work depend on it. A choice nothing else depends on is cheap to change. Anything people learn, anything stored, published or sent elsewhere, and anything others build on is expensive to change, so list those first.
 
 Low-cost choices do not go on the list at all.
 
@@ -34,16 +34,16 @@ At most five lines, highest cost first. Each line: the choice, the alternative, 
 
 Say nothing about choices the user specified.
 
-If this request has already been paused once for a different reason, add one line here rather than a section. Several pauses on one request costs the user more than the checks are worth.
+If this request has already been paused once for a different reason, add one line here rather than a section. Pausing the same request twice wastes the user's time.
 
-## Never trade away
+## Always list
 
-A silent decision that removed a keyboard path, an error announcement, a label, a validation or an escape from a flow goes on the list regardless of its cost to reverse, because nothing in the output shows it is missing.
+A silent decision that removed a keyboard path, an error announcement, a label, a validation or a way out of a flow goes on the list regardless of its cost to reverse, because nothing in the output shows it is missing.
 
 ## Gotchas
 
 - Listing what the work does instead of what was chosen.
 - Including choices the user specified. Those are not silent.
 - Ordering by how interesting the choice was rather than by cost to reverse.
-- Omitting the omissions. What was left unhandled is the hardest item to see.
-- Running to twenty lines. A long list gets skimmed.
+- Leaving out the omissions. What was left unhandled is the hardest item to see.
+- Writing twenty lines. People skim long lists.
