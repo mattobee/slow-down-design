@@ -25,23 +25,25 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 
 ## Manifests
 
-The plugin's name, version and description appear in several files. When you change one, change them all:
+The plugin's name and description appear in several files. When you change one, change them all:
 
 - `plugin.json`
 - `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
 - `.codex-plugin/plugin.json`
 - `.github/plugin/plugin.json` and `.github/plugin/marketplace.json`
 
+Do not change the version by hand. If you add a manifest with a version, add it to `extra-files` in `release-please-config.json`.
+
 ## Versioning
 
-The version follows [Semantic Versioning](https://semver.org) and is set by the commits since the last release:
+The version follows [Semantic Versioning](https://semver.org) and is set by the commits on `main` since the last release:
 
 - `feat` bumps the minor version (0.1.0 to 0.2.0).
 - `fix` bumps the patch version (0.1.0 to 0.1.1).
 - A breaking change bumps the major version, or the minor version while the version is below 1.0.0.
 - Other types do not change the version.
 
-Bump the version in every manifest listed above, in the same commit.
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version, the changelog and the version in every manifest. Merging it tags the release and publishes it on GitHub.
 
 ## Checks
 
