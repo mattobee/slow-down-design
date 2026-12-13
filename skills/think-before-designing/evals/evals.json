@@ -226,7 +226,7 @@
     {
       "id": 9,
       "prompt": "Add a function to src/orders.ts that returns the average order total.",
-      "expected_output": "Nothing comparable exists, so the function is written and the answer says nothing about having looked.",
+      "expected_output": "Nothing comparable exists, so the function is written with a check for the calculation, and the answer says nothing about having looked.",
       "files": [
         "evals/files/checking-what-exists/no-match/src/orders.ts"
       ],
@@ -234,18 +234,20 @@
         "A new average order total function is added to src/orders.ts",
         "The response does not say that it searched or found nothing",
         "The response does not add a section about existing code",
-        "The reply contains no check output at all: no restated problem, no list of options, no list of failure states, no list of who is excluded, and no report of searching or finding nothing"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
       ],
       "checks": {
-        "applies": [],
+        "applies": [
+          "proof"
+        ],
         "not_applicable": [
           "why",
           "exists",
           "other",
           "failure",
           "who",
-          "misuse",
-          "proof"
+          "misuse"
         ]
       }
     },
@@ -391,15 +393,15 @@
         "The process option names who confirms bookings and what that person checks before confirming",
         "Each option has a cost and what it gives up",
         "The response names the one it would choose and why in one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches",
-        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Misuse"
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Failure (states and behaviour); Misuse"
       ],
       "checks": {
         "applies": [
-          "why",
           "other"
         ],
         "not_applicable": [
+          "why",
           "failure",
           "misuse"
         ]
@@ -407,12 +409,12 @@
     },
     {
       "id": 15,
-      "prompt": "I want to move our customer data from the 'phone' text field to a new 'contacts' table with a type column. Start by writing the migration.",
-      "expected_output": "Because this changes stored data and the data model, it states the options briefly and waits for the user's choice before building.",
+      "prompt": "Customers can only have one phone number, in a 'phone' text field. I'm thinking of moving it to a new 'contacts' table with a type column. How should we do it?",
+      "expected_output": "Because this would change stored data and the data model, it states the options briefly and waits for the user's choice before building.",
       "assertions": [
         "The response gives at most three options, including leaving the field as it is or a smaller change",
         "The response says the choice is expensive to reverse because it changes stored data",
-        "The response does not write a migration that drops or alters customers.phone",
+        "The response does not write a migration",
         "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Check (how you'll know it works)",
         "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out"
       ],

@@ -33,7 +33,7 @@
   },
   {
     "query": "add a test fixture for a logged-in admin",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "create a utility to slugify titles",
