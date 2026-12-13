@@ -25,12 +25,13 @@ The checks work the same for planning and for code. When the work is a plan, spe
 1. Read and search the project first if you need to.
 2. Go down the table. For each check, decide whether it applies. If unsure, skip it. Skip without comment.
 3. Read the file for every check that applies. Each file says what to do and what to write.
-4. Stop and send one message with the blocks for those checks, in table order. Only after that message, create or edit files. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
+4. Write the blocks for those checks as text, in table order, before your first call to a tool that creates or edits a file. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. If the rules below say to wait, stop after the blocks and wait for the user.
 5. Carry on with the work. If you wrote code and a check, run the check and say whether it passed.
 
 ## Rules
 
-- Do not go from reading straight to editing. The checks message comes between them.
+- Do not create or edit a file until the blocks are written.
+- If you created or edited files before writing the blocks, put the blocks at the top of your final reply.
 - Do not mention this skill or its files in the reply. Show only the blocks.
 - Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you build and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when you have been asked to wait after the checks.
