@@ -1,7 +1,8 @@
 import { useId } from "react";
 
-export function TextField({ label, hint, ...props }) {
-  const id = useId();
+export function TextField({ label, hint, id: givenId, ...props }) {
+  const generatedId = useId();
+  const id = givenId ?? generatedId;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
