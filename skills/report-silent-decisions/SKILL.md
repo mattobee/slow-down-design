@@ -25,7 +25,7 @@ Where to look:
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once people and other work depend on it. A choice is expensive to change if people will learn it, if it is stored, published or sent elsewhere, or if others will build on it. Any other choice is cheap, because reversing it touches only the files in this change, such as how the code is laid out across files. Leave cheap choices off the list.
+Order the list by what reversing the choice would cost once people and other work depend on it. A choice is expensive to change if people will learn it, if it is stored, published or sent elsewhere, or if others will build on it. Any other choice is cheap, because it is about how the work is put together rather than what it makes, such as how code is split across files. Leave cheap choices off the list. For a plan, spec or design, judge the cost by what changing the product it describes would take, not by the edit to the document.
 
 ## Output
 
