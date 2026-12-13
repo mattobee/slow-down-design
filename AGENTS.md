@@ -12,7 +12,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
 - `com.anthropic.claude-code/`, `com.openai.codex/`: parts for one client only (the `/slow-design` skill and the hook files), in client extension directories as the Agent Plugins spec requires. Each client's manifest points to them.
 - `dev.pi/`: the Pi extension for slow design mode, with its tests. Run them with `npm test`.
-- `package.json`: the Pi package manifest. Pi only reads it from the root, so it cannot go in `dev.pi/`.
+- `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
 - `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 

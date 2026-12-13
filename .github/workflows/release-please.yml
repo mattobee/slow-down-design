@@ -12,5 +12,31 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+
+  # Publishes to npm, where the Pi package gallery finds it, using npm trusted publishing.
+  npm:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm test
+      # Trusted publishing can only be set up for a package that already exists, so the first version is published by hand.
+      - run: |
+          if npm view "$(node -p 'require("./package.json").name')" name >/dev/null 2>&1; then
+            npm publish --access public
+          else
+            echo "::warning::Not on npm yet. Publish the first version by hand, then set up trusted publishing."
+          fi
