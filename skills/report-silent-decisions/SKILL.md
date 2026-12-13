@@ -10,20 +10,21 @@ Building anything means making dozens of choices nobody asked about. Most do not
 
 ## Find the decisions
 
-Look back over what you just produced and find the points where you picked one thing over another without being told to. The question is not "what did I write" but "where could a reasonable person have written something else".
+Look back over what you just produced and find the points where you picked one thing over another without being told to. The question is not "what did I make" but "where could a reasonable person have made something else".
 
 The places they hide:
 
-- **Names.** Of anything other people will type, import or read: a route, a field, an event, a table, a label, a heading.
-- **Shapes.** A list where a map would do, optional where required would do, nesting depth, where state is held, how many steps a flow has.
-- **Defaults.** Any value a caller or a person can leave alone. The default is what almost everyone gets.
-- **Boundaries.** What validates where, what is exposed to other people, what is public.
+- **Names and words.** Anything people will read, learn or type: the term for a concept, a label, a heading, the tone of a message, a route, a field, an event, a table.
+- **Structure.** How many steps a flow has, what goes on which page, what is grouped together, what is hidden behind a click, which fields are required, where data is held.
+- **Priority.** What comes first, what stands out, which action is the main one, the order of options.
+- **Defaults.** Anything a person or a caller can leave alone: a preselected option, opt-in or opt-out, a sort order, a setting. The default is what almost everyone gets.
+- **Boundaries.** Who can see or do what, what is public, what is checked where.
 - **Omissions.** What you decided not to handle. A case left out is a decision, and nothing in the output shows it was left out.
-- **Dependencies.** Anything added, and the version constraint chosen for it.
+- **Dependencies.** Anything added that someone now has to keep: a library and its version constraint, a service, a new component or pattern.
 
 ## Rank by cost to change
 
-Order the list by what reversing the choice would cost once other code and other people depend on it. Something only this file sees stays cheap. Anything stored, exported, sent over a network or typed by a user gets expensive quickly, so that is where review time should go.
+Order the list by what reversing the choice would cost once people and other work depend on it. Something nothing else sees stays cheap. Anything people learn, anything stored, published or sent elsewhere, and anything others build on gets expensive quickly, so that is where review time should go.
 
 Low-cost choices do not go on the list at all.
 
@@ -41,7 +42,7 @@ A silent decision that removed a keyboard path, an error announcement, a label, 
 
 ## Gotchas
 
-- Listing what the code does instead of what was chosen.
+- Listing what the work does instead of what was chosen.
 - Including choices the user specified. Those are not silent.
 - Ordering by how interesting the choice was rather than by cost to reverse.
 - Omitting the omissions. What was left unhandled is the hardest item to see.
