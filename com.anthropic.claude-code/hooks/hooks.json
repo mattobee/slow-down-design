@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/com.anthropic.claude-code/hooks/slow-design.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/slow-design-mode.sh"
           }
         ]
       }

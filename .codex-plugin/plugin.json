@@ -10,6 +10,7 @@
   "repository": "https://github.com/mattobee/slow-down-design",
   "license": "MIT",
   "skills": "./skills/",
+  "hooks": "./com.openai.codex/hooks/hooks.json",
   "interface": {
     "displayName": "Slow Down Design",
     "shortDescription": "Agent skills to help you slow down and think",
