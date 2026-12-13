@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/mattobee/slow-down-design/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+
+### Features
+
+* add slow design mode to Pi ([#10](https://github.com/mattobee/slow-down-design/issues/10)) ([6eb1b93](https://github.com/mattobee/slow-down-design/commit/6eb1b93e320db7a4a54c0f4271dae4d188136794))
+* make slow design mode wait for the user ([#20](https://github.com/mattobee/slow-down-design/issues/20)) ([4800168](https://github.com/mattobee/slow-down-design/commit/48001688361447ef6abe8ef440e0457616b40b7f))
+* **report-silent-decisions:** report picks from a library ([#13](https://github.com/mattobee/slow-down-design/issues/13)) ([6615422](https://github.com/mattobee/slow-down-design/commit/6615422049c3e645fb3b26d0982d58359507fa7d))
+
+
+### Bug Fixes
+
+* **report-silent-decisions:** cover design decisions ([#12](https://github.com/mattobee/slow-down-design/issues/12)) ([bcba5cc](https://github.com/mattobee/slow-down-design/commit/bcba5ccfd7bacaa2c6df4d98a605ee80dc6c7655))
+* **report-silent-decisions:** drop five-line cap ([#17](https://github.com/mattobee/slow-down-design/issues/17)) ([8811cca](https://github.com/mattobee/slow-down-design/commit/8811cca3a2a357d5aac4663085411d039d424563))
+* **report-silent-decisions:** judge cost by dependants ([#19](https://github.com/mattobee/slow-down-design/issues/19)) ([e7930d5](https://github.com/mattobee/slow-down-design/commit/e7930d5bdf4ea0e080ab1895ed37b27649059344))
+* **think-before-designing:** read design system docs ([#15](https://github.com/mattobee/slow-down-design/issues/15)) ([c9ffef0](https://github.com/mattobee/slow-down-design/commit/c9ffef0ff3819eaaf88c7321cfc7ce92b4b8df53))
+* **think-before-designing:** write checks before first edit ([#16](https://github.com/mattobee/slow-down-design/issues/16)) ([b4e105b](https://github.com/mattobee/slow-down-design/commit/b4e105bfe9cf93d65ec2550f0e1a746a98903e24))
+
 ## 0.1.0 (2026-12-13)
 
 
