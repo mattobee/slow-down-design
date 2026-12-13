@@ -11,7 +11,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
 - `com.anthropic.claude-code/`, `com.openai.codex/`: parts for one client only (the `/slow-design` skill and the hook files), in client extension directories as the Agent Plugins spec requires. Each client's manifest points to them.
-- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
+- `hooks.json`: portable [Agent Plugins](https://agent-plugins.org) 1.1.0 hooks, for any client that supports them.
+- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by `hooks.json`, Claude Code and Codex.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
 ## Skills
@@ -52,7 +53,10 @@ Run these before committing. Each prints nothing but `plugin.json valid` and a s
 for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" >/dev/null || echo "invalid JSON: $f"; done
 
 # plugin.json matches the Agent Plugins schema
-curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
+# shortcut: 1.1.0 is not on agent-plugins.org yet, so read the schemas from the spec repo until it is
+s=https://raw.githubusercontent.com/agentplugins/agent-plugins-spec/main/schemas/1.1.0
+curl -s $s/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
+curl -s $s/hooks.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d hooks.json
 
 # Every manifest has the same version
 grep -h '"version"' $(git ls-files '*.json') | sort -u

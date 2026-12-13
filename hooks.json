@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "command": "./scripts/slow-design-mode.sh",
+        "args": ["agent-plugins"]
+      }
+    ]
+  }
+}

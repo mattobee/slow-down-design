@@ -44,7 +44,7 @@ Antigravity CLI replaces Gemini CLI.
 agy plugin install https://github.com/mattobee/slow-down-design
 ```
 
-Slow design mode is not available in Antigravity yet.
+Type `slow design on` to turn on slow design mode, and `slow design off` to turn it off. This uses Agent Plugins hooks, which Antigravity only loads with its Agent Plugins flags on, and has not been tested there yet.
 
 ### Cursor, VS Code, Kiro, and other Agent Plugins clients
 

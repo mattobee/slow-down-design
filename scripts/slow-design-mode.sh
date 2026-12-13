@@ -1,7 +1,9 @@
 #!/bin/sh
-# Prompt hook for slow design mode, shared by Claude Code and Codex.
+# Prompt hook for slow design mode, shared by Agent Plugins clients (hooks.json),
+# Claude Code and Codex.
 # "/slow-design on|off" or "slow design on|off" sets a per-session flag. While it
 # is set, each prompt gets a reminder to use the think-before-designing skill.
+format="${1:-}"
 input=$(tr -d '\n')
 field() { printf '%s' "$input" | sed -n "s/.*\"$1\" *: *\"\\([^\"]*\\)\".*/\\1/p"; }
 session=$(field session_id | tr -cd 'A-Za-z0-9_-')
@@ -13,8 +15,13 @@ prompt=$(field prompt | tr 'A-Z' 'a-z')
 dir="${PLUGIN_DATA:-${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}}/slow-design"
 flag="$dir/$session"
 
+# "agent-plugins" (from the portable hooks.json) selects the Agent Plugins output shape
 say() {
-  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "${event:-UserPromptSubmit}" "$1"
+  if [ "$format" = "agent-plugins" ]; then
+    printf '{"additional_context":"%s"}\n' "$1"
+  else
+    printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "${event:-UserPromptSubmit}" "$1"
+  fi
 }
 
 case "$prompt" in
