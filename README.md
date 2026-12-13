@@ -36,6 +36,14 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
+### Pi
+
+```bash
+pi install git:github.com/mattobee/slow-down-design
+```
+
+Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new.
+
 ### Antigravity CLI
 
 Antigravity CLI replaces Gemini CLI.
