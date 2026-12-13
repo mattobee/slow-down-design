@@ -1,0 +1,2 @@
+description = "Turn slow design mode on or off for this session: /slow-design on|off"
+prompt = "slow design {{args}}"

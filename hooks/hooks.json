@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "slow-design-mode",
+            "command": "\"${extensionPath}\"/scripts/slow-design-mode.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

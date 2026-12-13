@@ -42,6 +42,8 @@ copilot plugin install slow-design@slow-down-design
 gemini extensions install https://github.com/mattobee/slow-down-design
 ```
 
+Turn on slow design mode with `/slow-design on` (or type `slow design on`), and off with `off`. This has not been tested in Gemini CLI yet.
+
 ### Cursor, VS Code, Kiro, and other Agent Plugins clients
 
 This repository is an [Agent Plugins](https://agent-plugins.org) package, so any [compatible client](https://agent-plugins.org/compatible-clients) can install it from `https://github.com/mattobee/slow-down-design`. See your client's docs for the steps:
