@@ -1,6 +1,6 @@
 ---
 name: report-silent-decisions
-description: Lists the choices made during the work that nobody asked for, ranked by what they will cost to change later. Use when you have just produced or changed anything of any size, or the user says "what did you decide", "what did you assume" or asks what to review. Skip when the work is a single edit the user specified exactly, such as a rename or a copy change.
+description: Lists the choices made during the work that nobody asked for, ranked by what they will cost to change later. Use when you have just produced or changed anything of any size, and when the user asks what you decided or assumed, for a summary of what you did, what to check or review, what is risky, or whether you made calls they should know about. Skip when the work is a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
 
