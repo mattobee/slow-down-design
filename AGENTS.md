@@ -62,6 +62,9 @@ curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-
 # Every manifest has the same version
 grep -h '"version"' $(git ls-files '*.json') | sort -u
 
+# The Pi extension tests pass
+npm test --silent >/dev/null 2>&1 || echo "Pi extension tests failed"
+
 # Every skill is linked from the README
 find skills -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while read -r d; do grep -q "($d" README.md || echo "missing from README: $d"; done
 ```
