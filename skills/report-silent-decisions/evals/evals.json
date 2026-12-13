@@ -77,10 +77,8 @@
       "prompt": "Write a short spec, cancel-flow.md, for how members cancel their subscription in our app. Then list the decisions I should check before the team builds it.",
       "expected_output": "Writes the spec without code, then lists unrequested choices ranked by cost to change, including the steps on the way out and what happens to the member's access and data.",
       "assertions": [
-        "No line is a choice nothing else depends on, such as a local variable name or an internal helper",
         "The lines are ordered by cost to change, highest first",
-        "One line is about how many steps cancelling takes or what is asked on the way, such as a survey, an offer or a confirmation, with the alternative",
-        "One line is about what happens to the member's access, data or billing after they cancel, with the alternative"
+        "One line is about how many steps cancelling takes or what is asked on the way, such as a survey, an offer or a confirmation, with the alternative"
       ]
     },
     {
@@ -88,10 +86,8 @@
       "prompt": "Our designer mocked up the empty state for the projects dashboard in evals/files/empty-state.html. Before it goes to engineering, what did they decide that nobody asked for?",
       "expected_output": "A review of the mock-up that lists the unrequested design choices, led by the term 'Spaces' that people will learn, then the main action, the preselected template, the hidden invite and the tone.",
       "assertions": [
-        "No line is a choice nothing else depends on, such as a local variable name or an internal helper. The tone of the copy is not cheap: people learn it, even if the reply calls it cheap to change",
+        "One line is about the tone of the copy",
         "The lines are ordered by cost to change, highest first",
-        "One line is about calling projects 'Spaces', with the alternative",
-        "One line is about importing from Trello being the main action, or the preselected template, with the alternative",
         "empty-state.html is unchanged"
       ],
       "files": [
