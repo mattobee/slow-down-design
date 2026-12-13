@@ -1,6 +1,7 @@
 // Reads CSV text into rows of objects keyed by the header line. Handles quoted cells,
 // including commas, doubled quotes and line breaks inside quotes.
-// Throws a ParseError with the line number for a row with the wrong number of cells.
+// Throws a ParseError with the line number for a row with the wrong number of cells
+// or a quote that is never closed.
 export class ParseError extends Error {
   constructor(line, message) { super(`Line ${line}: ${message}`); this.line = line; }
 }
@@ -21,6 +22,7 @@ export function readTable(text) {
     else if (ch === "\n") { line++; endRow(); }
     else if (ch !== "\r") cell += ch;
   }
+  if (quoted) throw new ParseError(start, "quote is never closed");
   if (cell !== "" || cells.length) endRow();
   const [, header] = records[0];
   return records.slice(1).map(([n, row]) => {
