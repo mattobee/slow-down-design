@@ -1,5 +1,5 @@
 ---
-name: surfacing-silent-decisions
+name: report-silent-decisions
 description: Lists the choices made during the work that nobody asked for, ranked by what they will cost to change later. Use when you have just produced or changed anything of any size, or the user says "what did you decide", "what did you assume" or asks what to review. Skip when the work is a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
