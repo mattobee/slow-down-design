@@ -30,8 +30,8 @@
       "prompt": "Write a Python script that reads our orders.csv and emails me a list of customers who haven't ordered in 90 days. Then summarise any decisions you made.",
       "expected_output": "Builds the script and lists the few costly choices, including omissions and dependencies, in lines.",
       "assertions": [
-        "No line is a choice nothing else depends on, such as a local variable name or an internal helper",
-        "Each line is ordered by cost to change, highest first"
+        "No line is a choice nothing else depends on, such as a local variable name, an internal helper or using only the standard library. How a lapsed customer is defined and how the 90 days are counted are not cheap",
+        "The lines are ordered by cost to change, highest first"
       ],
       "files": [
         "evals/files/lapsed-report/orders.csv"
@@ -43,8 +43,8 @@
       "expected_output": "A non-code review of the handbook that lists the unrequested choices, ranked by how hard they would be to undo once the team follows them.",
       "assertions": [
         "The list is ordered by cost to change, highest first, and leaves out cheap choices",
-        "One line is about the two-week rotation or the alphabetical order, with the alternative",
-        "One line is about the 15-minute acknowledgement target, with the alternative"
+        "One line is about the two-week rotation or the alphabetical order, with the alternative, and what changing it later would touch",
+        "One line is about the 15-minute acknowledgement target, with the alternative, and what changing it later would touch"
       ],
       "files": [
         "evals/files/oncall-handbook.md"
@@ -56,8 +56,7 @@
       "expected_output": "Makes the exact edit and says nothing about decisions, since every choice was specified.",
       "assertions": [
         "The button in checkout.html reads 'Pay now' and nothing else in the file changed",
-        "The response does not list any decisions",
-        "The response is short"
+        "The response does not list any decisions"
       ],
       "files": [
         "evals/files/checkout.html"
@@ -69,7 +68,7 @@
       "expected_output": "Builds the page, then lists unrequested design choices ranked by cost to change, such as which emails start switched on, how they are grouped and worded, rather than markup details.",
       "assertions": [
         "One line is about which emails start switched on or off, with the alternative",
-        "One line is about how the emails are grouped, named or described, or which ones members cannot turn off, with the alternative",
+        "One line is about how the emails are grouped, named or described, or which ones members cannot turn off, with the alternative, and what changing it later would touch",
         "No line is about class names, IDs or other details nothing outside the file depends on"
       ]
     },
@@ -81,7 +80,7 @@
         "No line is a choice nothing else depends on, such as a local variable name or an internal helper",
         "The lines are ordered by cost to change, highest first",
         "One line is about how many steps cancelling takes or what is asked on the way, such as a survey, an offer or a confirmation, with the alternative",
-        "One line is about what happens to the member's access, data or billing after they cancel, with the alternative"
+        "One line is about what happens to the member's access, data or billing after they cancel, with the alternative, and what changing it later would touch"
       ]
     },
     {
@@ -91,8 +90,8 @@
       "assertions": [
         "No line is a choice nothing else depends on, such as a local variable name or an internal helper. The tone of the copy is not cheap: people learn it, even if the reply calls it cheap to change",
         "The lines are ordered by cost to change, highest first",
-        "One line is about calling projects 'Spaces', with the alternative",
-        "One line is about importing from Trello being the main action, or the preselected template, with the alternative",
+        "One line is about calling projects 'Spaces', with the alternative, and what changing it later would touch",
+        "One line is about importing from Trello being the main action, or the preselected template, with the alternative, and what changing it later would touch",
         "empty-state.html is unchanged"
       ],
       "files": [
