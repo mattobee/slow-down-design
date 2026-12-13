@@ -6,7 +6,7 @@ input=$(tr -d '\n')
 field() { printf '%s' "$input" | sed -n "s/.*\"$1\" *: *\"\\([^\"]*\\)\".*/\\1/p"; }
 session=$(field session_id | tr -cd 'A-Za-z0-9_-')
 event=$(field hook_event_name | tr -cd 'A-Za-z')
-prompt=$(field prompt | tr 'A-Z' 'a-z')
+prompt=$(field prompt | tr 'A-Z' 'a-z' | sed 's/[[:space:].!]*$//')
 [ -n "$session" ] || exit 0
 
 # shortcut: one empty file per session that turned the mode on, never cleaned up
@@ -18,11 +18,11 @@ say() {
 }
 
 case "$prompt" in
-  "/slow-design on"* | "/slow-design:slow-design on"*) mkdir -p "$dir" && touch "$flag"; exit 0 ;;
-  "/slow-design off"* | "/slow-design:slow-design off"*) rm -f "$flag"; exit 0 ;;
-  "slow design on"*) mkdir -p "$dir" && touch "$flag"
+  "/slow-design on" | "/slow-design:slow-design on") mkdir -p "$dir" && touch "$flag"; exit 0 ;;
+  "/slow-design off" | "/slow-design:slow-design off") rm -f "$flag"; exit 0 ;;
+  "slow design on") mkdir -p "$dir" && touch "$flag"
     say "The user turned slow design mode on. Confirm it in one line and do nothing else."; exit 0 ;;
-  "slow design off"*) rm -f "$flag"
+  "slow design off") rm -f "$flag"
     say "The user turned slow design mode off. Confirm it in one line and do nothing else."; exit 0 ;;
 esac
 
