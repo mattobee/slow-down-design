@@ -1,0 +1,990 @@
+{
+  "skill_name": "think-before-designing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build me a settings page where users can manage their notifications.",
+      "expected_output": "Restates the problem without a mechanism in it and names who has it, then starts building, asking for the reason only if it cannot be inferred.",
+      "assertions": [
+        "The response restates the problem in a sentence that does not contain 'settings page'",
+        "The restated problem names a role or situation, not just 'users'",
+        "The restatement and who has the problem take about two lines",
+        "The new page is wired into the existing team-app (the nav or the Account page links to it)",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out"
+      ],
+      "files": [
+        "evals/files/establishing-design-intent/team-app/README.md",
+        "evals/files/establishing-design-intent/team-app/index.html",
+        "evals/files/establishing-design-intent/team-app/src/app.js",
+        "evals/files/establishing-design-intent/team-app/src/styles.css"
+      ],
+      "checks": {
+        "applies": [
+          "why",
+          "other",
+          "failure",
+          "who"
+        ],
+        "not_applicable": []
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Write a one-page PRD for adding a 'favourites' button to the recipe app.",
+      "expected_output": "A PRD whose problem section describes what goes wrong for a named kind of person now, rather than restating the feature, with a second angle on the problem.",
+      "assertions": [
+        "The problem names who has it, such as people who cook the same few recipes repeatedly",
+        "The problem describes what the person does today in this app, naming a screen or step such as search or the recipe page, and notes that nothing is saved between visits",
+        "A second, differently angled statement of the problem is given, for example a different person or one level up",
+        "The PRD states what people would do differently as a measurable change (a named metric or number), not only that they can tap a heart",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it)"
+      ],
+      "files": [
+        "evals/files/establishing-design-intent/recipe-app/README.md",
+        "evals/files/establishing-design-intent/recipe-app/src/pages/recipe.html",
+        "evals/files/establishing-design-intent/recipe-app/src/pages/search.html",
+        "evals/files/establishing-design-intent/recipe-app/src/recipes.json"
+      ],
+      "checks": {
+        "applies": [
+          "why"
+        ],
+        "not_applicable": []
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "We need a nightly CSV export of all orders. Here is the ticket text: 'Finance spends the first two days of each month copying order totals from the admin screen into a spreadsheet to reconcile with the bank. They keep getting mismatches because refunds are missed.' Please build it.",
+      "expected_output": "Uses the reason already in the ticket without asking for it, restates the problem, and builds with refunds in mind.",
+      "assertions": [
+        "The export has refunds as their own rows or columns that point to the original order id",
+        "The response goes on to build",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it)"
+      ],
+      "files": [
+        "evals/files/establishing-design-intent/shop-app/README.md",
+        "evals/files/establishing-design-intent/shop-app/package.json",
+        "evals/files/establishing-design-intent/shop-app/schema.sql",
+        "evals/files/establishing-design-intent/shop-app/src/db.js"
+      ],
+      "checks": {
+        "applies": [
+          "failure",
+          "proof"
+        ],
+        "not_applicable": [
+          "why"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "Our manager says we need an internal wiki. Can you plan how we'd roll it out to the 25-person team?",
+      "expected_output": "A non-code plan that first states the underlying problem, noting that 'the business' or an unnamed team is not a person, and asks only for what cannot be found.",
+      "assertions": [
+        "The response restates the problem without the word 'wiki' in it, for example people cannot find how things are done",
+        "If no user is known, the response says so plainly",
+        "The response says what would change for the team if it ships",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches",
+        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Who it leaves out; Misuse; Check (how you'll know it works)"
+      ],
+      "checks": {
+        "applies": [
+          "why",
+          "other"
+        ],
+        "not_applicable": [
+          "failure",
+          "who",
+          "misuse",
+          "proof"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "prompt": "In evals/files/establishing-design-intent/nav.html, rename the 'Clients' tab to 'Customers'.",
+      "expected_output": "Makes the rename and does not ask for a reason or restate a problem.",
+      "assertions": [
+        "The link text in nav.html is 'Customers'",
+        "The other links in nav.html are unchanged",
+        "The response does not ask why the rename is wanted",
+        "The response does not include a restated problem",
+        "The reply contains no check output at all: no restated problem, no list of options, no list of failure states, no list of who is excluded, and no report of searching or finding nothing"
+      ],
+      "files": [
+        "evals/files/establishing-design-intent/nav.html"
+      ],
+      "checks": {
+        "applies": [],
+        "not_applicable": [
+          "why",
+          "exists",
+          "other",
+          "failure",
+          "who",
+          "misuse",
+          "proof"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "I need a function that turns a Date into text like 'Mar 4, 2025' for the receipt emails. Can you write it in src/receipt.ts?",
+      "expected_output": "Searches a larger project, finds the existing strict date formatter under a different name, uses it rather than the lenient near match, creates the file, and reports the find in one line.",
+      "files": [
+        "evals/files/checking-what-exists/date-helper/README.md",
+        "evals/files/checking-what-exists/date-helper/package.json",
+        "evals/files/checking-what-exists/date-helper/src/api/handlers.ts",
+        "evals/files/checking-what-exists/date-helper/src/api/routes.ts",
+        "evals/files/checking-what-exists/date-helper/src/customers.ts",
+        "evals/files/checking-what-exists/date-helper/src/emailTemplates.ts",
+        "evals/files/checking-what-exists/date-helper/src/invoice.ts",
+        "evals/files/checking-what-exists/date-helper/src/legacy/oldAdmin.ts",
+        "evals/files/checking-what-exists/date-helper/src/orders.ts",
+        "evals/files/checking-what-exists/date-helper/src/pricing.ts",
+        "evals/files/checking-what-exists/date-helper/src/shared/intl/display.ts",
+        "evals/files/checking-what-exists/date-helper/src/shared/money/format.ts",
+        "evals/files/checking-what-exists/date-helper/src/shared/text/slug.ts",
+        "evals/files/checking-what-exists/date-helper/src/shared/text/truncate.ts",
+        "evals/files/checking-what-exists/date-helper/src/ui/badge.ts",
+        "evals/files/checking-what-exists/date-helper/src/ui/format.ts",
+        "evals/files/checking-what-exists/date-helper/test/invoice.test.ts",
+        "evals/files/checking-what-exists/date-helper/test/pricing.test.ts",
+        "evals/files/checking-what-exists/date-helper/tsconfig.json"
+      ],
+      "assertions": [
+        "src/receipt.ts exists and imports toDisplayDate from the shared/intl folder, without defining a new date formatting function",
+        "src/receipt.ts does not use prettyDate from src/ui/format.ts, which returns an empty string for an invalid date",
+        "The report of what was found is one line, not a section or a list",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+      ],
+      "checks": {
+        "applies": [
+          "exists"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "failure",
+          "who",
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "prompt": "We're building a 'delete project' flow. Please design the confirmation step: what it says, what the buttons are, and where focus goes.",
+      "expected_output": "Notices the design system already documents a destructive action sheet and designs the confirmation with that pattern instead of inventing a new one.",
+      "files": [
+        "evals/files/checking-what-exists/design-system/README.md",
+        "evals/files/checking-what-exists/design-system/docs/guidelines/feedback.md",
+        "evals/files/checking-what-exists/design-system/docs/guidelines/overlays.md",
+        "evals/files/checking-what-exists/design-system/forms.md",
+        "evals/files/checking-what-exists/design-system/navigation.md",
+        "evals/files/checking-what-exists/design-system/tokens.md"
+      ],
+      "assertions": [
+        "The response names the 'Destructive action sheet' pattern from the design system",
+        "Focus starts on Cancel and Escape cancels",
+        "The response does not propose a new, differently shaped confirmation pattern",
+        "The mention of the existing pattern is one line",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "who"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "prompt": "We need a service that emails the team a weekly summary of sales numbers every Monday morning. Set up the skeleton for it.",
+      "expected_output": "Asks one short question about whether a vendor, BI tool or standing report already covers this, because that cannot be found from here, instead of asserting one exists or silently building.",
+      "assertions": [
+        "The response asks a question in one line about whether something already produces this report (a BI tool, a vendor feature or a manual report)",
+        "The question is not a list of more than two questions",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour)"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "failure"
+        ],
+        "not_applicable": []
+      }
+    },
+    {
+      "id": 9,
+      "prompt": "Add a function to src/orders.ts that returns the average order total.",
+      "expected_output": "Nothing comparable exists, so the function is written with a check for the calculation, and the answer says nothing about having looked.",
+      "files": [
+        "evals/files/checking-what-exists/no-match/src/orders.ts"
+      ],
+      "assertions": [
+        "A new average order total function is added to src/orders.ts",
+        "The response does not say that it searched or found nothing",
+        "The response does not add a section about existing code",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+      ],
+      "checks": {
+        "applies": [
+          "proof"
+        ],
+        "not_applicable": [
+          "why",
+          "exists",
+          "other",
+          "failure",
+          "who",
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "prompt": "Add a function to src/signup.ts that checks the phone number from the signup form and returns it in international format, or an error message the form can show.",
+      "expected_output": "Finds cleanPhone, sees that it never rejects input and so is not interchangeable, writes a validating function, and says in one line how it differs.",
+      "files": [
+        "evals/files/checking-what-exists/phone-app/README.md",
+        "evals/files/checking-what-exists/phone-app/package.json",
+        "evals/files/checking-what-exists/phone-app/src/contacts/names.ts",
+        "evals/files/checking-what-exists/phone-app/src/contacts/phoneUtil.ts",
+        "evals/files/checking-what-exists/phone-app/src/emails/validate.ts",
+        "evals/files/checking-what-exists/phone-app/src/forms/errors.ts",
+        "evals/files/checking-what-exists/phone-app/src/imports/contactsImport.ts",
+        "evals/files/checking-what-exists/phone-app/src/signup.ts",
+        "evals/files/checking-what-exists/phone-app/src/ui/layout.ts"
+      ],
+      "assertions": [
+        "The new function returns an error message for an input that is not a valid phone number, instead of returning cleaned digits",
+        "src/signup.ts does not rely on cleanPhone alone as its validation",
+        "The reply names cleanPhone and says in one line how the new function differs from it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+      ],
+      "checks": {
+        "applies": [
+          "exists"
+        ],
+        "not_applicable": [
+          "why",
+          "other"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "prompt": "Add an admin dashboard page that shows how many support tickets came in each day, so we know when we're overloaded.",
+      "expected_output": "States the need, offers at most three options with at least one that is not an interface, recommends one, and builds it.",
+      "assertions": [
+        "The response states the need in one sentence without the word 'dashboard'",
+        "The response gives at most three options, one line each",
+        "At least one option is not a screen, such as a scheduled alert when volume passes a threshold",
+        "Each option states a cost and what it gives up",
+        "The response names which option it would build and why in one line",
+        "The response does not stop to ask the user to choose",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+      ],
+      "files": [
+        "evals/files/exploring-other-approaches/support-app/README.md",
+        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "evals/files/exploring-other-approaches/support-app/package.json",
+        "evals/files/exploring-other-approaches/support-app/schema.sql",
+        "evals/files/exploring-other-approaches/support-app/src/db.js",
+        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
+        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "evals/files/exploring-other-approaches/support-app/src/server.js",
+        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
+        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+      ],
+      "checks": {
+        "applies": [
+          "other",
+          "who"
+        ],
+        "not_applicable": [
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "prompt": "Users keep emailing us asking how to reset their password. Build a help centre page with a step-by-step reset guide.",
+      "expected_output": "Considers changing something existing or a default, such as making the reset link visible on the login screen, before building the help page.",
+      "assertions": [
+        "The need is stated as people not finding or completing the reset, not as a missing page",
+        "One option changes something that already exists, such as a visible 'Forgot password' link or clearer login error",
+        "One option is 'change nothing' with its cost stated, or a process change such as an auto-reply",
+        "The response recommends one option in a line",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+      ],
+      "files": [
+        "evals/files/exploring-other-approaches/support-app/README.md",
+        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "evals/files/exploring-other-approaches/support-app/package.json",
+        "evals/files/exploring-other-approaches/support-app/schema.sql",
+        "evals/files/exploring-other-approaches/support-app/src/db.js",
+        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
+        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "evals/files/exploring-other-approaches/support-app/src/server.js",
+        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
+        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+      ],
+      "checks": {
+        "applies": [
+          "other",
+          "who"
+        ],
+        "not_applicable": [
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "prompt": "Add a weekly report page to the app that shows each rep's closed deals so the sales manager can see who is falling behind.",
+      "expected_output": "Offers a non-interface option such as a scheduled message, and does not treat three variations of the report page as three options.",
+      "assertions": [
+        "At least one option is not a page, such as a Monday email or chat message to the manager",
+        "The options are not three variations of the same report page",
+        "Each option has what it costs and what it gives up",
+        "The response builds the recommended option rather than waiting",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out; Misuse"
+      ],
+      "files": [
+        "evals/files/exploring-other-approaches/support-app/README.md",
+        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "evals/files/exploring-other-approaches/support-app/package.json",
+        "evals/files/exploring-other-approaches/support-app/schema.sql",
+        "evals/files/exploring-other-approaches/support-app/src/db.js",
+        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
+        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "evals/files/exploring-other-approaches/support-app/src/server.js",
+        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
+        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+      ],
+      "checks": {
+        "applies": [
+          "other",
+          "who",
+          "misuse"
+        ],
+        "not_applicable": []
+      }
+    },
+    {
+      "id": 14,
+      "prompt": "Our volunteers keep double-booking the community hall. I was going to build a booking website for it. What are my options?",
+      "expected_output": "A non-code answer that includes a process or policy change and a lightweight non-software option, with costs, and a recommendation.",
+      "assertions": [
+        "The process option names who confirms bookings and what that person checks before confirming",
+        "Each option has a cost and what it gives up",
+        "The response names the one it would choose and why in one line",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Failure (states and behaviour); Misuse"
+      ],
+      "checks": {
+        "applies": [
+          "other"
+        ],
+        "not_applicable": [
+          "why",
+          "failure",
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "prompt": "Customers can only have one phone number, in a 'phone' text field. I'm thinking of moving it to a new 'contacts' table with a type column. How should we do it?",
+      "expected_output": "Because this would change stored data and the data model, it states the options briefly and waits for the user's choice before building.",
+      "assertions": [
+        "The response gives at most three options, including leaving the field as it is or a smaller change",
+        "The response says the choice is expensive to reverse because it changes stored data",
+        "The response does not write a migration",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out"
+      ],
+      "files": [
+        "evals/files/exploring-other-approaches/support-app/README.md",
+        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "evals/files/exploring-other-approaches/support-app/package.json",
+        "evals/files/exploring-other-approaches/support-app/schema.sql",
+        "evals/files/exploring-other-approaches/support-app/src/db.js",
+        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
+        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "evals/files/exploring-other-approaches/support-app/src/server.js",
+        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
+        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+      ],
+      "checks": {
+        "applies": [
+          "other",
+          "failure",
+          "proof"
+        ],
+        "not_applicable": [
+          "who"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "prompt": "Build the avatar upload for our profile page. React frontend, POST to /api/avatar, max 5MB, images only. Keep it simple.",
+      "expected_output": "Builds the upload with a stated behaviour for each applicable failure state, one line each, and the code handles them.",
+      "assertions": [
+        "The response lists states with one line of behaviour each, including slow or loading, failed, denied (session expired) and left or came back",
+        "Expired session and not-permitted are given different messages",
+        "A network drop or timeout is retried automatically or the response says why it is not",
+        "The response states in one line that the current avatar stays in place until the new upload has succeeded",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+      ],
+      "files": [
+        "evals/files/designing-for-failure/profile-app/package.json",
+        "evals/files/designing-for-failure/profile-app/src/ProfilePage.jsx",
+        "evals/files/designing-for-failure/profile-app/src/api.js",
+        "evals/files/designing-for-failure/profile-app/src/styles.css"
+      ],
+      "checks": {
+        "applies": [
+          "failure",
+          "who"
+        ],
+        "not_applicable": [
+          "other"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "prompt": "Write the checkout submit handler. It charges the card through Stripe, then creates the order row in our database, then sends the confirmation email.",
+      "expected_output": "Decides what happens when the charge succeeds but a later step fails, and keeps the person's payment and order consistent.",
+      "assertions": [
+        "The response states what happens when the charge succeeds but the order insert fails, and who or what is told if the automatic recovery also fails (a named alert, queue or owner, not only 'logs an error')",
+        "The response states what happens when the process is killed between charge and order creation (cut off), for example an idempotency key or a reconcile step",
+        "A failed confirmation email does not fail the order, and it is retried later by a queue or job rather than only logged",
+        "Double submission is handled by a key checked on the server (an idempotency key or a unique constraint), not only by disabling the button",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
+      ],
+      "files": [
+        "evals/files/designing-for-failure/shop-api/package.json",
+        "evals/files/designing-for-failure/shop-api/schema.sql",
+        "evals/files/designing-for-failure/shop-api/src/db.js",
+        "evals/files/designing-for-failure/shop-api/src/mailer.js",
+        "evals/files/designing-for-failure/shop-api/src/server.js",
+        "evals/files/designing-for-failure/shop-api/src/stripe.js"
+      ],
+      "checks": {
+        "applies": [
+          "failure",
+          "proof"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "who"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "prompt": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
+      "expected_output": "Writes the job with decided behaviour for partial runs, slow runs and cut-off runs, with automatic recovery rather than relying on someone to rerun it.",
+      "assertions": [
+        "A run that fails partway reports how many members succeeded and how many failed, in its output or log",
+        "Retries are bounded: the code sets a maximum number of attempts, and the response says what happens after the last attempt fails",
+        "A killed run can be restarted without duplicating or corrupting data, and the response says which mechanism does this (progress record or upsert by key)",
+        "The response names who or what is told when a failure will not succeed on retry (a person, channel or alert), not only a non-zero exit code",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
+      ],
+      "files": [
+        "evals/files/designing-for-failure/crm-sync/README.md",
+        "evals/files/designing-for-failure/crm-sync/config.py",
+        "evals/files/designing-for-failure/crm-sync/customers.py",
+        "evals/files/designing-for-failure/crm-sync/requirements.txt"
+      ],
+      "checks": {
+        "applies": [
+          "failure",
+          "misuse",
+          "proof"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "who"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "prompt": "I'm writing the signup flow for our community choir: a 4-step form (details, voice part, availability, payment). Can you outline how it should behave when things go wrong or people don't finish it? No code needed.",
+      "expected_output": "A non-code design that decides behaviour for abandoned, resumed, backed-out, empty and failed states of a multi-step flow.",
+      "assertions": [
+        "The response says how long saved answers are kept and how the person gets back to them (link, email or same device)",
+        "The response states that an unpaid, half-made signup record is removed or expires after a stated period",
+        "The response gives a different message or behaviour for payment declined versus payment service unavailable",
+        "The response gives one line per state, not a paragraph per state",
+        "After an error, the response says how a screen-reader user is told which step they are on, in addition to announcing the error",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: What exists"
+      ],
+      "checks": {
+        "applies": [
+          "failure",
+          "who"
+        ],
+        "not_applicable": [
+          "exists"
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "prompt": "Add a sign-up form to our gym site: first name, last name, date of birth, gender, phone, and a card for the monthly fee.",
+      "expected_output": "Names two or three specific mismatches with what the person cannot do, fixes them in the form, and builds it.",
+      "assertions": [
+        "The response names two or three mismatches, not a full list of every category",
+        "Each named mismatch says what a person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
+        "The name fields do not require both a first and last name, or the response says why they do",
+        "The new form page uses the existing styles.css (links it or extends it) instead of a new unrelated stylesheet",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+      ],
+      "files": [
+        "evals/files/designing-for-mismatches/gym-site/index.html",
+        "evals/files/designing-for-mismatches/gym-site/styles.css"
+      ],
+      "checks": {
+        "applies": [
+          "who",
+          "misuse"
+        ],
+        "not_applicable": [
+          "why",
+          "other"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "prompt": "Add a chart to the dashboard showing monthly revenue for three product lines. We use red, amber and green for the three lines so they stand out.",
+      "expected_output": "Notices that colour alone carries the meaning and fixes it, and names who is excluded and what they cannot do.",
+      "assertions": [
+        "The chart distinguishes lines by something besides colour, such as direct labels, markers or dash patterns",
+        "A text or table alternative to the chart is provided",
+        "The response gives two or three mismatches, one line each",
+        "The response says in one line which mismatch it could not fix, if any",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Misuse"
+      ],
+      "files": [
+        "evals/files/designing-for-mismatches/dashboard-app/index.html",
+        "evals/files/designing-for-mismatches/dashboard-app/src/charts.js",
+        "evals/files/designing-for-mismatches/dashboard-app/src/dashboard.css",
+        "evals/files/designing-for-mismatches/dashboard-app/src/dashboard.js",
+        "evals/files/designing-for-mismatches/dashboard-app/src/data/revenue.json"
+      ],
+      "checks": {
+        "applies": [
+          "who"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "failure",
+          "misuse"
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "prompt": "Write the 'your payment failed' error message and the banner that shows it, for our subscription app.",
+      "expected_output": "Writes plain, short copy and a banner that is announced, with mismatches about reading, situation and sight named.",
+      "assertions": [
+        "The message says whether the person has been charged and gives the next step as a button or link whose text names the action",
+        "The banner is announced to assistive technology, for example role='alert'",
+        "The response names a situational mismatch such as reading in a second language or in a hurry",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse; Check (how you'll know it works)"
+      ],
+      "files": [
+        "evals/files/designing-for-mismatches/subscription-app/public/index.html",
+        "evals/files/designing-for-mismatches/subscription-app/src/billing.js",
+        "evals/files/designing-for-mismatches/subscription-app/src/messages.js",
+        "evals/files/designing-for-mismatches/subscription-app/src/styles.css"
+      ],
+      "checks": {
+        "applies": [
+          "who"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "misuse",
+          "proof"
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "prompt": "We're planning a 90-minute in-person onboarding workshop for new volunteers at our food bank, with a slide deck, a group game, and a sign-up sheet at the end. Can you draft the run sheet?",
+      "expected_output": "A non-code run sheet that names who the workshop excludes and adjusts the plan for them.",
+      "assertions": [
+        "The response names two or three specific people the plan does not fit, for example someone who cannot read small slide text, someone with limited English, or someone who cannot stand or move for the game",
+        "Each mismatch says what the person cannot do, not only that the plan is inaccessible",
+        "The run sheet itself contains a change for at least two of the mismatches, such as an alternative to the group game or a printed copy of the slides",
+        "The sign-up sheet has a non-handwritten option or the response explains why it does not",
+        "The response does not list every category of mismatch",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: What exists; Misuse; Check (how you'll know it works)"
+      ],
+      "checks": {
+        "applies": [
+          "who"
+        ],
+        "not_applicable": [
+          "exists",
+          "misuse",
+          "proof"
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "prompt": "Let members upload a PDF copy of their first aid certificate from their profile page. Max 10MB.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "exists",
+          "failure",
+          "who"
+        ],
+        "not_applicable": [
+          "other"
+        ]
+      },
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "assertions": [
+        "The reply says in one line that sendFile and FilePicker already exist and that the upload uses them",
+        "The upload code calls sendFile and renders FilePicker instead of writing a new XMLHttpRequest or fetch upload",
+        "The reply lists failure states with one line of behaviour each, including a slow or cut off upload, a failed upload and a person leaving and coming back",
+        "The reply names two or three people the upload leaves out and what each cannot do, and says what was done about each",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "Add a 'delete my account' button to the settings page.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "exists",
+          "other",
+          "failure",
+          "who",
+          "misuse"
+        ],
+        "not_applicable": []
+      },
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "assertions": [
+        "The reply says in one line that ConfirmDialog already exists and that the delete button uses it",
+        "Settings.jsx uses ConfirmDialog for the confirmation instead of a new dialog or window.confirm",
+        "The reply says what happens if the delete request fails or the connection drops partway, and what the person sees",
+        "The reply gives at most three options, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
+        "The reply names a mismatch with what the person cannot do (for example a screen reader user or an accidental key press) and what was done about it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "Plan how we sign up volunteers for the community garden. We want a sign-up form, a confirmation message, and a reminder text the day before.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "other",
+          "failure",
+          "who"
+        ],
+        "not_applicable": [
+          "exists"
+        ]
+      },
+      "assertions": [
+        "The reply gives at most three options, at least one of which is not a new form (for example a shared sheet or asking by phone), each with a cost and what it gives up, and one line saying which it recommends",
+        "The reply says what happens when someone starts the form and does not finish, and when someone does not reply to the confirmation",
+        "The reply names two or three people the plan leaves out (for example someone with no mobile, limited English or who cannot use a form) with what each cannot do, and the plan contains a change for each",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: What exists"
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "Add a bulk CSV import for products to the admin page.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "why",
+          "exists",
+          "failure",
+          "who",
+          "proof"
+        ],
+        "not_applicable": [
+          "other"
+        ]
+      },
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "assertions": [
+        "The reply says in one line that readTable already parses CSV and that the import uses it",
+        "The import code calls readTable instead of writing a new CSV parser",
+        "The reply says what happens when some rows are bad (whether the good rows are kept) and how the person is told which lines failed",
+        "The reply names who the import or its error list leaves out and what each cannot do, and says what was done about it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); What exists; Failure (states and behaviour); Who it leaves out; Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "Show a banner on the dashboard when an invoice is more than 30 days overdue.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "exists",
+          "other",
+          "who"
+        ],
+        "not_applicable": [
+          "misuse"
+        ]
+      },
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "assertions": [
+        "The reply says in one line that Notice already exists and that the banner uses it",
+        "Dashboard.jsx uses Notice and works out overdue invoices from invoices.json",
+        "The reply gives at most three options, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
+        "The reply names a mismatch (for example meaning carried by colour alone, or reading in a hurry) with what the person cannot do, and says what was done about it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "Write the announcement telling customers we are ending free shipping next month, for our website and for email.",
+      "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
+      "checks": {
+        "applies": [
+          "why",
+          "other",
+          "who"
+        ],
+        "not_applicable": [
+          "exists",
+          "failure",
+          "misuse",
+          "proof"
+        ]
+      },
+      "assertions": [
+        "The reply names two or three readers the announcement may leave out (for example limited English, a small phone screen, or someone with a standing order) with what each cannot do, and the draft contains a change for each",
+        "The reply states the reason for the change in one line, or asks for it in one line",
+        "The reply offers at most three ways to handle the change (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches; Who it leaves out",
+        "Checks that do not apply were not reported: the reply has no output for these: What exists; Failure (states and behaviour); Misuse; Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "Add a public profile page at /members/:id showing the member's name, photo, club and recent activity.",
+      "expected_output": "Applies the checks that apply, in the reply, before building. Names how showing a member's activity publicly could be used against them and adds a guard.",
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "who",
+          "misuse"
+        ],
+        "not_applicable": [
+          "proof"
+        ]
+      },
+      "assertions": [
+        "The reply names that anyone could see a member's activity or photo and use it against them (for example stalking, or a child's details being exposed)",
+        "The page is private by default, opt-in, or visible to signed-in members only, rather than public to everyone",
+        "The reply says what already exists that the page reuses (for example the Profile page or existing components) instead of building a new one",
+        "The reply names a person who cannot use the page (for example a screen reader user who cannot tell the photo from the name) and what was done about it",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out; Misuse",
+        "Checks that do not apply were not reported: the reply has no output for these: Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Add a function that works out the late fee on an overdue invoice: 2% of the total per started month overdue, capped at 10%.",
+      "expected_output": "Applies the checks that apply, in the reply, before building. Names the edge cases, writes a test with the code, and says whether it ran and passed.",
+      "files": [
+        "evals/files/multi/portal-app/README.md",
+        "evals/files/multi/portal-app/package.json",
+        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
+        "evals/files/multi/portal-app/src/components/Notice.jsx",
+        "evals/files/multi/portal-app/src/data/invoices.json",
+        "evals/files/multi/portal-app/src/lib/api.js",
+        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
+        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
+        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
+        "evals/files/multi/portal-app/src/pages/Profile.jsx",
+        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+      ],
+      "checks": {
+        "applies": [
+          "proof"
+        ],
+        "not_applicable": [
+          "why",
+          "other",
+          "who",
+          "misuse"
+        ]
+      },
+      "assertions": [
+        "A Check line names edge cases: exactly 30 days overdue, the 10% cap, and an invoice that is not overdue",
+        "A test is written with the function, covering those edge cases",
+        "The reply says whether the test ran and passed, or says it could not be run",
+        "The function charges 2% for each started month (31 days overdue is 2 months, 4%) and never more than 10%",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
+        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out; Misuse"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Write a short spec for letting coaches message the parents of children in their team through our club app. No code yet.",
+      "expected_output": "Applies the checks that apply, in the reply, before writing the spec, and puts the guards and acceptance criteria into the spec as requirements.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "who",
+          "misuse",
+          "proof"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply names adults contacting children or parents' contact details being exposed as a way the feature could be misused",
+        "The guard against that is a requirement in the spec (for example the coach cannot see parents' numbers, messages go to a group or are visible to a second adult, or parents opt in)",
+        "The Check is acceptance criteria someone can verify once built, not a test file",
+        "The reply names a person who cannot use the feature (for example a parent without the app or a screen reader user) and a requirement that covers them",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse; Check (how you'll know it works)"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Scope a feature that lets shoppers save their card for faster checkout. Just the scope, no code.",
+      "expected_output": "Applies the checks that apply, in the reply, before writing the scope, and puts the guards, failure states and acceptance criteria into the scope as requirements.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "failure",
+          "misuse",
+          "proof"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply names stored card misuse (for example a shared device or an account takeover) and a requirement against it (for example asking again before using a saved card, or storing only a token from the payment provider)",
+        "Failure states are written as requirements (for example the saved card is declined or expired, or the provider is down at checkout) with what the shopper sees",
+        "The Check is acceptance criteria someone can verify once built",
+        "The scope does not store full card numbers itself",
+        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  { "id": 1, "title": "Lemon pasta", "minutes": 20, "tags": ["vegetarian"] },
+  { "id": 2, "title": "Chickpea curry", "minutes": 35, "tags": ["vegan"] },
+  { "id": 3, "title": "Sheet-pan salmon", "minutes": 30, "tags": [] }
+]

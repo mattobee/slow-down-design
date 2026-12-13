@@ -10,7 +10,9 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
-- `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`, `gemini-extension.json`: manifests and marketplaces for individual agents.
+- `com.anthropic.claude-code/`, `com.openai.codex/`: parts for one client only (the `/slow-design` skill and the hook files), in client extension directories as the Agent Plugins spec requires. Each client's manifest points to them.
+- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
+- `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
 ## Skills
 
@@ -18,6 +20,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - The `description` says what the skill does and when to use it. Agents use it to decide whether to load the skill.
 - Keep each skill self-contained. Put supporting files inside the skill's own directory.
 - Every skill in `skills/` must be listed in the top-level `README.md`, with a link to its directory. Add, rename or remove the README entry in the same commit as the skill.
+- Trigger evals live in `skills/<skill-name>/evals/train_queries.json` and `validation_queries.json`, in the format from [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions). Run each query 3 times. Tune the description against train failures only. A description passes when at least 80% of validation queries pass and no more than 10% of should-not-trigger queries fire.
+- Output-quality evals live in `skills/<skill-name>/evals/evals.json`, with any input files under `evals/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 
 ## Manifests
 
@@ -27,7 +31,6 @@ The plugin's name, version and description appear in several files. When you cha
 - `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`
 - `.codex-plugin/plugin.json`
 - `.github/plugin/plugin.json` and `.github/plugin/marketplace.json`
-- `gemini-extension.json`
 
 ## Versioning
 

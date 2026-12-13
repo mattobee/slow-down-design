@@ -1,0 +1,85 @@
+{
+  "skill_name": "report-silent-decisions",
+  "runs_per_eval": 3,
+  "grading": "blind manual rubric over the evals.json assertions",
+  "benchmarks": [
+    {
+      "model": "claude-sonnet-5-5",
+      "client": "Claude Code 2.1.322",
+      "run_summary": {
+        "with_skill": {
+          "pass_rate": {
+            "mean": 0.6778,
+            "stddev": 0.3175
+          },
+          "time_seconds": {
+            "mean": 13.5063,
+            "stddev": 6.4721
+          }
+        },
+        "without_skill": {
+          "pass_rate": {
+            "mean": 0.3778,
+            "stddev": 0.247
+          },
+          "time_seconds": {
+            "mean": 12.7014,
+            "stddev": 5.5764
+          }
+        },
+        "with_both_skills": {
+          "pass_rate": {
+            "mean": 0.75,
+            "stddev": 0.3249
+          },
+          "time_seconds": {
+            "mean": 20.4333,
+            "stddev": 14.6207
+          }
+        },
+        "delta": {
+          "pass_rate": 0.3
+        }
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "client": "Pi 1.8.0 via github-copilot",
+      "run_summary": {
+        "with_skill": {
+          "pass_rate": {
+            "mean": 0.9833,
+            "stddev": 0.0624
+          },
+          "time_seconds": {
+            "mean": 11.4772,
+            "stddev": 6.7247
+          }
+        },
+        "without_skill": {
+          "pass_rate": {
+            "mean": 0.7389,
+            "stddev": 0.3521
+          },
+          "time_seconds": {
+            "mean": 11.1447,
+            "stddev": 7.7777
+          }
+        },
+        "with_both_skills": {
+          "pass_rate": {
+            "mean": 0.95,
+            "stddev": 0.1
+          },
+          "time_seconds": {
+            "mean": 16.103,
+            "stddev": 13.2849
+          }
+        },
+        "delta": {
+          "pass_rate": 0.2444
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+---
+name: think-before-designing
+description: "Seven checks before designing something new, in a plan, spec, design or code: who has the problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could be misused, and how you will know it works. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just do. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+license: MIT
+---
+
+# Slow down and design
+
+Seven checks. Pick the ones that apply, read only their files, then carry on with the work.
+
+The checks work the same for planning and for code. When the work is a plan, spec, design or brief, anything a check says to add or fix goes into it as a requirement.
+
+| Slow down and… | Applies when | Read |
+|---|---|---|
+| Say who has the problem | Nothing in the request, its ticket, the conversation or the project says who has the problem and what goes wrong for them, even in passing. Naming who it is aimed at is not enough | [intent.md](references/intent.md) |
+| Look for what already exists | Anything new is about to be made | [ground.md](references/ground.md) |
+| Design three, not one | The user asks for options, or names a mechanism (page, button, banner, report, integration) with no reason, or with a reason that something smaller or already there could meet | [alternatives.md](references/alternatives.md) |
+| Design for failure | A form, upload, payment, sign-in, network call, background job, multi-step flow, or anything a person can abandon | [strain.md](references/strain.md) |
+| Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
+| Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
+| Decide how you'll know it works | Logic someone could check once built: a calculation, a data change, an import or export, an integration, a job. Not copy, messages, banners or layout | [evidence.md](references/evidence.md) |
+
+## Steps
+
+1. Read and search the project first if you need to.
+2. Go down the table. For each check, decide whether it applies. If unsure, skip it. Skip without comment.
+3. Read the file for every check that applies. Each file says what to do and what to write.
+4. Stop and send one message with the blocks for those checks, in table order. Only after that message, create or edit files. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
+5. Carry on with the work. If you wrote code and a check, run the check and say whether it passed.
+
+## Rules
+
+- Do not go from reading straight to editing. The checks message comes between them.
+- Do not mention this skill or its files in the reply. Show only the blocks.
+- Ask at most one question across all checks, and only when the answer cannot be found and the work is expensive to redo.
+- Wait for the user's choice only when it is expensive to reverse: a data model, stored data, a public interface or navigation.
+- No option is cheaper for dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss.

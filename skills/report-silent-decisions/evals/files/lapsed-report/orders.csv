@@ -1,0 +1,7 @@
+order_id,customer,email,order_date,total
+1001,Ada Lovelace,ada@example.com,2026-01-14,42.00
+1002,Grace Hopper,grace@example.com,2026-09-30,19.50
+1003,Ada Lovelace,ada@example.com,2026-03-02,15.00
+1004,Alan Turing,alan@example.com,2026-10-20,88.10
+1005,Grace Hopper,grace@example.com,2026-06-11,23.00
+1006,Edsger Dijkstra,edsger@example.com,2026-05-05,60.00

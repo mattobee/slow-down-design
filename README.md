@@ -4,34 +4,47 @@ Agent skills to help you slow down and think.
 
 Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](https://agentskills.io) format, so they work in any agent that supports it.
 
+## Skills
+
+- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven checks apply: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works.
+- [report-silent-decisions](skills/report-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
+
 ## Install
 
 ### Claude Code
 
 ```text
 /plugin marketplace add mattobee/slow-down-design
-/plugin install slow-down-design@slow-down-design
+/plugin install slow-design@slow-down-design
 ```
+
+In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too.
 
 ### Codex
 
 ```bash
 codex plugin marketplace add mattobee/slow-down-design
-codex plugin add slow-down-design@slow-down-design
+codex plugin add slow-design@slow-down-design
 ```
+
+To use slow design mode in Codex, trust the plugin's hook in `/hooks`, then type `slow design on` or `slow design off` as a prompt. Codex plugins cannot add slash commands. This has not been tested in Codex yet.
 
 ### GitHub Copilot CLI
 
 ```bash
 copilot plugin marketplace add mattobee/slow-down-design
-copilot plugin install slow-down-design@slow-down-design
+copilot plugin install slow-design@slow-down-design
 ```
 
-### Gemini CLI
+### Antigravity CLI
+
+Antigravity CLI replaces Gemini CLI.
 
 ```bash
-gemini extensions install https://github.com/mattobee/slow-down-design
+agy plugin install https://github.com/mattobee/slow-down-design
 ```
+
+Slow design mode is not available in Antigravity yet.
 
 ### Cursor, VS Code, Kiro, and other Agent Plugins clients
 

@@ -1,9 +1,14 @@
 {
-  "name": "slow-down-design",
+  "name": "slow-design",
   "version": "0.1.0",
   "description": "Agent skills to help you slow down and think.",
   "author": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
-  }
+  },
+  "hooks": "./com.anthropic.claude-code/hooks/hooks.json",
+  "skills": [
+    "./skills/",
+    "./com.anthropic.claude-code/skills/"
+  ]
 }

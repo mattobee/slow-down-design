@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "slow-down-design",
+      "name": "slow-design",
       "source": {
         "source": "url",
         "url": "https://github.com/mattobee/slow-down-design.git",

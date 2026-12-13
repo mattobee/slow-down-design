@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "slow-down-design",
+      "name": "slow-design",
       "description": "Agent skills to help you slow down and think.",
       "source": "./",
       "category": "productivity"
