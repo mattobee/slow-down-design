@@ -20,6 +20,12 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too.
 
+Unless you use auto mode, Claude Code asks before the skill reads its own files, because the plugin is installed outside your project. Choose to allow reading from that folder for the session, or add this to the `permissions.allow` list in your settings so it doesn't ask again:
+
+```json
+"Read(~/.claude/plugins/cache/slow-down-design/**)"
+```
+
 ### Codex
 
 ```bash
@@ -27,7 +33,7 @@ codex plugin marketplace add mattobee/slow-down-design
 codex plugin add slow-design@slow-down-design
 ```
 
-To use slow design mode in Codex, trust the plugin's hook in `/hooks`, then type `slow design on` or `slow design off` as a prompt. Codex plugins cannot add slash commands. This has not been tested in Codex yet.
+Slow design mode is not available in Codex yet. Codex does not load the plugin's hook, so typing `slow design on` does nothing. The skills work as normal.
 
 ### GitHub Copilot CLI
 
