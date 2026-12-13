@@ -1,6 +1,6 @@
 # Ground: look for what already exists
 
-Search by likely names and synonyms, then by what it does, then in nearby files. Take the first of these that does the job:
+Search by likely names and synonyms, then by what it does, then in nearby files. If the project has a design system, read its documentation, its Storybook or its MCP server, wherever they are. Take the first of these that does the job:
 
 1. Something in this product, codebase or design system: a feature, page, process, helper, component, service or pattern. Use it the way the surrounding work does.
 2. The standard library or a platform feature, unless the project has its own. Prefer the project's own component to a native widget.
