@@ -62,5 +62,13 @@
   {
     "query": "what's the difference between a modal and a drawer",
     "should_trigger": false
+  },
+  {
+    "query": "draft a spec for the password reset flow, then tell me what you decided",
+    "should_trigger": true
+  },
+  {
+    "query": "our designer sent over the pricing page mock-up, what did they decide that nobody asked for",
+    "should_trigger": true
   }
 ]
