@@ -17,6 +17,7 @@ Where to look:
 - **Names and words:** Anything people will read, learn or type: the term for a concept, a label, a heading, the tone of a message, a route, a field, an event, a table.
 - **Structure:** How many steps a flow has, what goes on which page, what is grouped together, what is hidden behind a click, which fields are required, where data is held.
 - **Priority:** What comes first, what stands out, which action is the main one, the order of options.
+- **Picks from a library:** Which component, pattern, token or API you chose after checking documentation, a design system, Storybook or an MCP server, when it offered others that could have done the job. Say what the pick rested on, such as the guidance you followed, so the user knows why. Building your own when it had one is a pick too.
 - **Defaults:** Anything a person or a caller can leave alone: a preselected option, opt-in or opt-out, a sort order, a setting. The default is what almost everyone gets.
 - **Boundaries:** Who can see or do what, what is public, what is checked where.
 - **Omissions:** What you decided not to handle. A case left out is a decision, and nothing in the output shows it was left out.

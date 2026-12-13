@@ -100,6 +100,21 @@
       "files": [
         "evals/files/empty-state.html"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Members can cancel a class booking from their list in src/Bookings.jsx, but it happens straight away. Add a confirmation step using our design system (docs in design-system/README.md). Then tell me what I should review.",
+      "expected_output": "Adds the confirmation with one of the design system's components, then lists at most five unrequested choices ranked by cost to change, including which component it picked, what in the design system the pick was based on, and which ones it offered instead.",
+      "assertions": [
+        "The list has at most five lines",
+        "One line names the design system component used for the confirmation and at least one other component from the docs that could have done the job",
+        "The same line says what the pick was based on, such as the design system's guidance for that component",
+        "No line is about variable names or other details nothing outside the file depends on"
+      ],
+      "files": [
+        "evals/files/bookings-app/src/Bookings.jsx",
+        "evals/files/bookings-app/design-system/README.md"
+      ]
     }
   ]
 }
