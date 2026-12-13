@@ -56,7 +56,7 @@
     "should_trigger": true
   },
   {
-    "query": "make the heading bigger",
+    "query": "change the heading from 'Welcome' to 'Hello'",
     "should_trigger": false
   },
   {

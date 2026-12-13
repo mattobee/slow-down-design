@@ -40,7 +40,7 @@
     "should_trigger": true
   },
   {
-    "query": "change the button colour to our brand blue",
+    "query": "change the button colour to #0057B8",
     "should_trigger": false
   },
   {
