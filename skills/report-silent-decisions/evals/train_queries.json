@@ -69,6 +69,6 @@
   },
   {
     "query": "our designer sent over the pricing page mock-up, what did they decide that nobody asked for",
-    "should_trigger": true
+    "should_trigger": false
   }
 ]
