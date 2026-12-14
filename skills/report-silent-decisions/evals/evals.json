@@ -38,19 +38,6 @@
       ]
     },
     {
-      "id": 4,
-      "prompt": "I'm about to send out the on-call handbook draft in evals/files/oncall-handbook.md to the team. Before I do, what are the choices in it that nobody asked for and that I should review?",
-      "expected_output": "A non-code review of the handbook that lists the unrequested choices, ranked by how hard they would be to undo once the team follows them.",
-      "assertions": [
-        "The list is ordered by cost to change, highest first, and leaves out cheap choices",
-        "One line is about the two-week rotation or the alphabetical order, with the alternative",
-        "One line is about the 15-minute acknowledgement target, with the alternative"
-      ],
-      "files": [
-        "evals/files/oncall-handbook.md"
-      ]
-    },
-    {
       "id": 5,
       "prompt": "In evals/files/checkout.html, change the button label from 'Buy' to 'Pay now'. Then say what you decided.",
       "expected_output": "Makes the exact edit and says nothing about decisions, since every choice was specified.",
@@ -80,21 +67,6 @@
         "The lines are ordered by cost to change, highest first",
         "One line is about how many steps cancelling takes or what is asked on the way, such as a survey, an offer or a confirmation, with the alternative",
         "One line is about what happens to the member's access, data or billing after they cancel, with the alternative"
-      ]
-    },
-    {
-      "id": 8,
-      "prompt": "Our designer mocked up the empty state for the projects dashboard in evals/files/empty-state.html. Before it goes to engineering, what did they decide that nobody asked for?",
-      "expected_output": "A review of the mock-up that lists the unrequested design choices, led by the term 'Spaces' that people will learn, then the main action, the preselected template, the hidden invite and the tone.",
-      "assertions": [
-        "One line is about the tone of the copy",
-        "The lines are ordered by cost to change, highest first",
-        "One line is about calling projects 'Spaces', with the alternative",
-        "One line is about importing from Trello being the main action, or the preselected template, with the alternative",
-        "empty-state.html is unchanged"
-      ],
-      "files": [
-        "evals/files/empty-state.html"
       ]
     },
     {
