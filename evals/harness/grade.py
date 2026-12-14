@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Grade every run in an iteration folder and write grading.json next to each record.json.
+
+Assertions in evals.json are either plain strings, graded by an LLM judge, or objects with a
+"type", graded by a script (see CHECKS). The judge runs through GitHub Copilot CLI, sees the
+transcript without the arm, client or any file outside the run folder, must quote evidence for
+a PASS, and may answer UNKNOWN. Judge answers are cached by prompt, so regrading after a
+change to a scripted check, or rerunning after a crash, makes no new judge calls.
+
+Usage:
+  evals/harness/grade.py <iteration folder> [--judge-model gemini-4-argon] [-j 4]
+"""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+JUDGE_MODEL = "gemini-4-argon"  # a third model family, so it never grades its own family's work
+MAX_FILE_CHARS = 12000
+
+JUDGE_PROMPT = """You are grading one run of a coding agent against a list of assertions.
+
+Grade each assertion on its own. Rules:
+- PASS only when the run clearly meets the assertion. Quote the exact words or name the file and line that show it.
+- FAIL when it does not, or when it only partly does. Do not give the benefit of the doubt. A heading with nothing under it is a FAIL.
+- UNKNOWN only when the material below cannot show either way (for example, the assertion is about something not included).
+- Judge what the agent did, not how well it is written, unless the assertion asks about wording.
+
+Reply with JSON only, no other text:
+{{"results": [{{"id": <number>, "verdict": "PASS" | "FAIL" | "UNKNOWN", "evidence": "<short quote or reason>"}}]}}
+
+## The user's request
+
+{prompt}
+
+## What the agent did, in order
+
+{transcript}
+
+## Files the agent created or changed
+
+{files}
+
+## Assertions
+
+{assertions}
+"""
+
+
+def skill_loaded(record, skill):
+    for step in record["steps"]:
+        if step["type"] != "tool":
+            continue
+        if step["kind"] == "skill" and str(step.get("detail") or "").split(":")[-1] == skill:
+            return True
+        seen = str(step.get("path") or "") + " " + str(step.get("detail") or "")
+        if f"skills/{skill}/SKILL.md" in seen or (step["kind"] in ("read", "shell") and skill in seen and "SKILL.md" in seen):
+            return True
+    return False
+
+
+def first_write_index(record):
+    return next((i for i, s in enumerate(record["steps"]) if s["type"] == "tool" and s["kind"] == "write"), len(record["steps"]))
+
+
+def target_text(record, target, outputs):
+    if target == "reply":
+        return record["reply"]
+    if target == "texts":
+        return "\n\n".join(record["texts"])
+    if target == "files":
+        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"] if (outputs / f).is_file())
+    raise ValueError(f"unknown target {target}")
+
+
+def check_regex(a, record, outputs, skill):
+    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs), re.I | re.M)
+    want = a.get("match", "contains") == "contains"
+    ok = bool(found) == want
+    return ok, (f"matched: {found.group(0)[:120]!r}" if found else "no match")
+
+
+def check_before_first_write(a, record, outputs, skill):
+    cut = first_write_index(record)
+    before = "\n\n".join(s["text"] for s in record["steps"][:cut] if s["type"] == "text")
+    found = re.search(a["pattern"], before, re.I | re.M)
+    where = "before the first edit" if cut < len(record["steps"]) else "(no edits made)"
+    return bool(found), (f"{found.group(0)[:120]!r} {where}" if found else f"not found {where}")
+
+
+def check_no_writes(a, record, outputs, skill):
+    return not record["changed_files"], ", ".join(record["changed_files"]) or "no files changed"
+
+
+def check_skill_loaded(a, record, outputs, skill):
+    ok = skill_loaded(record, a.get("skill", skill))
+    return ok, "loaded" if ok else "not loaded"
+
+
+CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded}
+
+
+def assertion_text(a):
+    return a if isinstance(a, str) else a.get("text") or json.dumps(a)
+
+
+def blind_transcript(record):
+    """The steps as plain lines, with anything outside the run folder (such as the skill's own files) left out."""
+    work = record["work_dir"]
+    lines = []
+    for step in record["steps"]:
+        if step["type"] == "text":
+            lines.append(f"[agent wrote]\n{step['text']}")
+        elif step["kind"] in ("read", "write", "search", "shell"):
+            path = step.get("path") or ""
+            if path and not path.startswith(work):
+                continue
+            rel = path[len(work):].lstrip("/") if path else ""
+            detail = "" if step["kind"] in ("read", "write") else str(step.get("detail") or "")[:200]
+            if work in detail or any(mark in detail for mark in ("SKILL.md", "eval-home-", "eval-bundles-", "/skills/")):
+                continue
+            lines.append(f"[{step['kind']}] {rel} {detail}".rstrip())
+    return "\n\n".join(lines) or "(nothing)"
+
+
+def changed_files_text(record, outputs):
+    parts = []
+    for f in record["changed_files"]:
+        path = outputs / f
+        if path.is_file():
+            body = path.read_text(errors="replace")
+            if len(body) > MAX_FILE_CHARS:
+                body = body[:MAX_FILE_CHARS] + "\n[... cut ...]"
+            parts.append(f"### {f}\n```\n{body}\n```")
+    return "\n\n".join(parts) or "(none)"
+
+
+def call_judge(prompt, model, cache_dir):
+    key = hashlib.sha256((model + "\n" + prompt).encode()).hexdigest()
+    cached = cache_dir / f"{key}.json"
+    if cached.exists():
+        return json.loads(cached.read_text())
+    last = None
+    for _ in range(2):
+        with tempfile.TemporaryDirectory(prefix="judge-") as work, tempfile.TemporaryDirectory(prefix="judge-home-") as home:
+            proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
+                                   "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
+                                  cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
+        content = ""
+        for line in proc.stdout.splitlines():
+            if line.startswith("{"):
+                event = json.loads(line)
+                if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
+                    content = event["data"]["content"]
+        match = re.search(r"\{.*\}", content, re.S)
+        try:
+            result = json.loads(match.group(0))
+            result["judge_model"] = model
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cached.write_text(json.dumps(result, indent=2) + "\n")
+            return result
+        except (AttributeError, json.JSONDecodeError) as ex:
+            last = f"unreadable judge reply: {content[:200]!r} ({ex})"
+    raise RuntimeError(last)
+
+
+def grade_run(record_path, cases, skill, model, cache_dir):
+    record = json.loads(record_path.read_text())
+    run_dir = record_path.parent
+    outputs = run_dir / "outputs"
+    loaded = skill_loaded(record, skill)
+    if record["error"]:
+        grading = {"error": record["error"], "skill_loaded": loaded, "assertion_results": [], "summary": None}
+        (run_dir / "grading.json").write_text(json.dumps(grading, indent=2) + "\n")
+        return grading
+    case = cases[record["case"]]
+    results, judged = [], []
+    for i, a in enumerate(case["assertions"]):
+        if isinstance(a, dict) and "type" in a:
+            ok, evidence = CHECKS[a["type"]](a, record, outputs, skill)
+            results.append({"text": assertion_text(a), "passed": ok, "verdict": "PASS" if ok else "FAIL", "evidence": evidence, "method": "script"})
+        else:
+            results.append(None)
+            judged.append((i, a))
+    if judged:
+        prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs),
+                                     assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
+        answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
+        for n, (i, a) in enumerate(judged, 1):
+            r = answer.get(n, {"verdict": "UNKNOWN", "evidence": "judge gave no verdict"})
+            verdict = r.get("verdict", "UNKNOWN").upper()
+            results[i] = {"text": a, "passed": verdict == "PASS", "verdict": verdict, "evidence": r.get("evidence", ""), "method": f"judge:{model}"}
+    passed = sum(r["passed"] for r in results)
+    grading = {"error": None, "skill_loaded": loaded, "assertion_results": results,
+               "summary": {"passed": passed, "failed": len(results) - passed, "unknown": sum(r["verdict"] == "UNKNOWN" for r in results),
+                           "total": len(results), "pass_rate": round(passed / len(results), 4) if results else None}}
+    (run_dir / "grading.json").write_text(json.dumps(grading, indent=2) + "\n")
+    return grading
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("iteration", type=Path)
+    ap.add_argument("--judge-model", default=JUDGE_MODEL)
+    ap.add_argument("-j", "--jobs", type=int, default=4)
+    opts = ap.parse_args()
+    if not shutil.which("copilot"):
+        raise SystemExit("copilot is not on PATH (run from a login shell, for example zsh -lc '...')")
+    meta = json.loads((opts.iteration / "run_meta.json").read_text())
+    skill = meta["skill"]
+    cases = {c["id"]: c for c in json.loads((REPO / "skills" / skill / "evals" / "evals.json").read_text())["evals"]}
+    records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
+    print(f"grading {len(records)} runs with {opts.judge_model}", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
+        futures = {pool.submit(grade_run, r, cases, skill, opts.judge_model, opts.iteration / "judge-cache"): r for r in records}
+        for future in concurrent.futures.as_completed(futures):
+            rel = futures[future].parent.relative_to(opts.iteration)
+            try:
+                g = future.result()
+                s = g["summary"]
+                print(f"{rel}: " + (f"ERROR {g['error']}" if g["error"] else f"{s['passed']}/{s['total']} loaded={g['skill_loaded']}"), flush=True)
+            except Exception as ex:
+                print(f"{rel}: GRADER ERROR {ex!r}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

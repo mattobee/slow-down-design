@@ -1,0 +1,134 @@
+"""Offline tests for the harness: client parsers, scripted checks, fixture paths and statistics.
+Run with: python3 -m unittest discover evals/harness
+"""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import grade
+import report
+import run
+from clients import CLIENTS
+
+W = "/work"
+
+
+def lines(*events):
+    return [json.dumps(e) for e in events]
+
+
+class ParseTest(unittest.TestCase):
+    def test_claude(self):
+        rec = CLIENTS["claude"].parse(lines(
+            {"type": "system", "subtype": "init", "model": "claude-x"},
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "slow-design:think-before-designing"}}]}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "Why: people miss alerts."}, {"type": "tool_use", "name": "Write", "input": {"file_path": f"{W}/a.js"}}]}},
+            {"type": "result", "is_error": False, "result": "Done.", "usage": {"input_tokens": 5, "cache_read_input_tokens": 10, "output_tokens": 7}, "total_cost_usd": 0.1},
+        ), W)
+        self.assertEqual(rec["model"], "claude-x")
+        self.assertEqual([s.get("kind") or s["type"] for s in rec["steps"]], ["skill", "text", "write"])
+        self.assertEqual(rec["reply"], "Done.")
+        self.assertEqual(rec["usage"]["tokens_in"], 15)
+        self.assertIsNone(rec["error"])
+
+    def test_pi(self):
+        rec = CLIENTS["pi"].parse(lines(
+            {"type": "tool_execution_start", "toolName": "read", "args": {"path": "/b/skills/think-before-designing/SKILL.md"}},
+            {"type": "tool_execution_start", "toolName": "edit", "args": {"path": "src/app.js"}},
+            {"type": "message_end", "message": {"role": "assistant", "model": "gpt", "stopReason": "stop", "content": [{"type": "text", "text": "Built it."}],
+                                                "usage": {"input": 1, "cacheRead": 2, "output": 3, "cost": {"total": 0.5}}}},
+        ), W)
+        self.assertEqual(rec["steps"][1]["path"], f"{W}/src/app.js")
+        self.assertEqual(rec["reply"], "Built it.")
+        self.assertTrue(grade.skill_loaded(rec, "think-before-designing"))
+
+    def test_copilot(self):
+        rec = CLIENTS["copilot"].parse(lines(
+            {"type": "session.start", "data": {"selectedModel": "gpt-6.2-sol"}},
+            {"type": "tool.execution_start", "data": {"toolName": "skill", "arguments": {"skill": "think-before-designing"}}},
+            {"type": "tool.execution_start", "data": {"toolName": "apply_patch", "arguments": "*** Add File: sub.js"}},
+            {"type": "assistant.message", "data": {"content": "Created sub.js."}},
+            {"type": "result", "exitCode": 0, "usage": {"premiumRequests": 1}},
+        ), W)
+        self.assertEqual([s.get("kind") for s in rec["steps"]], ["skill", "write", None])
+        self.assertTrue(grade.skill_loaded(rec, "think-before-designing"))
+        self.assertIsNone(rec["error"])
+
+    def test_copilot_error(self):
+        rec = CLIENTS["copilot"].parse(lines({"type": "session.error", "data": {"message": "Model not available"}}, {"type": "result", "exitCode": 1, "usage": {}}), W)
+        self.assertEqual(rec["error"], "Model not available")
+
+    def test_codex(self):
+        rec = CLIENTS["codex"].parse(lines(
+            {"type": "item.started", "item": {"type": "command_execution", "command": "/bin/zsh -lc 'cat ../home/skills/think-before-designing/SKILL.md'"}},
+            {"type": "item.started", "item": {"type": "command_execution", "command": "/bin/zsh -lc \"echo 'x' > sub.js\""}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "Created sub.js."}},
+            {"type": "turn.completed", "usage": {"input_tokens": 9, "output_tokens": 2}},
+        ), W)
+        self.assertEqual([s.get("kind") for s in rec["steps"]], ["read", "write", None])
+        self.assertTrue(grade.skill_loaded(rec, "think-before-designing"))
+        braces = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {"type": "command_execution",
+                                               "command": "cat ../h/skills/{think-before-designing,report-silent-decisions}/SKILL.md"}}), W)
+        self.assertTrue(grade.skill_loaded(braces, "think-before-designing"))
+
+
+def record(steps, changed=()):
+    texts = [s["text"] for s in steps if s["type"] == "text"]
+    return {"steps": steps, "texts": texts, "reply": texts[-1] if texts else "", "changed_files": list(changed), "work_dir": W}
+
+
+class CheckTest(unittest.TestCase):
+    TEXT = {"type": "text", "text": "**Options:** 1. Organisers 2. Attendees 3. Both"}
+    WRITE = {"type": "tool", "kind": "write", "name": "Write", "path": f"{W}/a.js", "detail": None}
+
+    def test_before_first_write(self):
+        a = {"type": "before_first_write", "pattern": r"Options:"}
+        self.assertTrue(grade.check_before_first_write(a, record([self.TEXT, self.WRITE]), None, "s")[0])
+        self.assertFalse(grade.check_before_first_write(a, record([self.WRITE, self.TEXT]), None, "s")[0])
+
+    def test_regex_not_contains(self):
+        a = {"type": "regex", "pattern": r"\byes or no\b", "match": "not_contains"}
+        self.assertTrue(grade.check_regex(a, record([self.TEXT]), None, "s")[0])
+
+    def test_no_writes(self):
+        self.assertTrue(grade.check_no_writes({}, record([self.TEXT]), None, "s")[0])
+        self.assertFalse(grade.check_no_writes({}, record([self.TEXT], ["a.js"]), None, "s")[0])
+
+    def test_blind_transcript_hides_outside_files(self):
+        steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},
+                 {"type": "tool", "kind": "read", "name": "Read", "path": f"{W}/src/app.js", "detail": None}, self.TEXT]
+        text = grade.blind_transcript(record(steps))
+        self.assertNotIn("SKILL.md", text)
+        self.assertIn("[read] src/app.js", text)
+
+
+class RunTest(unittest.TestCase):
+    def test_fixture_paths_drop_shared_folders(self):
+        case = {"files": ["evals/files/group/app/README.md", "evals/files/group/app/src/app.js"]}
+        self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])
+        self.assertEqual([str(p) for p in run.fixture_files("s", {"files": ["evals/files/checkout.html"]})], ["checkout.html"])
+
+    def test_bundle_leaves_out_evals(self):
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
+            src, dest = Path(src), Path(dest)
+            (src / "skills/x/evals").mkdir(parents=True)
+            (src / "skills/x/SKILL.md").write_text("x")
+            (src / "skills/x/evals/evals.json").write_text("{}")
+            run.build_bundle(src, dest)
+            self.assertTrue((dest / "skills/x/SKILL.md").exists())
+            self.assertFalse((dest / "skills/x/evals").exists())
+
+
+class ReportTest(unittest.TestCase):
+    def test_comparison_pairs_cases(self):
+        rows = [{"case": k, "client": "pi", "arm": arm, "run": 1, "model": "m", "error": None, "loaded": arm == "skill",
+                 "seconds": 1, "tokens": 1, "pass_rate": rate, "unknown": 0, "results": [rate == 1]}
+                for k, rates in {1: (1.0, 0.0), 2: (1.0, 0.5), 3: (0.5, 0.5)}.items() for arm, rate in zip(("skill", "none"), rates)]
+        comp = report.summarise(rows)["clients"]["pi"]["comparisons"][0]
+        self.assertEqual((comp["better"], comp["worse"], comp["same"]), (2, 0, 1))
+        self.assertAlmostEqual(comp["mean_diff"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

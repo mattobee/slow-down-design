@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Run a skill's output evals against one or more agent clients and arms.
+
+Each run gets a fresh folder outside any git repo with the case's input files, and
+its own empty home for the client's config. Prints one line per finished run.
+
+Arms:
+  none      no plugin
+  skill     the plugin from the working tree
+  control   no plugin, the case prompt plus the skill's one-line control_instruction
+  previous  the plugin at --previous-ref (default: the latest tag)
+
+Usage:
+  evals/harness/run.py think-before-designing --clients claude,pi --arms none,skill --runs 3
+"""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from clients import CLIENTS
+
+REPO = Path(__file__).resolve().parents[2]
+# Plugin parts every client might load. Eval folders are left out so the agent cannot read the assertions.
+BUNDLE_PARTS = ["plugin.json", ".claude-plugin", ".codex-plugin", ".github/plugin", "com.anthropic.claude-code",
+                "com.openai.codex", "com.github.copilot", "scripts", "skills"]
+TIMEOUT = 900
+
+
+def load_evals(source, skill):
+    return json.loads((source / "skills" / skill / "evals" / "evals.json").read_text())
+
+
+def build_bundle(source, dest):
+    for part in BUNDLE_PARTS:
+        src = source / part
+        if src.is_dir():
+            shutil.copytree(src, dest / part, ignore=shutil.ignore_patterns("evals"))
+        elif src.exists():
+            (dest / part).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest / part)
+    return dest
+
+
+def export_ref(ref, dest):
+    """Unpack the repository at a git ref into dest."""
+    dest.mkdir(parents=True)
+    archive = subprocess.run(["git", "-C", str(REPO), "archive", ref], check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+    return dest
+
+
+def latest_tag():
+    return subprocess.run(["git", "-C", str(REPO), "describe", "--tags", "--abbrev=0"], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def fixture_files(skill, case):
+    """Map each input file to its path in the run folder, dropping the folders all of them share."""
+    files = case.get("files", [])
+    if not files:
+        return {}
+    parts = [Path(f).parts for f in files]
+    common = 0
+    while all(len(p) > common + 1 for p in parts) and len({p[common] for p in parts}) == 1:
+        common += 1
+    return {Path(*p[common:]): REPO / "skills" / skill / f for f, p in zip(files, parts)}
+
+
+def snapshot(folder):
+    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file()}
+
+
+def run_one(job, opts, bundles, data):
+    case, client_name, arm, rep = job
+    client = CLIENTS[client_name]
+    dest = opts.out / f"eval-{case['id']}" / client_name / arm / f"run-{rep}"
+    record_path = dest / "record.json"
+    if record_path.exists() and not json.loads(record_path.read_text())["error"]:
+        return None
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    work = Path(tempfile.mkdtemp(prefix="eval-work-"))
+    home = Path(tempfile.mkdtemp(prefix="eval-home-"))
+    try:
+        for rel, src in fixture_files(opts.skill, case).items():
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, work / rel)
+        before = snapshot(work)
+        prompt = case["prompt"]
+        if arm == "control":
+            prompt += "\n\n" + data["control_instruction"]
+        bundle = bundles.get(arm)
+        skills = sorted(p.name for p in (bundle / "skills").iterdir()) if bundle else []
+        model = opts.models.get(client_name, client.default_model)
+        cmd = client.command(prompt, model, bundle, skills)
+        env = client.environment(home, bundle, skills)
+        start = time.monotonic()
+        with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err:
+            try:
+                proc = subprocess.run(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err, text=True, timeout=TIMEOUT)
+                stdout, code = proc.stdout, proc.returncode
+            except subprocess.TimeoutExpired as ex:
+                stdout, code = (ex.stdout or b"").decode() if isinstance(ex.stdout, bytes) else (ex.stdout or ""), "timeout"
+            out.write(stdout)
+        seconds = time.monotonic() - start
+        lines = [l for l in stdout.splitlines() if l.startswith("{")]
+        try:
+            record = client.parse(lines, work)
+        except Exception as ex:  # a client changed its event format: keep the transcript, flag the run
+            record = {"model": None, "steps": [], "reply": "", "texts": [], "usage": {}, "error": f"parse failed: {ex!r}"}
+        if code not in (0, None) and not record["error"]:
+            record["error"] = f"exit {code}"
+        after = snapshot(work)
+        record.update(case=case["id"], client=client_name, arm=arm, run=rep, requested_model=model, seconds=round(seconds, 1),
+                      changed_files=sorted(f for f in after if before.get(f) != after[f]), work_dir=str(work))
+        shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns("node_modules", ".git"))
+        usage = record["usage"]
+        (dest / "timing.json").write_text(json.dumps({"total_tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0), "duration_ms": int(seconds * 1000)}) + "\n")
+        record_path.write_text(json.dumps(record, indent=2) + "\n")
+        return record
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def next_iteration(root):
+    taken = [int(p.name.split("-")[1]) for p in root.glob("iteration-*") if p.name.split("-")[1].isdigit()]
+    return max(taken, default=0) + 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("skill")
+    ap.add_argument("--clients", default="claude,pi,copilot,codex")
+    ap.add_argument("--arms", default="none,skill")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--cases", help="comma-separated eval ids (default: all)")
+    ap.add_argument("--model", action="append", default=[], metavar="CLIENT=MODEL", help="override a client's model")
+    ap.add_argument("--previous-ref", help="git ref for the previous arm (default: latest tag)")
+    ap.add_argument("--workspace", type=Path, default=REPO.parent / f"{REPO.name}-workspace" / "harness")
+    ap.add_argument("--iteration", type=int, help="resume or name an iteration (default: next free number)")
+    ap.add_argument("-j", "--jobs", type=int, default=2, help="runs at once")
+    opts = ap.parse_args()
+
+    clients, arms = opts.clients.split(","), opts.arms.split(",")
+    unknown = [c for c in clients if c not in CLIENTS] + [a for a in arms if a not in ("none", "skill", "control", "previous")]
+    if unknown:
+        sys.exit(f"unknown client or arm: {', '.join(unknown)}")
+    missing = [c for c in clients if not shutil.which(CLIENTS[c].command("", "m", None, [])[0])]
+    if missing:
+        sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
+    opts.models = dict(m.split("=", 1) for m in opts.model)
+    data = load_evals(REPO, opts.skill)
+    if "control" in arms and not data.get("control_instruction"):
+        sys.exit(f"{opts.skill}/evals/evals.json has no control_instruction for the control arm")
+    cases = data["evals"]
+    if opts.cases:
+        wanted = {int(c) for c in opts.cases.split(",")}
+        cases = [c for c in cases if c["id"] in wanted]
+
+    root = opts.workspace / opts.skill
+    opts.out = root / f"iteration-{opts.iteration or next_iteration(root)}"
+    opts.out.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix="eval-bundles-"))
+    bundles = {}
+    if "skill" in arms:
+        bundles["skill"] = build_bundle(REPO, scratch / "skill")
+    if "previous" in arms:
+        ref = opts.previous_ref or latest_tag()
+        bundles["previous"] = build_bundle(export_ref(ref, scratch / "previous-src"), scratch / "previous")
+    meta = {"skill": opts.skill, "clients": clients, "arms": arms, "runs": opts.runs, "cases": [c["id"] for c in cases],
+            "models": {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients},
+            "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
+            "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
+            "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),
+            "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    (opts.out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+    # Interleave: every arm and client of one case and run number goes out together, in random order,
+    # so a slow hour or a model change hits every arm alike.
+    rng = random.Random(0)
+    jobs = []
+    for rep in range(1, opts.runs + 1):
+        for case in cases:
+            group = [(case, c, a, rep) for c in clients for a in arms]
+            rng.shuffle(group)
+            jobs += group
+    print(f"{len(jobs)} runs -> {opts.out}", flush=True)
+    done = 0
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
+            futures = {pool.submit(run_one, job, opts, bundles, data): job for job in jobs}
+            for future in concurrent.futures.as_completed(futures):
+                case, client, arm, rep = futures[future]
+                done += 1
+                label = f"[{done}/{len(jobs)}] eval-{case['id']} {client} {arm} run-{rep}"
+                try:
+                    record = future.result()
+                except Exception as ex:
+                    print(f"{label} RUNNER ERROR {ex!r}", flush=True)
+                    continue
+                if record is None:
+                    print(f"{label} already done", flush=True)
+                else:
+                    status = f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed"
+                    print(f"{label} {record['seconds']}s {status}", flush=True)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
