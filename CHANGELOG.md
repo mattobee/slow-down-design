@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/mattobee/slow-down-design/compare/v0.2.1...v0.3.0) (2026-12-14)
+
+
+### Features
+
+* add slow design mode command for Copilot ([#23](https://github.com/mattobee/slow-down-design/issues/23)) ([1aef831](https://github.com/mattobee/slow-down-design/commit/1aef8313817f8d15bd4211f2b3f27f85803d1c0f))
+* carry on with recommended options when unattended ([#24](https://github.com/mattobee/slow-down-design/issues/24)) ([c9a50d0](https://github.com/mattobee/slow-down-design/commit/c9a50d0458445aa1608f9b96b6d71d34b5b08322))
+
 ## [0.2.1](https://github.com/mattobee/slow-down-design/compare/v0.2.0...v0.2.1) (2026-12-13)
 
 
