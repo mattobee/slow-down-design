@@ -86,11 +86,10 @@ def item_for(run_dir, verdicts, n):
     record = json.loads((run_dir / "record.json").read_text())
     case = next(c for c in json.loads((grade.REPO / "skills" / verdicts[0]["skill"] / "evals" / "evals.json").read_text())["evals"] if c["id"] == record["case"])
     files = []
-    for f in record["changed_files"]:
-        path = run_dir / "outputs" / f
-        if path.is_file():
-            body = path.read_text(errors="replace")
-            files.append({"name": f, "body": body if len(body) <= MAX_FILE_CHARS else body[:MAX_FILE_CHARS] + "\n[... cut ...]"})
+    cut = lambda t: t if len(t) <= MAX_FILE_CHARS else t[:MAX_FILE_CHARS] + "\n[... cut ...]"
+    for f, body, diff in grade.file_changes(record, run_dir / "outputs", grade.fixture_files(verdicts[0]["skill"], case)):
+        text = "(deleted)" if body is None else cut(body) + ("" if diff is None else "\n\n--- changes from the original ---\n" + cut(diff))
+        files.append({"name": f, "body": text})
     item = {"order": n, "prompt": case["prompt"], "expected": case.get("expected_output", ""),
             "all_assertions": [{"key": f"a{i + 1}", "text": grade.assertion_text(a)} for i, a in enumerate(case["assertions"])],  # later ones refer back to earlier ones
             "steps": [{"type": k, "text": t} for k, t in grade.blind_steps(record)], "files": files,
@@ -133,7 +132,7 @@ def second(opts):
         case = next(c for c in json.loads((grade.REPO / "skills" / k["skill"] / "evals" / "evals.json").read_text())["evals"] if c["id"] == record["case"])
         judged = [(i, a) for i, a in enumerate(case["assertions"]) if not (isinstance(a, dict) and "type" in a)]
         model = overrides.get(k["client"], opts.model)
-        verdicts = grade.judge_verdicts(case, record, run_dir / "outputs", judged, model, run_dir.parents[3] / "judge-cache")
+        verdicts = grade.judge_verdicts(case, record, run_dir / "outputs", judged, model, run_dir.parents[3] / "judge-cache", k["skill"])
         return item_id, model, {f"a{i + 1}": ve for (i, _), ve in zip(judged, verdicts)}
 
     with ThreadPoolExecutor(opts.j) as pool:

@@ -21,19 +21,41 @@ REPO = Path(__file__).resolve().parents[2]
 COMPARISONS = [("skill", "none"), ("skill", "control"), ("skill", "previous"), ("control", "none")]
 
 
-def load_rows(iteration):
+def missing_row(case, client, arm, run, error):
+    return {"case": case, "client": client, "arm": arm, "run": run, "model": None, "error": error, "loaded": None,
+            "seconds": None, "tokens": None, "pass_rate": None, "unknown": 0, "results": []}
+
+
+def load_rows(iteration, meta):
+    """One row per run the iteration should have, so runs that failed, stopped or were never graded are reported."""
     rows = []
-    for g in sorted(iteration.glob("eval-*/*/*/run-*/grading.json")):
-        record = json.loads((g.parent / "record.json").read_text())
-        grading = json.loads(g.read_text())
-        rows.append({"case": record["case"], "client": record["client"], "arm": record["arm"], "run": record["run"],
-                     "model": record.get("model") or record.get("requested_model"), "error": grading["error"],
-                     "loaded": grading["skill_loaded"], "seconds": record["seconds"],
-                     "tokens": (record["usage"].get("tokens_in") or 0) + (record["usage"].get("tokens_out") or 0) if "tokens_in" in record["usage"] else None,
-                     "pass_rate": grading["summary"]["pass_rate"] if grading["summary"] else None,
-                     "unknown": grading["summary"]["unknown"] if grading["summary"] else 0,
-                     "results": [r["passed"] for r in grading["assertion_results"]]})
+    for case in meta["cases"]:
+        for client in meta["clients"]:
+            for arm in meta["arms"]:
+                for run in range(1, meta["runs"] + 1):
+                    d = iteration / f"eval-{case}" / client / arm / f"run-{run}"
+                    if not (d / "record.json").exists():
+                        rows.append(missing_row(case, client, arm, run, "no result: the run failed to start or was stopped"))
+                    elif not (d / "grading.json").exists():
+                        rows.append(missing_row(case, client, arm, run, "not graded"))
+                    elif (d / "grading.json").stat().st_mtime < (d / "record.json").stat().st_mtime:
+                        rows.append(missing_row(case, client, arm, run, "graded before the run was redone: grade it again"))
+                    else:
+                        rows.append(load_row(d))
     return rows
+
+
+def load_row(run_dir):
+    record = json.loads((run_dir / "record.json").read_text())
+    grading = json.loads((run_dir / "grading.json").read_text())
+    usage = record["usage"]
+    return {"case": record["case"], "client": record["client"], "arm": record["arm"], "run": record["run"],
+            "model": record.get("model") or record.get("requested_model"), "error": grading["error"],
+            "loaded": grading["skill_loaded"], "seconds": record["seconds"],
+            "tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0) if "tokens_in" in usage else None,
+            "pass_rate": grading["summary"]["pass_rate"] if grading["summary"] else None,
+            "unknown": grading["summary"]["unknown"] if grading["summary"] else 0,
+            "results": [r["passed"] for r in grading["assertion_results"]]}
 
 
 def mean(xs):
@@ -85,6 +107,8 @@ def summarise(rows):
                 continue
             diffs = [mean([r["pass_rate"] for r in by[client, a, k]]) - mean([r["pass_rate"] for r in by[client, b, k]])
                      for k in cases if by[client, a, k] and by[client, b, k]]
+            if not diffs:  # no case where both arms have a finished run
+                continue
             c["comparisons"].append({"arms": [a, b], "cases": len(diffs), "mean_diff": mean(diffs), "ci95": bootstrap_ci(diffs),
                                      "better": sum(d > 0 for d in diffs), "worse": sum(d < 0 for d in diffs), "same": sum(d == 0 for d in diffs)})
         for k in cases:
@@ -149,7 +173,7 @@ def main():
     meta["iteration"] = str(opts.iteration)
     judge = {r.get("method") for g in opts.iteration.glob("eval-*/*/*/run-*/grading.json") for r in json.loads(g.read_text())["assertion_results"]}
     meta["judge_model"] = ", ".join(sorted(m.split(":", 1)[1] for m in judge if m and m.startswith("judge:"))) or "none"
-    rows = load_rows(opts.iteration)
+    rows = load_rows(opts.iteration, meta)
     summary = summarise(rows)
     (opts.iteration / "benchmark.json").write_text(json.dumps({"meta": meta, **summary}, indent=2) + "\n")
     report = markdown(meta, summary, rows)

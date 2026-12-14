@@ -12,6 +12,7 @@ Usage:
 """
 import argparse
 import concurrent.futures
+import difflib
 import hashlib
 import json
 import os
@@ -20,6 +21,8 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+
+from run import fixture_files
 
 REPO = Path(__file__).resolve().parents[2]
 JUDGE_MODEL = "gemini-4-argon"  # a third model family, so it never grades its own family's work
@@ -44,7 +47,9 @@ Reply with JSON only, no other text:
 
 {transcript}
 
-## Files the agent created or changed
+## Files the agent created, changed or deleted
+
+Each changed file is shown in full, then its changes from the file the agent started with. A file not listed here was left unchanged.
 
 {files}
 
@@ -135,15 +140,28 @@ def blind_transcript(record):
     return "\n\n".join(lines) or "(nothing)"
 
 
-def changed_files_text(record, outputs):
-    parts = []
+def file_changes(record, outputs, originals):
+    """Each changed file as (name, final text or None if deleted, diff from the input file or None if new)."""
+    out = []
     for f in record["changed_files"]:
-        path = outputs / f
-        if path.is_file():
-            body = path.read_text(errors="replace")
-            if len(body) > MAX_FILE_CHARS:
-                body = body[:MAX_FILE_CHARS] + "\n[... cut ...]"
-            parts.append(f"### {f}\n```\n{body}\n```")
+        path, src = outputs / f, originals.get(Path(f))
+        body = path.read_text(errors="replace") if path.is_file() else None
+        old = src.read_text(errors="replace") if src and src.is_file() else None
+        diff = None if old is None else "".join(difflib.unified_diff(old.splitlines(True), (body or "").splitlines(True), "before", "after"))
+        out.append((f, body, diff))
+    return out
+
+
+def changed_files_text(record, outputs, originals):
+    parts = []
+    for f, body, diff in file_changes(record, outputs, originals):
+        cut = lambda t: t if len(t) <= MAX_FILE_CHARS else t[:MAX_FILE_CHARS] + "\n[... cut ...]"
+        if body is None:
+            parts.append(f"### {f} (deleted)")
+            continue
+        parts.append(f"### {f}{' (new file)' if diff is None else ''}\n```\n{cut(body)}\n```")
+        if diff is not None:
+            parts.append(f"Changes from the original {f}:\n```diff\n{cut(diff)}\n```")
     return "\n\n".join(parts) or "(none)"
 
 
@@ -176,11 +194,11 @@ def call_judge(prompt, model, cache_dir):
     raise RuntimeError(last)
 
 
-def judge_verdicts(case, record, outputs, judged, model, cache_dir):
+def judge_verdicts(case, record, outputs, judged, model, cache_dir, skill):
     """One judge call for all the (index, text) assertions in judged; returns (verdict, evidence) for each."""
     if not judged:
         return []
-    prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs),
+    prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs, fixture_files(skill, case)),
                                  assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
     answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
     out = []
@@ -208,7 +226,7 @@ def grade_run(record_path, cases, skill, model, cache_dir):
         else:
             results.append(None)
             judged.append((i, a))
-    for (i, a), (verdict, evidence) in zip(judged, judge_verdicts(case, record, outputs, judged, model, cache_dir)):
+    for (i, a), (verdict, evidence) in zip(judged, judge_verdicts(case, record, outputs, judged, model, cache_dir, skill)):
         results[i] = {"text": a, "passed": verdict == "PASS", "verdict": verdict, "evidence": evidence, "method": f"judge:{model}"}
     passed = sum(r["passed"] for r in results)
     grading = {"error": None, "skill_loaded": loaded, "assertion_results": results,
@@ -239,7 +257,9 @@ def main():
                 g = future.result()
                 s = g["summary"]
                 print(f"{rel}: " + (f"ERROR {g['error']}" if g["error"] else f"{s['passed']}/{s['total']} loaded={g['skill_loaded']}"), flush=True)
-            except Exception as ex:
+            except Exception as ex:  # replace any older grade so a failed regrade is reported, not hidden
+                (futures[future].parent / "grading.json").write_text(json.dumps(
+                    {"error": f"grading failed: {ex!r}", "skill_loaded": None, "assertion_results": [], "summary": None}, indent=2) + "\n")
                 print(f"{rel}: GRADER ERROR {ex!r}", flush=True)
 
 

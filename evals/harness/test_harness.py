@@ -72,6 +72,9 @@ class ParseTest(unittest.TestCase):
         braces = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {"type": "command_execution",
                                                "command": "cat ../h/skills/{think-before-designing,report-silent-decisions}/SKILL.md"}}), W)
         self.assertTrue(grade.skill_loaded(braces, "think-before-designing"))
+        patch = CLIENTS["codex"].parse(lines({"type": "item.completed", "item": {"type": "file_change", "changes": [{"path": "a.js", "kind": "update"}]}}), W)
+        self.assertEqual([(s["kind"], s["path"]) for s in patch["steps"]], [("write", f"{W}/a.js")])
+        self.assertIsNone(patch["model"])
 
 
 def record(steps, changed=()):
@@ -110,6 +113,12 @@ class RunTest(unittest.TestCase):
         self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])
         self.assertEqual([str(p) for p in run.fixture_files("s", {"files": ["evals/files/checkout.html"]})], ["checkout.html"])
 
+    def test_fixture_paths_follow_the_prompt(self):
+        one = {"prompt": "Add a function to src/orders.ts.", "files": ["evals/files/g/no-match/src/orders.ts"]}
+        self.assertEqual([str(p) for p in run.fixture_files("s", one)], ["src/orders.ts"])
+        full = {"prompt": "In evals/files/checkout.html, change the label.", "files": ["evals/files/checkout.html"]}
+        self.assertEqual([str(p) for p in run.fixture_files("s", full)], ["evals/files/checkout.html"])
+
     def test_bundle_leaves_out_evals(self):
         with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
             src, dest = Path(src), Path(dest)
@@ -129,6 +138,17 @@ class ReportTest(unittest.TestCase):
         comp = report.summarise(rows)["clients"]["pi"]["comparisons"][0]
         self.assertEqual((comp["better"], comp["worse"], comp["same"]), (2, 0, 1))
         self.assertAlmostEqual(comp["mean_diff"], 0.5)
+
+    def test_no_shared_case_skips_comparison(self):
+        rows = [{"case": k, "client": "pi", "arm": arm, "run": 1, "model": "m", "error": None, "loaded": True,
+                 "seconds": 1, "tokens": 1, "pass_rate": 1.0, "unknown": 0, "results": [True]} for k, arm in ((1, "skill"), (2, "none"))]
+        self.assertEqual(report.summarise(rows)["clients"]["pi"]["comparisons"], [])
+
+    def test_missing_runs_are_reported(self):
+        with tempfile.TemporaryDirectory() as it:
+            meta = {"cases": [1], "clients": ["pi"], "arms": ["skill"], "runs": 2}
+            rows = report.load_rows(Path(it), meta)
+            self.assertEqual([r["error"] is not None for r in rows], [True, True])
 
 
 class CalibrateTest(unittest.TestCase):
