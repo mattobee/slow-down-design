@@ -12,7 +12,9 @@ import shutil
 from pathlib import Path
 
 # Shell commands that change files, for clients (Codex) that edit through the shell.
-SHELL_WRITE = re.compile(r"(^|[^>])>[^>&]|>>|\btee\b|\bsed\s+-i|apply_patch|\bmv\b|\bcp\b|\brm\b|\bmkdir\b|\btouch\b")
+# A script run through an interpreter counts as a write too: it may change files and nothing in the command shows it.
+SHELL_WRITE = re.compile(r"(^|[^>])>[^>&]|>>|\btee\b|\bsed\s+-i|apply_patch|\bmv\b|\bcp\b|\brm\b|\bmkdir\b|\btouch\b"
+                         r"|\b(python3?|node|perl|ruby)\b")
 
 
 def text_step(text):
@@ -175,7 +177,7 @@ class Codex(Client):
         env = super().environment(home, bundle, skills)
         env["CODEX_HOME"] = str(home)
         # shortcut: Codex keeps its sign-in in CODEX_HOME, so each run gets a copy that run.py deletes afterwards
-        shutil.copyfile(Path.home() / ".codex" / "auth.json", home / "auth.json")
+        shutil.copyfile(Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "auth.json", home / "auth.json")
         for skill in (skills if bundle else []):
             shutil.copytree(bundle / "skills" / skill, home / "skills" / skill)
         return env

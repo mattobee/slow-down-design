@@ -76,6 +76,9 @@ class ParseTest(unittest.TestCase):
         patch = CLIENTS["codex"].parse(lines({"type": "item.completed", "item": {"type": "file_change", "changes": [{"path": "a.js", "kind": "update"}]}}), W)
         self.assertEqual([(s["kind"], s["path"]) for s in patch["steps"]], [("write", f"{W}/a.js")])
         self.assertIsNone(patch["model"])
+        script = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {"type": "command_execution",
+                                               "command": "python3 -c \"from pathlib import Path; Path('a.js').write_text('x')\""}}), W)
+        self.assertEqual(script["steps"][0]["kind"], "write")
 
 
 def record(steps, changed=()):
