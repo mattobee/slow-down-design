@@ -187,7 +187,15 @@ def main():
     if "previous" in arms:
         ref = opts.previous_ref or latest_tag()
         bundles["previous"] = build_bundle(export_ref(ref, scratch / "previous-src"), scratch / "previous")
-    meta = {"skill": opts.skill, "clients": clients, "arms": arms, "runs": opts.runs, "cases": [c["id"] for c in cases],
+    # Resuming with a changed plugin would mix two versions in one result.
+    plugin = {arm: hashlib.sha256(json.dumps(snapshot(b), sort_keys=True).encode()).hexdigest()[:16] for arm, b in bundles.items()}
+    old = opts.out / "run_meta.json"
+    earlier = json.loads(old.read_text()).get("plugin", {}) if old.exists() else {}
+    changed = [arm for arm in plugin if arm in earlier and earlier[arm] != plugin[arm]]
+    if changed:
+        shutil.rmtree(scratch, ignore_errors=True)
+        sys.exit(f"{opts.out.name} was run with a different version of the plugin ({', '.join(changed)} arm). Start a new iteration instead.")
+    meta = {"skill": opts.skill, "clients": clients, "arms": arms, "runs": opts.runs, "cases": [c["id"] for c in cases], "plugin": plugin,
             "models": {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients},
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
