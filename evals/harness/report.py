@@ -138,7 +138,7 @@ def markdown(meta, summary, rows):
         lines += [f"## {client} ({c['model']})", "", "| Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |", "| --- | --- | --- | --- | --- | --- | --- |"]
         for arm, a in c["arms"].items():
             lines.append(f"| {arm} | {a['runs']} | {pct(a['pass_rate']['mean'])} ± {pct(a['pass_rate']['stddev'])} | {a['all_runs_perfect']} of {a['cases']} | "
-                         f"{pct(a['skill_loaded'])} | {a['time_seconds']['mean']:.0f}s | {'-' if a['tokens']['mean'] is None else f"{a['tokens']['mean']:,.0f}"} |")
+                         f"{pct(a['skill_loaded'])} | {a['time_seconds']['mean']:.0f}s | {'-' if a['tokens']['mean'] is None else format(a['tokens']['mean'], ',.0f')} |")
         if c["comparisons"]:
             lines += ["", "| Comparison | Cases | Mean difference | 95% interval | Better / worse / same |", "| --- | --- | --- | --- | --- |"]
             for comp in c["comparisons"]:
