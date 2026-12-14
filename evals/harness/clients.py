@@ -1,0 +1,213 @@
+"""One adapter per agent client: the command to run headless, and a parser that turns
+its JSON event stream into a common record.
+
+Record: {model, steps, reply, texts, usage, error}. Each step is
+{"type": "text", "text"} or {"type": "tool", "kind", "name", "path", "detail"}, in order.
+kind is one of read, write, search, shell, skill, other.
+"""
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+# Shell commands that change files, for clients (Codex) that edit through the shell.
+# A script run through an interpreter counts as a write too: it may change files and nothing in the command shows it.
+SHELL_WRITE = re.compile(r"(^|[^>])>[^>&]|>>|\btee\b|\bsed\s+-i|apply_patch|\bmv\b|\bcp\b|\brm\b|\bmkdir\b|\btouch\b"
+                         r"|\b(python3?|node|perl|ruby)\b")
+
+
+def text_step(text):
+    return {"type": "text", "text": text}
+
+
+def tool_step(kind, name, path=None, detail=None):
+    return {"type": "tool", "kind": kind, "name": name, "path": path, "detail": detail}
+
+
+def resolve(path, cwd):
+    return str((Path(cwd) / path).resolve()) if path else None
+
+
+class Client:
+    name = ""
+    default_model = ""
+
+    def command(self, prompt, model, bundle, skills):
+        """Return the argv. bundle is the plugin folder for this arm, or None."""
+        raise NotImplementedError
+
+    def environment(self, home, bundle, skills):
+        """Return the env for the run. home is an empty folder this run owns."""
+        env = dict(os.environ)
+        for key in [k for k in env if k.startswith(("CLAUDECODE", "PONYTAIL_", "CAVEMAN_"))]:
+            env.pop(key)
+        return env
+
+    def parse(self, lines, cwd):
+        raise NotImplementedError
+
+
+class ClaudeCode(Client):
+    name = "claude"
+    default_model = "claude-sonnet-5-5"
+    KINDS = {"Read": "read", "Write": "write", "Edit": "write", "MultiEdit": "write", "Glob": "search", "Grep": "search", "Skill": "skill", "Bash": "shell"}
+
+    def command(self, prompt, model, bundle, skills):
+        cmd = ["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
+               "--tools", "Read,Edit,Write,Glob,Grep,Skill", "--permission-mode", "acceptEdits",
+               "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
+        if bundle:
+            cmd += ["--plugin-dir", str(bundle), f"--allowedTools=Read(/{bundle}/**)"]
+        return cmd + ["--", prompt]
+
+    def environment(self, home, bundle, skills):
+        env = super().environment(home, bundle, skills)
+        env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", DISABLE_AUTOUPDATER="1")
+        return env
+
+    def parse(self, lines, cwd):
+        steps, model, result = [], None, {}
+        for event in map(json.loads, lines):
+            if event["type"] == "system" and event.get("subtype") == "init":
+                model = event.get("model")
+            elif event["type"] == "assistant":
+                for block in event["message"]["content"]:
+                    if block["type"] == "text" and block["text"].strip():
+                        steps.append(text_step(block["text"]))
+                    elif block["type"] == "tool_use":
+                        args = block["input"]
+                        detail = args.get("skill") or args.get("pattern") or args.get("command")
+                        steps.append(tool_step(self.KINDS.get(block["name"], "other"), block["name"], resolve(args.get("file_path") or args.get("path"), cwd), detail))
+            elif event["type"] == "result":
+                result = event
+        usage = result.get("usage", {})
+        tokens_in = sum(usage.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        error = None if result and not result.get("is_error") else (result.get("result") or "no result event")
+        return finish(steps, model, {"tokens_in": tokens_in, "tokens_out": usage.get("output_tokens", 0), "cost_usd": result.get("total_cost_usd")}, error, result.get("result"))
+
+
+class Pi(Client):
+    name = "pi"
+    default_model = "github-copilot/gpt-6.2-sol"
+    KINDS = {"read": "read", "write": "write", "edit": "write", "grep": "search", "find": "search", "ls": "search", "bash": "shell"}
+
+    def command(self, prompt, model, bundle, skills):
+        cmd = ["pi", "-p", "--model", model, "--no-skills", "--no-context-files", "--no-extensions", "--no-mcp",
+               "--no-session", "--no-approve", "--tools", "read,edit,write,grep,find,ls", "--mode", "json"]
+        for skill in (skills if bundle else []):
+            cmd += ["--skill", str(bundle / "skills" / skill)]
+        return cmd + ["--", prompt]
+
+    def parse(self, lines, cwd):
+        steps, final, usage, model = [], {}, {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}, None
+        for event in map(json.loads, lines):
+            if event["type"] == "tool_execution_start":
+                args = event.get("args") or {}
+                steps.append(tool_step(self.KINDS.get(event["toolName"], "other"), event["toolName"], resolve(args.get("path"), cwd), args.get("pattern")))
+            elif event["type"] == "message_end" and event["message"].get("role") == "assistant":
+                message = event["message"]
+                model = message.get("model", model)
+                for block in message.get("content", []):
+                    if block.get("type") == "text" and block["text"].strip():
+                        steps.append(text_step(block["text"]))
+                u = message.get("usage") or {}
+                usage["tokens_in"] += u.get("input", 0) + u.get("cacheRead", 0) + u.get("cacheWrite", 0)
+                usage["tokens_out"] += u.get("output", 0)
+                usage["cost_usd"] += (u.get("cost") or {}).get("total", 0)
+                final = message
+        error = final.get("errorMessage") or (None if final and final.get("stopReason") not in ("error", "aborted") else "incomplete run")
+        return finish(steps, model, usage, error)
+
+
+class Copilot(Client):
+    name = "copilot"
+    default_model = "gpt-6.2-sol"
+    KINDS = {"view": "read", "apply_patch": "write", "create": "write", "edit": "write", "glob": "search", "rg": "search", "skill": "skill", "bash": "shell"}
+
+    def command(self, prompt, model, bundle, skills):
+        cmd = ["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
+               "--disable-builtin-mcps", "--no-auto-update", "--allow-tool", "write",
+               "--available-tools", "view,apply_patch,create,edit,glob,rg,skill"]
+        if bundle:
+            cmd += ["--plugin-dir", str(bundle)]
+        return cmd
+
+    def environment(self, home, bundle, skills):
+        env = super().environment(home, bundle, skills)
+        env["COPILOT_HOME"] = str(home)  # sign-in comes from the system keychain, not this folder
+        return env
+
+    def parse(self, lines, cwd):
+        steps, model, result, error = [], None, {}, None
+        for event in map(json.loads, lines):
+            data = event.get("data") or {}
+            if event["type"] == "session.start":
+                model = data.get("selectedModel")
+            elif event["type"] == "assistant.message" and data.get("content", "").strip():
+                steps.append(text_step(data["content"]))
+            elif event["type"] == "tool.execution_start":
+                args = data.get("arguments") or {}
+                name = data["toolName"]
+                if isinstance(args, str):  # apply_patch sends the patch text itself
+                    found = re.search(r"\*\*\* (?:Add|Update|Delete) File: (\S+)", args)
+                    path, detail = (found.group(1) if found else None), None
+                else:
+                    path, detail = args.get("path"), args.get("skill") or args.get("pattern") or args.get("name")
+                steps.append(tool_step(self.KINDS.get(name, "other"), name, resolve(path, cwd), detail))
+            elif event["type"] == "session.error":
+                error = data.get("message")
+            elif event["type"] == "result":
+                result = event
+        usage = result.get("usage", {})
+        if not result or result.get("exitCode"):
+            error = error or "no result or non-zero exit"
+        return finish(steps, model, {"premium_requests": usage.get("premiumRequests")}, error)
+
+
+class Codex(Client):
+    name = "codex"
+    default_model = "default"  # Codex's own default; its event stream does not name the model
+
+    def command(self, prompt, model, bundle, skills):
+        cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-c", 'approval_policy="never"']
+        return cmd + (["--model", model] if model != "default" else []) + [prompt]
+
+    def environment(self, home, bundle, skills):
+        env = super().environment(home, bundle, skills)
+        env["CODEX_HOME"] = str(home)
+        # shortcut: Codex keeps its sign-in in CODEX_HOME, so each run gets a copy that run.py deletes afterwards
+        shutil.copyfile(Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "auth.json", home / "auth.json")
+        for skill in (skills if bundle else []):
+            shutil.copytree(bundle / "skills" / skill, home / "skills" / skill)
+        return env
+
+    def parse(self, lines, cwd):
+        steps, usage, error = [], {"tokens_in": 0, "tokens_out": 0}, None
+        for event in map(json.loads, lines):
+            item = event.get("item") or {}
+            if event["type"] == "item.completed" and item.get("type") == "agent_message" and item.get("text", "").strip():
+                steps.append(text_step(item["text"]))
+            elif event["type"] == "item.started" and item.get("type") == "command_execution":
+                command = item.get("command", "")
+                paths = re.findall(r"[\w./~-]+\.\w+", command)
+                kind = "write" if SHELL_WRITE.search(command) else "read" if paths else "shell"
+                steps.append(tool_step(kind, "shell", resolve(paths[-1], cwd) if paths else None, command))
+            elif event["type"] == "item.completed" and item.get("type") == "file_change":  # Codex's own apply_patch edits
+                for change in item.get("changes") or [{}]:
+                    steps.append(tool_step("write", "apply_patch", resolve(change.get("path"), cwd), change.get("kind")))
+            elif event["type"] == "turn.completed":
+                u = event.get("usage") or {}
+                usage["tokens_in"] += u.get("input_tokens", 0)
+                usage["tokens_out"] += u.get("output_tokens", 0)
+            elif event["type"] in ("turn.failed", "error"):
+                error = json.dumps(event)[:300]
+        return finish(steps, None, usage, error)  # the stream does not name the model, so reports use the requested one
+
+
+def finish(steps, model, usage, error, reply=None):
+    texts = [s["text"] for s in steps if s["type"] == "text"]
+    return {"model": model, "steps": steps, "reply": reply if reply is not None else (texts[-1] if texts else ""), "texts": texts, "usage": usage, "error": error}
+
+
+CLIENTS = {c.name: c() for c in (ClaudeCode, Pi, Copilot, Codex)}
