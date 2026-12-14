@@ -8,7 +8,7 @@ a PASS, and may answer UNKNOWN. Judge answers are cached by prompt, so regrading
 change to a scripted check, or rerunning after a crash, makes no new judge calls.
 
 Usage:
-  evals/harness/grade.py <iteration folder> [--judge-model gemini-4-argon] [-j 4]
+  evals/harness/grade.py <iteration folder> [--judge-model gemini-4-neon] [-j 4]
 """
 import argparse
 import concurrent.futures
@@ -26,7 +26,7 @@ from pathlib import Path
 from run import fixture_files
 
 REPO = Path(__file__).resolve().parents[2]
-JUDGE_MODEL = "gemini-4-argon"  # a third model family, so it never grades its own family's work
+JUDGE_MODEL = "gemini-4-neon"  # a third model family, so it never grades its own family's work
 MAX_FILE_CHARS = 12000
 
 JUDGE_PROMPT = """You are grading one run of a coding agent against a list of assertions.
@@ -183,12 +183,14 @@ def call_judge(prompt, model, cache_dir):
             proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
                                    "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
                                   cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
-        content = ""
+        content, error = "", ""
         for line in proc.stdout.splitlines():
             if line.startswith("{"):
                 event = json.loads(line)
                 if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
                     content = event["data"]["content"]
+                elif event["type"] == "session.error":
+                    error = (event.get("data") or {}).get("message", "")
         match = re.search(r"\{.*\}", content, re.S)
         try:
             result = json.loads(match.group(0))
@@ -199,7 +201,7 @@ def call_judge(prompt, model, cache_dir):
             os.replace(partial, cached)
             return result
         except (AttributeError, json.JSONDecodeError) as ex:
-            last = f"unreadable judge reply: {content[:200]!r} ({ex})"
+            last = f"judge failed: {error}" if error and not content else f"unreadable judge reply: {content[:200]!r} ({ex})"
     raise RuntimeError(last)
 
 
