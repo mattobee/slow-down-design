@@ -49,7 +49,7 @@ An assertion is a plain string or an object with a `type`:
 
 | `type` | Passes when | Fields |
 | --- | --- | --- |
-| `regex` | The pattern is found, or with `"match": "not_contains"`, not found | `pattern`, `target` (`texts`, `reply`, `files` or `paths`, the names of the changed files), `match`, and `file` to look in one changed file only. A check with `file` fails if the agent didn't write that file |
+| `regex` | The pattern is found, or with `"match": "not_contains"`, not found | `pattern`, `target` (`texts`, `reply`, `files` or `paths`, the names of the changed files), `match` |
 | `before_first_write` | The pattern appears in the agent's text before its first file edit | `pattern` |
 | `no_writes` | The agent changed no files | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |

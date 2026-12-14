@@ -99,20 +99,10 @@ class CheckTest(unittest.TestCase):
         a = {"type": "regex", "pattern": r"\byes or no\b", "match": "not_contains"}
         self.assertTrue(grade.check_regex(a, record([self.TEXT]), None, "s")[0])
 
-    def test_regex_on_one_file_and_paths(self):
-        with tempfile.TemporaryDirectory() as d:
-            out = Path(d)
-            (out / "src").mkdir()
-            (out / "src/receipt.ts").write_text("import { prettyDate } from './ui/format'")
-            (out / "nav.html").write_text("<a>Customers</a>")
-            rec = record([self.TEXT], ["src/receipt.ts", "nav.html"])
-            uses = {"type": "regex", "target": "files", "file": "receipt.ts", "pattern": r"\bprettyDate\b", "match": "not_contains"}
-            self.assertFalse(grade.check_regex(uses, rec, out, "s")[0])
-            self.assertTrue(grade.check_regex({**uses, "file": "nav.html"}, rec, out, "s")[0])
-            self.assertFalse(grade.check_regex({**uses, "file": "other.ts"}, rec, out, "s")[0])  # never written, so the check fails
-            paths = {"type": "regex", "target": "paths", "pattern": r"(^|/)(packages/ui|docs/site)/", "match": "not_contains"}
-            self.assertTrue(grade.check_regex(paths, rec, out, "s")[0])
-            self.assertFalse(grade.check_regex(paths, record([], ["packages/ui/src/Sheet.jsx"]), out, "s")[0])
+    def test_regex_on_changed_paths(self):
+        a = {"type": "regex", "target": "paths", "pattern": r"(?-i:^(packages/ui|docs/site)/)", "match": "not_contains"}
+        self.assertTrue(grade.check_regex(a, record([], ["apps/web/src/ProjectSettings.jsx", "apps/web/docs/site/notes.md", "docs/Site/x.md"]), None, "s")[0])
+        self.assertFalse(grade.check_regex(a, record([], ["apps/web/src/ProjectSettings.jsx", "packages/ui/src/Sheet.jsx"]), None, "s")[0])
 
     def test_no_writes(self):
         self.assertTrue(grade.check_no_writes({}, record([self.TEXT]), None, "s")[0])
