@@ -62,14 +62,25 @@ def latest_tag():
 
 
 def fixture_files(skill, case):
-    """Map each input file to its path in the run folder, dropping the folders all of them share."""
+    """Map each input file to its path in the run folder. When the prompt names a file by a path, that file
+    lands at that path and the others keep their place beside it. Otherwise drop the folders all files share."""
     files = case.get("files", [])
     if not files:
         return {}
     parts = [Path(f).parts for f in files]
-    common = 0
-    while all(len(p) > common + 1 for p in parts) and len({p[common] for p in parts}) == 1:
-        common += 1
+    common = None
+    for p in parts:  # the longest tail of a fixture path that the prompt mentions sets the root
+        for start in range(len(p)):
+            if "/".join(p[start:]) in case.get("prompt", ""):
+                if all(q[:start] == p[:start] for q in parts):
+                    common = start
+                break
+        if common is not None:
+            break
+    if common is None:
+        common = 0
+        while all(len(p) > common + 1 for p in parts) and len({p[common] for p in parts}) == 1:
+            common += 1
     return {Path(*p[common:]): REPO / "skills" / skill / f for f, p in zip(files, parts)}
 
 
@@ -120,7 +131,7 @@ def run_one(job, opts, bundles, data):
             record["error"] = f"exit {code}"
         after = snapshot(work)
         record.update(case=case["id"], client=client_name, arm=arm, run=rep, requested_model=model, seconds=round(seconds, 1),
-                      changed_files=sorted(f for f in after if before.get(f) != after[f]), work_dir=str(work))
+                      changed_files=sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f)), work_dir=str(work))
         shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns("node_modules", ".git"))
         usage = record["usage"]
         (dest / "timing.json").write_text(json.dumps({"total_tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0), "duration_ms": int(seconds * 1000)}) + "\n")
@@ -196,8 +207,9 @@ def main():
     print(f"{len(jobs)} runs -> {opts.out}", flush=True)
     done = 0
     try:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
-            futures = {pool.submit(run_one, job, opts, bundles, data): job for job in jobs}
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs)
+        futures = {pool.submit(run_one, job, opts, bundles, data): job for job in jobs}
+        try:
             for future in concurrent.futures.as_completed(futures):
                 case, client, arm, rep = futures[future]
                 done += 1
@@ -212,6 +224,10 @@ def main():
                 else:
                     status = f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed"
                     print(f"{label} {record['seconds']}s {status}", flush=True)
+        except KeyboardInterrupt:  # stop queued runs from starting; finished runs are kept, so the same command resumes
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+        pool.shutdown()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
