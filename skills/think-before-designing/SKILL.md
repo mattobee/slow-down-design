@@ -35,6 +35,7 @@ The checks work the same for planning and for code. When the work is a plan, spe
 - Do not mention this skill or its files in the reply. Show only the blocks.
 - Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you build and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when you have been asked to wait after the checks.
+- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait. Take your recommended option for each question, carry on, and list those choices at the end of your reply.
 - When you wait, number any specific questions. Each names the choice and lists the realistic options as short answers, not yes or no. When a combination of the options is plausible, add it as an option of its own. Mark your recommended option.
 - Ask only the questions that change what you build first. Leave out details and questions that depend on another open question.
 - When you wait, end with one general question that offers both: go ahead as written, or discuss it further.
