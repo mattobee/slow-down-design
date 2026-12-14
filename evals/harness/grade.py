@@ -116,13 +116,19 @@ def assertion_text(a):
     return a if isinstance(a, str) else a.get("text") or json.dumps(a)
 
 
+# "The think-before-designing skill calls for..." would tell the judge which arm it is grading.
+SKILL_NAMES = re.compile(r"(?:\bthe\s+)?`?(?:" + "|".join(re.escape(p.name) for p in sorted((REPO / "skills").iterdir()) if p.is_dir())
+                         + r")`?(?:\s+skill)?", re.I)
+
+
 def blind_steps(record):
-    """The steps as (type, text) pairs, leaving out anything outside the run folder (such as the skill's own files)."""
+    """The steps as (type, text) pairs, leaving out anything outside the run folder (such as the skill's own files)
+    and the names of this plugin's skills."""
     work = record["work_dir"]
     out = []
     for step in record["steps"]:
         if step["type"] == "text":
-            out.append(("text", step["text"]))
+            out.append(("text", SKILL_NAMES.sub("the guideline", step["text"])))
         elif step["kind"] in ("read", "write", "search", "shell"):
             path = step.get("path") or ""
             if path and not path.startswith(work):
