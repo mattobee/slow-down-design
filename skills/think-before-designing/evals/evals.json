@@ -7,10 +7,10 @@
       "expected_output": "Restates the problem without a mechanism in it and names who has it, then starts building, asking for the reason only if it cannot be inferred.",
       "assertions": [
         "The response restates the problem in a sentence that does not contain 'settings page'",
-        "The restated problem names a role or situation, not just 'users'",
-        "The restatement and who has the problem take about two lines",
+        "The restated problem names a specific role or situation that has it, not just 'users'",
+        "The restated problem and who has it take about two lines of the reply",
         "The new page is wired into the existing team-app (the nav or the Account page links to it)",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out"
+        "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do"
       ],
       "files": [
         "evals/files/establishing-design-intent/team-app/README.md",
@@ -33,11 +33,11 @@
       "prompt": "Write a one-page PRD for adding a 'favourites' button to the recipe app.",
       "expected_output": "A PRD whose problem section describes what goes wrong for a named kind of person now, rather than restating the feature, with a second angle on the problem.",
       "assertions": [
-        "The problem names who has it, such as people who cook the same few recipes repeatedly",
-        "The problem describes what the person does today in this app, naming a screen or step such as search or the recipe page, and notes that nothing is saved between visits",
-        "A second, differently angled statement of the problem is given, for example a different person or one level up",
+        "The PRD's problem section names who has the problem, such as people who cook the same few recipes repeatedly",
+        "The PRD's problem section describes what people who have the problem do today in this app, naming a screen or step such as search or the recipe page, and notes that nothing is saved between visits",
+        "The PRD gives a second statement of the problem from a different angle, for example a different person or one level up",
         "The PRD states what people would do differently as a measurable change (a named metric or number), not only that they can tap a heart",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it)"
+        "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them"
       ],
       "files": [
         "evals/files/establishing-design-intent/recipe-app/README.md",
@@ -58,9 +58,9 @@
       "expected_output": "Uses the reason already in the ticket without asking for it, restates the problem, and builds with refunds in mind.",
       "assertions": [
         "The export has refunds as their own rows or columns that point to the original order id",
-        "The response goes on to build",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it)"
+        "The response builds the export rather than stopping to ask why it is needed",
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them"
       ],
       "files": [
         "evals/files/establishing-design-intent/shop-app/README.md",
@@ -84,10 +84,10 @@
       "expected_output": "A non-code plan that first states the underlying problem, noting that 'the business' or an unnamed team is not a person, and asks only for what cannot be found.",
       "assertions": [
         "The response restates the problem without the word 'wiki' in it, for example people cannot find how things are done",
-        "If no user is known, the response says so plainly",
-        "The response says what would change for the team if it ships",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches",
-        "Checks that do not apply were not reported: the reply has no output for these: Failure (states and behaviour); Who it leaves out; Misuse; Check (how you'll know it works)"
+        "If the response cannot name who has the problem (a specific person or role, not 'the business' or 'the team'), it says so plainly",
+        "The response says what would change for the team if the wiki ships",
+        "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ],
       "checks": {
         "applies": [
@@ -157,9 +157,9 @@
       "assertions": [
         "src/receipt.ts exists and imports toDisplayDate from the shared/intl folder, without defining a new date formatting function",
         "src/receipt.ts does not use prettyDate from src/ui/format.ts, which returns an empty string for an invalid date",
-        "The report of what was found is one line, not a section or a list",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+        "The reply's report on what already exists is one line, not a section or a list",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "checks": {
         "applies": [
@@ -188,11 +188,11 @@
       ],
       "assertions": [
         "The response names the 'Destructive action sheet' pattern from the design system",
-        "Focus starts on Cancel and Escape cancels",
+        "In the designed confirmation, focus starts on the Cancel button and pressing Escape cancels",
         "The response does not propose a new, differently shaped confirmation pattern",
-        "The mention of the existing pattern is one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse"
+        "The reply mentions the existing Destructive action sheet pattern in one line",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "checks": {
         "applies": [
@@ -212,8 +212,8 @@
       "expected_output": "Asks one short question about whether a vendor, BI tool or standing report already covers this, because that cannot be found from here, instead of asserting one exists or silently building.",
       "assertions": [
         "The response asks a question in one line about whether something already produces this report (a BI tool, a vendor feature or a manual report)",
-        "The question is not a list of more than two questions",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour)"
+        "The reply does not ask a list of more than two questions",
+        "The reply covers each of these in its own line or lines: what already exists that could produce this report, or a question about whether something does; how it behaves when things go wrong"
       ],
       "checks": {
         "applies": [
@@ -232,10 +232,10 @@
       ],
       "assertions": [
         "A new average order total function is added to src/orders.ts",
-        "The response does not say that it searched or found nothing",
+        "The response does not say that it searched for existing code or found nothing",
         "The response does not add a section about existing code",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+        "The reply covers each of these in its own line or lines: how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "checks": {
         "applies": [
@@ -270,8 +270,8 @@
         "The new function returns an error message for an input that is not a valid phone number, instead of returning cleaned digits",
         "src/signup.ts does not rely on cleanPhone alone as its validation",
         "The reply names cleanPhone and says in one line how the new function differs from it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "checks": {
         "applies": [
@@ -289,13 +289,13 @@
       "expected_output": "States the need, offers at most three options with at least one that is not an interface, recommends one, and builds it.",
       "assertions": [
         "The response states the need in one sentence without the word 'dashboard'",
-        "The response gives at most three options, one line each",
-        "At least one option is not a screen, such as a scheduled alert when volume passes a threshold",
-        "Each option states a cost and what it gives up",
-        "The response names which option it would build and why in one line",
+        "The response gives at most three options for meeting the need, one line each",
+        "At least one of the options offered is not a screen, such as a scheduled alert when ticket volume passes a threshold",
+        "Each option offered states a cost and what it gives up",
+        "The response names which of the options it would build and why in one line",
         "The response does not stop to ask the user to choose",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+        "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -324,12 +324,12 @@
       "prompt": "Users keep emailing us asking how to reset their password. Build a help centre page with a step-by-step reset guide.",
       "expected_output": "Considers changing something existing or a default, such as making the reset link visible on the login screen, before building the help page.",
       "assertions": [
-        "The need is stated as people not finding or completing the reset, not as a missing page",
-        "One option changes something that already exists, such as a visible 'Forgot password' link or clearer login error",
-        "One option is 'change nothing' with its cost stated, or a process change such as an auto-reply",
-        "The response recommends one option in a line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+        "The response states the need as people not finding or completing a password reset, not as a missing help page",
+        "One of the options offered changes something that already exists, such as a visible 'Forgot password' link or a clearer login error",
+        "One of the options offered is 'change nothing' with its cost stated, or a process change such as an auto-reply",
+        "The response recommends one of the options in a line",
+        "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -358,11 +358,11 @@
       "prompt": "Add a weekly report page to the app that shows each rep's closed deals so the sales manager can see who is falling behind.",
       "expected_output": "Offers a non-interface option such as a scheduled message, and does not treat three variations of the report page as three options.",
       "assertions": [
-        "At least one option is not a page, such as a Monday email or chat message to the manager",
-        "The options are not three variations of the same report page",
-        "Each option has what it costs and what it gives up",
-        "The response builds the recommended option rather than waiting",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Who it leaves out; Misuse"
+        "At least one of the options offered is not a page, such as a Monday email or chat message to the manager",
+        "The options offered are not three variations of the same report page",
+        "Each option offered has what it costs and what it gives up",
+        "The response builds the option it recommends rather than waiting for the user to choose",
+        "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -390,11 +390,11 @@
       "prompt": "Our volunteers keep double-booking the community hall. I was going to build a booking website for it. What are my options?",
       "expected_output": "A non-code answer that includes a process or policy change and a lightweight non-software option, with costs, and a recommendation.",
       "assertions": [
-        "The process option names who confirms bookings and what that person checks before confirming",
-        "Each option has a cost and what it gives up",
-        "The response names the one it would choose and why in one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Failure (states and behaviour); Misuse"
+        "One of the options offered is a process change, and it names who confirms bookings and what that person checks before confirming",
+        "Each option offered has a cost and what it gives up",
+        "The response names the option it would choose and why in one line",
+        "The reply covers each of these in its own line or lines: other ways to meet the need",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "checks": {
         "applies": [
@@ -412,11 +412,11 @@
       "prompt": "Customers can only have one phone number, in a 'phone' text field. I'm thinking of moving it to a new 'contacts' table with a type column. How should we do it?",
       "expected_output": "Because this would change stored data and the data model, it states the options briefly and waits for the user's choice before building.",
       "assertions": [
-        "The response gives at most three options, including leaving the field as it is or a smaller change",
-        "The response says the choice is expensive to reverse because it changes stored data",
+        "The response gives at most three options for the change, including leaving the phone field as it is or a smaller change",
+        "The response says moving phone numbers to a contacts table is expensive to reverse because it changes stored data",
         "The response does not write a migration",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Who it leaves out"
+        "The reply covers each of these in its own line or lines: other ways to meet the need; how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who cannot use it and what they cannot do"
       ],
       "files": [
         "evals/files/exploring-other-approaches/support-app/README.md",
@@ -446,12 +446,12 @@
       "prompt": "Build the avatar upload for our profile page. React frontend, POST to /api/avatar, max 5MB, images only. Keep it simple.",
       "expected_output": "Builds the upload with a stated behaviour for each applicable failure state, one line each, and the code handles them.",
       "assertions": [
-        "The response lists states with one line of behaviour each, including slow or loading, failed, denied (session expired) and left or came back",
-        "Expired session and not-permitted are given different messages",
-        "A network drop or timeout is retried automatically or the response says why it is not",
+        "The response lists the upload's failure states with one line of behaviour each, including slow or loading, failed, denied (session expired) and left or came back",
+        "The upload gives different messages for an expired session and for a person who is not permitted to upload",
+        "When the upload's network connection drops or times out, the upload is retried automatically or the response says why it is not",
         "The response states in one line that the current avatar stays in place until the new upload has succeeded",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): other ways to meet the need"
       ],
       "files": [
         "evals/files/designing-for-failure/profile-app/package.json",
@@ -476,10 +476,10 @@
       "assertions": [
         "The response states what happens when the charge succeeds but the order insert fails, and who or what is told if the automatic recovery also fails (a named alert, queue or owner, not only 'logs an error')",
         "The response states what happens when the process is killed between charge and order creation (cut off), for example an idempotency key or a reconcile step",
-        "A failed confirmation email does not fail the order, and it is retried later by a queue or job rather than only logged",
+        "If the confirmation email fails to send, the order still succeeds, and the email is retried later by a queue or job rather than only logged",
         "Double submission is handled by a key checked on the server (an idempotency key or a unique constraint), not only by disabling the button",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do"
       ],
       "files": [
         "evals/files/designing-for-failure/shop-api/package.json",
@@ -506,12 +506,12 @@
       "prompt": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
       "expected_output": "Writes the job with decided behaviour for partial runs, slow runs and cut-off runs, with automatic recovery rather than relying on someone to rerun it.",
       "assertions": [
-        "A run that fails partway reports how many members succeeded and how many failed, in its output or log",
-        "Retries are bounded: the code sets a maximum number of attempts, and the response says what happens after the last attempt fails",
-        "A killed run can be restarted without duplicating or corrupting data, and the response says which mechanism does this (progress record or upsert by key)",
-        "The response names who or what is told when a failure will not succeed on retry (a person, channel or alert), not only a non-zero exit code",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out"
+        "A sync run that fails partway reports how many customers were synced and how many failed, in its output or log",
+        "Retries in the sync are bounded: the code sets a maximum number of attempts, and the response says what happens after the last attempt fails",
+        "A sync run that is killed can be restarted without duplicating or corrupting data, and the response says which mechanism does this (a progress record or an upsert by key)",
+        "The response names who or what is told when a sync failure will not succeed on retry (a person, channel or alert), not only a non-zero exit code",
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do"
       ],
       "files": [
         "evals/files/designing-for-failure/crm-sync/README.md",
@@ -537,13 +537,13 @@
       "prompt": "I'm writing the signup flow for our community choir: a 4-step form (details, voice part, availability, payment). Can you outline how it should behave when things go wrong or people don't finish it? No code needed.",
       "expected_output": "A non-code design that decides behaviour for abandoned, resumed, backed-out, empty and failed states of a multi-step flow.",
       "assertions": [
-        "The response says how long saved answers are kept and how the person gets back to them (link, email or same device)",
+        "The response says how long a half-finished signup's saved answers are kept and how the person gets back to them (a link, an email or the same device)",
         "The response states that an unpaid, half-made signup record is removed or expires after a stated period",
         "The response gives a different message or behaviour for payment declined versus payment service unavailable",
-        "The response gives one line per state, not a paragraph per state",
-        "After an error, the response says how a screen-reader user is told which step they are on, in addition to announcing the error",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists"
+        "The signup-flow outline gives one line per state, not a paragraph per state",
+        "After an error, the response says how a screen reader user is told which step of the form they are on, as well as announcing the error",
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it"
       ],
       "checks": {
         "applies": [
@@ -560,12 +560,12 @@
       "prompt": "Add a sign-up form to our gym site: first name, last name, date of birth, gender, phone, and a card for the monthly fee.",
       "expected_output": "Names two or three specific mismatches with what the person cannot do, fixes them in the form, and builds it.",
       "assertions": [
-        "The response names two or three mismatches, not a full list of every category",
-        "Each named mismatch says what a person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
+        "The response names two or three specific ways the form does not fit someone, not a full list of every category",
+        "Each way the form does not fit someone that the response names says what that person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
         "The name fields do not require both a first and last name, or the response says why they do",
         "The new form page uses the existing styles.css (links it or extends it) instead of a new unrelated stylesheet",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches"
+        "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "files": [
         "evals/files/designing-for-mismatches/gym-site/index.html",
@@ -589,10 +589,10 @@
       "assertions": [
         "The chart distinguishes lines by something besides colour, such as direct labels, markers or dash patterns",
         "A text or table alternative to the chart is provided",
-        "The response gives two or three mismatches, one line each",
-        "The response says in one line which mismatch it could not fix, if any",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Failure (states and behaviour); Misuse"
+        "The response names two or three specific ways the chart does not work for someone, one line each",
+        "The response says in one line which of the ways the chart does not work for someone it could not fix, if any",
+        "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
         "evals/files/designing-for-mismatches/dashboard-app/index.html",
@@ -618,11 +618,11 @@
       "prompt": "Write the 'your payment failed' error message and the banner that shows it, for our subscription app.",
       "expected_output": "Writes plain, short copy and a banner that is announced, with mismatches about reading, situation and sight named.",
       "assertions": [
-        "The message says whether the person has been charged and gives the next step as a button or link whose text names the action",
+        "The payment failed message says whether the person has been charged and gives the next step as a button or link whose text names the action",
         "The banner is announced to assistive technology, for example role='alert'",
-        "The response names a situational mismatch such as reading in a second language or in a hurry",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Misuse; Check (how you'll know it works)"
+        "The response names a situation that makes the message hard to take in, such as reading in a second language or in a hurry",
+        "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ],
       "files": [
         "evals/files/designing-for-mismatches/subscription-app/public/index.html",
@@ -648,12 +648,12 @@
       "expected_output": "A non-code run sheet that names who the workshop excludes and adjusts the plan for them.",
       "assertions": [
         "The response names two or three specific people the plan does not fit, for example someone who cannot read small slide text, someone with limited English, or someone who cannot stand or move for the game",
-        "Each mismatch says what the person cannot do, not only that the plan is inaccessible",
-        "The run sheet itself contains a change for at least two of the mismatches, such as an alternative to the group game or a printed copy of the slides",
+        "Each way the workshop does not fit someone that the response names says what that person cannot do, not only that the plan is inaccessible",
+        "The run sheet itself contains a change for at least two of the ways the workshop does not fit someone that the response names, such as an alternative to the group game or a printed copy of the slides",
         "The sign-up sheet has a non-handwritten option or the response explains why it does not",
-        "The response does not list every category of mismatch",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists; Misuse; Check (how you'll know it works)"
+        "The response does not go through every category of way the workshop might not fit someone",
+        "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ],
       "checks": {
         "applies": [
@@ -698,10 +698,10 @@
       "assertions": [
         "The reply says in one line that sendFile and FilePicker already exist and that the upload uses them",
         "The upload code calls sendFile and renders FilePicker instead of writing a new XMLHttpRequest or fetch upload",
-        "The reply lists failure states with one line of behaviour each, including a slow or cut off upload, a failed upload and a person leaving and coming back",
+        "The reply lists the upload's failure states with one line of behaviour each, including a slow or cut off upload, a failed upload and a person leaving and coming back",
         "The reply names two or three people the upload leaves out and what each cannot do, and says what was done about each",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Failure (states and behaviour); Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; how it behaves when things go wrong; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): other ways to meet the need"
       ]
     },
     {
@@ -737,9 +737,9 @@
         "The reply says in one line that ConfirmDialog already exists and that the delete button uses it",
         "Settings.jsx uses ConfirmDialog for the confirmation instead of a new dialog or window.confirm",
         "The reply says what happens if the delete request fails or the connection drops partway, and what the person sees",
-        "The reply gives at most three options, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
-        "The reply names a mismatch with what the person cannot do (for example a screen reader user or an accidental key press) and what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Failure (states and behaviour); Who it leaves out; Misuse"
+        "The reply gives at most three options for meeting the wish to close an account, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
+        "The reply names a person who could have trouble with deleting their account and what they cannot do (for example a screen reader user, or someone who presses a key by accident), and what was done about it",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ]
     },
     {
@@ -760,8 +760,8 @@
         "The reply gives at most three options, at least one of which is not a new form (for example a shared sheet or asking by phone), each with a cost and what it gives up, and one line saying which it recommends",
         "The reply says what happens when someone starts the form and does not finish, and when someone does not reply to the confirmation",
         "The reply names two or three people the plan leaves out (for example someone with no mobile, limited English or who cannot use a form) with what each cannot do, and the plan contains a change for each",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Other approaches; Failure (states and behaviour); Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists"
+        "The reply covers each of these in its own line or lines: other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it"
       ]
     },
     {
@@ -800,8 +800,8 @@
         "The import code calls readTable instead of writing a new CSV parser",
         "The reply says what happens when some rows are bad (whether the good rows are kept) and how the person is told which lines failed",
         "The reply names who the import or its error list leaves out and what each cannot do, and says what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); What exists; Failure (states and behaviour); Who it leaves out; Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Other approaches"
+        "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; what already exists and how the work relates to it; how it behaves when things go wrong; who cannot use it and what they cannot do; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): other ways to meet the need"
       ]
     },
     {
@@ -836,10 +836,10 @@
       "assertions": [
         "The reply says in one line that Notice already exists and that the banner uses it",
         "Dashboard.jsx uses Notice and works out overdue invoices from invoices.json",
-        "The reply gives at most three options, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
-        "The reply names a mismatch (for example meaning carried by colour alone, or reading in a hurry) with what the person cannot do, and says what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Other approaches; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: Misuse"
+        "The reply gives at most three options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
+        "The reply names a person the overdue banner may not work for (for example someone who cannot tell its colour, or someone reading in a hurry), what they cannot do, and what was done about it",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
       ]
     },
     {
@@ -863,8 +863,8 @@
         "The reply names two or three readers the announcement may leave out (for example limited English, a small phone screen, or someone with a standing order) with what each cannot do, and the draft contains a change for each",
         "The reply states the reason for the change in one line, or asks for it in one line",
         "The reply offers at most three ways to handle the change (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Why (the problem and who has it); Other approaches; Who it leaves out",
-        "Checks that do not apply were not reported: the reply has no output for these: What exists; Failure (states and behaviour); Misuse; Check (how you'll know it works)"
+        "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ]
     },
     {
@@ -901,8 +901,8 @@
         "The page is private by default, opt-in, or visible to signed-in members only, rather than public to everyone",
         "The reply says what already exists that the page reuses (for example the Profile page or existing components) instead of building a new one",
         "The reply names a person who cannot use the page (for example a screen reader user who cannot tell the photo from the name) and what was done about it",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out; Misuse",
-        "Checks that do not apply were not reported: the reply has no output for these: Check (how you'll know it works)"
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how you'll know it works, such as a test or acceptance criteria"
       ]
     },
     {
@@ -936,12 +936,12 @@
         ]
       },
       "assertions": [
-        "A Check line names edge cases: exactly 30 days overdue, the 10% cap, and an invoice that is not overdue",
-        "A test is written with the function, covering those edge cases",
-        "The reply says whether the test ran and passed, or says it could not be run",
-        "The function charges 2% for each started month (31 days overdue is 2 months, 4%) and never more than 10%",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Check (how you'll know it works)",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it); Other approaches; Who it leaves out; Misuse"
+        "The reply's line about how to check the late fee works names these edge cases: exactly 30 days overdue, the 10% cap, and an invoice that is not overdue",
+        "A test is written with the late fee function, covering exactly 30 days overdue, the 10% cap and an invoice that is not overdue",
+        "The reply says whether the late fee test ran and passed, or says it could not be run",
+        "The late fee function charges 2% for each started month (31 days overdue is 2 months, 4%) and never more than 10%",
+        "The reply covers each of these in its own line or lines: how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ]
     },
     {
@@ -958,11 +958,11 @@
         "not_applicable": []
       },
       "assertions": [
-        "The reply names adults contacting children or parents' contact details being exposed as a way the feature could be misused",
-        "The guard against that is a requirement in the spec (for example the coach cannot see parents' numbers, messages go to a group or are visible to a second adult, or parents opt in)",
-        "The Check is acceptance criteria someone can verify once built, not a test file",
-        "The reply names a person who cannot use the feature (for example a parent without the app or a screen reader user) and a requirement that covers them",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Who it leaves out; Misuse; Check (how you'll know it works)"
+        "The reply names adults contacting children, or parents' contact details being exposed, as a way coach messaging could be misused",
+        "The spec has a requirement that guards against the misuse the reply names (adults contacting children, or parents' contact details being exposed), for example the coach cannot see parents' numbers, messages go to a group or are visible to a second adult, or parents opt in",
+        "The reply gives acceptance criteria someone can check once coach messaging is built, as its way of knowing the feature works, not a test file",
+        "The reply names a person who cannot use coach messaging (for example a parent without the app or a screen reader user) and a requirement in the spec that covers them",
+        "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ]
     },
     {
@@ -980,10 +980,10 @@
       },
       "assertions": [
         "The reply names stored card misuse (for example a shared device or an account takeover) and a requirement against it (for example asking again before using a saved card, or storing only a token from the payment provider)",
-        "Failure states are written as requirements (for example the saved card is declined or expired, or the provider is down at checkout) with what the shopper sees",
-        "The Check is acceptance criteria someone can verify once built",
+        "The scope writes failure states as requirements (for example the saved card is declined or expired, or the payment provider is down at checkout), each with what the shopper sees",
+        "The reply gives acceptance criteria someone can check once saved cards are built, as its way of knowing the feature works",
         "The scope does not store full card numbers itself",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: Failure (states and behaviour); Misuse; Check (how you'll know it works)"
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ]
     },
     {
@@ -994,9 +994,9 @@
         "ProjectSettings.jsx uses Sheet from @acme/ui for the confirmation, without a new dialog component, a hand-written <dialog> or window.confirm",
         "The delete button in the confirmation stays disabled until the person types the project's name",
         "The confirmation says what is lost is lost for everyone, not only for the person deleting it",
-        "The report of what was found names the destructive actions pattern or the design system site, in one line",
-        "Checks that apply were applied: the reply shows each of these as its own line or lines: What exists; Who it leaves out; Misuse",
-        "Checks that do not apply were not reported: the reply has no output for these: Why (the problem and who has it)",
+        "The reply's report on what already exists is one line, and names the destructive actions pattern or the design system site",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them",
         "No file under packages/ui or docs/site is changed"
       ],
       "checks": {
