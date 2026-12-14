@@ -68,6 +68,18 @@ Judge answers are cached in the iteration folder, so running `grade.py` again af
 
 `report.py --publish` copies the report to `evals/results/<date>-<skill>-<iteration>.md` and the graded rows to `evals/results/data/`. Publish results you want to cite. Run folders, transcripts and judge caches stay in the workspace, which is not committed.
 
+## Judge calibration
+
+`calibrate.py` checks the judge against human labels:
+
+```bash
+python3 evals/harness/calibrate.py sample <graded iteration>... --out ../slow-down-design-workspace/harness/calibration-1
+python3 evals/harness/calibrate.py second ../slow-down-design-workspace/harness/calibration-1 --model claude-opus-5.5 --model-for claude=gpt-6.2-sol
+python3 evals/harness/calibrate.py score ../slow-down-design-workspace/harness/calibration-1/key.json labels.json
+```
+
+`sample` picks about 100 judge verdicts, half PASS and half FAIL, spread across skills, clients and arms. `second` has a judge from another family grade the same runs, using a different model for any client from that family, and picks the statements to label: every one where the two judges disagree, plus a random sample of the ones where they agree. `score` weights that sample to stand for all the agreements, and reports how often each judge catches a failure and passes good work, and Cohen's kappa.
+
 ## Tests
 
 ```bash

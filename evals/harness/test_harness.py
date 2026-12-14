@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import calibrate
 import grade
 import report
 import run
@@ -128,6 +129,30 @@ class ReportTest(unittest.TestCase):
         comp = report.summarise(rows)["clients"]["pi"]["comparisons"][0]
         self.assertEqual((comp["better"], comp["worse"], comp["same"]), (2, 0, 1))
         self.assertAlmostEqual(comp["mean_diff"], 0.5)
+
+
+class CalibrateTest(unittest.TestCase):
+    def test_pick_balances_and_caps_per_run(self):
+        pool = [{"run": f"r{i // 5}", "skill": "s", "client": c, "arm": "skill", "verdict": "PASS" if i % 5 else "FAIL"}
+                for i, c in zip(range(100), ["pi", "claude"] * 50)]
+        taken = calibrate.pick(pool, 20, 2, 0)
+        self.assertEqual(len(taken), 20)
+        self.assertEqual(sum(v["verdict"] == "FAIL" for v in taken), 10)
+        self.assertLessEqual(max(sum(v["run"] == r for v in taken) for r in {v["run"] for v in taken}), 2)
+
+    def test_rates_and_kappa(self):
+        pairs = [("FAIL", "FAIL")] * 8 + [("FAIL", "PASS")] * 2 + [("PASS", "PASS")] * 9 + [("PASS", "FAIL")]
+        r = calibrate.rates(pairs)
+        self.assertAlmostEqual(r["catches_failures"], 0.8)
+        self.assertAlmostEqual(r["passes_good_output"], 0.9)
+        self.assertAlmostEqual(r["kappa"], 0.7)
+
+    def test_weights_scale_audited_agreements(self):
+        # one disputed statement the judge got wrong, one audited agreement standing for 9
+        r = calibrate.rates([("FAIL", "PASS"), ("PASS", "PASS")], [1.0, 9.0])
+        self.assertAlmostEqual(r["agreement"], 0.9)
+        self.assertAlmostEqual(r["passes_good_output"], 1.0)
+        self.assertAlmostEqual(r["catches_failures"], 0.0)
 
 
 if __name__ == "__main__":

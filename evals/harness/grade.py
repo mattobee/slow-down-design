@@ -111,13 +111,13 @@ def assertion_text(a):
     return a if isinstance(a, str) else a.get("text") or json.dumps(a)
 
 
-def blind_transcript(record):
-    """The steps as plain lines, with anything outside the run folder (such as the skill's own files) left out."""
+def blind_steps(record):
+    """The steps as (type, text) pairs, leaving out anything outside the run folder (such as the skill's own files)."""
     work = record["work_dir"]
-    lines = []
+    out = []
     for step in record["steps"]:
         if step["type"] == "text":
-            lines.append(f"[agent wrote]\n{step['text']}")
+            out.append(("text", step["text"]))
         elif step["kind"] in ("read", "write", "search", "shell"):
             path = step.get("path") or ""
             if path and not path.startswith(work):
@@ -126,7 +126,12 @@ def blind_transcript(record):
             detail = "" if step["kind"] in ("read", "write") else str(step.get("detail") or "")[:200]
             if work in detail or any(mark in detail for mark in ("SKILL.md", "eval-home-", "eval-bundles-", "/skills/")):
                 continue
-            lines.append(f"[{step['kind']}] {rel} {detail}".rstrip())
+            out.append(("tool", f"[{step['kind']}] {rel} {detail}".rstrip()))
+    return out
+
+
+def blind_transcript(record):
+    lines = [f"[agent wrote]\n{text}" if kind == "text" else text for kind, text in blind_steps(record)]
     return "\n\n".join(lines) or "(nothing)"
 
 
@@ -171,6 +176,20 @@ def call_judge(prompt, model, cache_dir):
     raise RuntimeError(last)
 
 
+def judge_verdicts(case, record, outputs, judged, model, cache_dir):
+    """One judge call for all the (index, text) assertions in judged; returns (verdict, evidence) for each."""
+    if not judged:
+        return []
+    prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs),
+                                 assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
+    answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
+    out = []
+    for n in range(1, len(judged) + 1):
+        r = answer.get(n, {"verdict": "UNKNOWN", "evidence": "judge gave no verdict"})
+        out.append((r.get("verdict", "UNKNOWN").upper(), r.get("evidence", "")))
+    return out
+
+
 def grade_run(record_path, cases, skill, model, cache_dir):
     record = json.loads(record_path.read_text())
     run_dir = record_path.parent
@@ -189,14 +208,8 @@ def grade_run(record_path, cases, skill, model, cache_dir):
         else:
             results.append(None)
             judged.append((i, a))
-    if judged:
-        prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs),
-                                     assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
-        answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
-        for n, (i, a) in enumerate(judged, 1):
-            r = answer.get(n, {"verdict": "UNKNOWN", "evidence": "judge gave no verdict"})
-            verdict = r.get("verdict", "UNKNOWN").upper()
-            results[i] = {"text": a, "passed": verdict == "PASS", "verdict": verdict, "evidence": r.get("evidence", ""), "method": f"judge:{model}"}
+    for (i, a), (verdict, evidence) in zip(judged, judge_verdicts(case, record, outputs, judged, model, cache_dir)):
+        results[i] = {"text": a, "passed": verdict == "PASS", "verdict": verdict, "evidence": evidence, "method": f"judge:{model}"}
     passed = sum(r["passed"] for r in results)
     grading = {"error": None, "skill_loaded": loaded, "assertion_results": results,
                "summary": {"passed": passed, "failed": len(results) - passed, "unknown": sum(r["verdict"] == "UNKNOWN" for r in results),
