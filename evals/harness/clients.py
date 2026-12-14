@@ -191,13 +191,16 @@ class Codex(Client):
                 paths = re.findall(r"[\w./~-]+\.\w+", command)
                 kind = "write" if SHELL_WRITE.search(command) else "read" if paths else "shell"
                 steps.append(tool_step(kind, "shell", resolve(paths[-1], cwd) if paths else None, command))
+            elif event["type"] == "item.completed" and item.get("type") == "file_change":  # Codex's own apply_patch edits
+                for change in item.get("changes") or [{}]:
+                    steps.append(tool_step("write", "apply_patch", resolve(change.get("path"), cwd), change.get("kind")))
             elif event["type"] == "turn.completed":
                 u = event.get("usage") or {}
                 usage["tokens_in"] += u.get("input_tokens", 0)
                 usage["tokens_out"] += u.get("output_tokens", 0)
             elif event["type"] in ("turn.failed", "error"):
                 error = json.dumps(event)[:300]
-        return finish(steps, "codex default", usage, error)
+        return finish(steps, None, usage, error)  # the stream does not name the model, so reports use the requested one
 
 
 def finish(steps, model, usage, error, reply=None):
