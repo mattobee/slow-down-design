@@ -1,7 +1,7 @@
 // Slow design mode for Pi: /slow-design on|off, kept in the session.
 // While on, each prompt tells the agent to use the think-before-designing skill and wait after its checks.
 export const REMINDER =
-  "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything.";
+  "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 const ENTRY = "slow-design-mode";
 const VALUES = ["on", "off"];
 

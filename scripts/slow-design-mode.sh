@@ -27,5 +27,5 @@ case "$prompt" in
     say "The user turned slow design mode off. Confirm it in one line and do nothing else."; exit 0 ;;
 esac
 
-[ -f "$flag" ] && say "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything."
+[ -f "$flag" ] && say "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead."
 exit 0
