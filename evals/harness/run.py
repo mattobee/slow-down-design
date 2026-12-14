@@ -189,14 +189,19 @@ def main():
         bundles["previous"] = build_bundle(export_ref(ref, scratch / "previous-src"), scratch / "previous")
     # Resuming with a changed plugin would mix two versions in one result.
     plugin = {arm: hashlib.sha256(json.dumps(snapshot(b), sort_keys=True).encode()).hexdigest()[:16] for arm, b in bundles.items()}
+    models = {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients}
     old = opts.out / "run_meta.json"
-    earlier = json.loads(old.read_text()).get("plugin", {}) if old.exists() else {}
-    changed = [arm for arm in plugin if arm in earlier and earlier[arm] != plugin[arm]]
-    if changed:
+    earlier = json.loads(old.read_text()) if old.exists() else {}
+    clash = [f"{arm} arm plugin" for arm in plugin if earlier.get("plugin", {}).get(arm, plugin[arm]) != plugin[arm]]
+    clash += [f"{c} model" for c in models if earlier.get("models", {}).get(c, models[c]) != models[c]]
+    if clash:
         shutil.rmtree(scratch, ignore_errors=True)
-        sys.exit(f"{opts.out.name} was run with a different version of the plugin ({', '.join(changed)} arm). Start a new iteration instead.")
-    meta = {"skill": opts.skill, "clients": clients, "arms": arms, "runs": opts.runs, "cases": [c["id"] for c in cases], "plugin": plugin,
-            "models": {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients},
+        sys.exit(f"{opts.out.name} was run with a different {', '.join(clash)}. Start a new iteration instead.")
+    # A resume may cover part of the iteration; keep everything it was meant to have, so the report still expects it.
+    union = lambda key, new: list(dict.fromkeys(earlier.get(key, []) + new))
+    meta = {"skill": opts.skill, "clients": union("clients", clients), "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
+            "cases": union("cases", [c["id"] for c in cases]), "plugin": {**earlier.get("plugin", {}), **plugin},
+            "models": {**earlier.get("models", {}), **models},
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
             "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),
@@ -233,7 +238,8 @@ def main():
                     status = f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed"
                     print(f"{label} {record['seconds']}s {status}", flush=True)
         except KeyboardInterrupt:  # stop queued runs from starting; finished runs are kept, so the same command resumes
-            pool.shutdown(wait=False, cancel_futures=True)
+            print("stopping: waiting for runs in progress to end", flush=True)
+            pool.shutdown(wait=True, cancel_futures=True)  # the plugin bundles are deleted below, so in-flight runs must end first
             raise
         pool.shutdown()
     finally:
