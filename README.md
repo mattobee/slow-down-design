@@ -45,7 +45,7 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
-Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, the agent uses the think-before-designing skill when designing something new, shows you the results of its checks, and waits for you to agree or change something before it builds. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop following the mode. Run `/slow-design on` again to remind it. Typing `slow design on` as a prompt does nothing in Copilot.
+Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, the agent uses the think-before-designing skill when designing something new, shows you the results of its checks, and waits for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop following the mode. Run `/slow-design on` again to remind it. Typing `slow design on` as a prompt does nothing in Copilot.
 
 ### Pi
 
