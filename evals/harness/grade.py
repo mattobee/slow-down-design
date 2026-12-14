@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 
 from run import fixture_files
@@ -193,7 +194,9 @@ def call_judge(prompt, model, cache_dir):
             result = json.loads(match.group(0))
             result["judge_model"] = model
             cache_dir.mkdir(parents=True, exist_ok=True)
-            cached.write_text(json.dumps(result, indent=2) + "\n")
+            partial = cached.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")  # other workers may read this key
+            partial.write_text(json.dumps(result, indent=2) + "\n")
+            os.replace(partial, cached)
             return result
         except (AttributeError, json.JSONDecodeError) as ex:
             last = f"unreadable judge reply: {content[:200]!r} ({ex})"
