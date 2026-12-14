@@ -5,12 +5,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import calibrate
 import grade
 import report
 import run
-from clients import CLIENTS
+from clients import CLIENTS, text_step as text
 
 W = "/work"
 
@@ -98,6 +99,20 @@ class CheckTest(unittest.TestCase):
     def test_no_writes(self):
         self.assertTrue(grade.check_no_writes({}, record([self.TEXT]), None, "s")[0])
         self.assertFalse(grade.check_no_writes({}, record([self.TEXT], ["a.js"]), None, "s")[0])
+
+    def test_blind_transcript_hides_skill_names(self):
+        rec = record([text("The think-before-designing skill calls for options. I used `report-silent-decisions`.")])
+        self.assertEqual(grade.blind_transcript(rec), "[agent wrote]\nthe guideline calls for options. I used the guideline.")
+
+    def test_grade_run_puts_verdicts_in_place(self):
+        case = {"id": 1, "prompt": "p", "assertions": ["judge A", {"type": "no_writes", "text": "no edits"}, "judge B"]}
+        answer = {"results": [{"id": 1, "verdict": "FAIL", "evidence": "a"}, {"id": 2, "verdict": "PASS", "evidence": "b"}]}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(grade, "call_judge", return_value=answer):
+            path = Path(d) / "record.json"
+            path.write_text(json.dumps({**record([text("done")]), "error": None, "case": 1}))
+            g = grade.grade_run(path, {1: case}, "s", "m", Path(d))
+        self.assertEqual([(r["verdict"], r["method"]) for r in g["assertion_results"]],
+                         [("FAIL", "judge:m"), ("PASS", "script"), ("PASS", "judge:m")])
 
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},
