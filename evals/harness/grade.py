@@ -76,18 +76,26 @@ def first_write_index(record):
     return next((i for i, s in enumerate(record["steps"]) if s["type"] == "tool" and s["kind"] == "write"), len(record["steps"]))
 
 
-def target_text(record, target, outputs):
+def matching_files(record, name):
+    return [f for f in record["changed_files"] if not name or f == name or f.endswith("/" + name)]
+
+
+def target_text(record, target, outputs, name=None):
     if target == "reply":
         return record["reply"]
     if target == "texts":
         return "\n\n".join(record["texts"])
     if target == "files":
-        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"] if (outputs / f).is_file())
+        return "\n\n".join((outputs / f).read_text(errors="replace") for f in matching_files(record, name) if (outputs / f).is_file())
+    if target == "paths":
+        return "\n".join(record["changed_files"])
     raise ValueError(f"unknown target {target}")
 
 
 def check_regex(a, record, outputs, skill):
-    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs), re.I | re.M)
+    if a.get("file") and not matching_files(record, a["file"]):  # a check on a file's contents fails when the agent never wrote it
+        return False, f"{a['file']} was not created or changed"
+    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs, a.get("file")), re.I | re.M)
     want = a.get("match", "contains") == "contains"
     ok = bool(found) == want
     return ok, (f"matched: {found.group(0)[:120]!r}" if found else "no match")
