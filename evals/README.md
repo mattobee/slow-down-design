@@ -44,7 +44,7 @@ Codex can still read files elsewhere on the computer through its shell. Its runs
 
 An assertion is a plain string or an object with a `type`:
 
-- A **string** is graded by an LLM judge. The judge runs through GitHub Copilot CLI on a model from a family none of the clients use (`gemini-4-argon` by default), so it never grades its own family's work. It sees the prompt, the agent's text and actions in order, and each file the agent changed, with a diff from the original. It doesn't see the arm, the client, or anything outside the run folder, such as the skill itself. The names of the plugin's skills are hidden in what the agent wrote. A PASS needs quoted evidence. The judge can also answer UNKNOWN, which counts as a fail and is reported.
+- A **string** is graded by an LLM judge. The judge runs through GitHub Copilot CLI on a model from a family none of the clients use (`gemini-4-neon` by default), so it never grades its own family's work. It sees the prompt, the agent's text and actions in order, and each file the agent changed, with a diff from the original. It doesn't see the arm, the client, or anything outside the run folder, such as the skill itself. The names of the plugin's skills are hidden in what the agent wrote. A PASS needs quoted evidence. The judge can also answer UNKNOWN, which counts as a fail and is reported.
 - An **object** is graded by a script, which is free and gives the same answer every time. Prefer one whenever a property can be checked mechanically.
 
 | `type` | Passes when | Fields |
