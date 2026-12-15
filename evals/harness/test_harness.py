@@ -133,6 +133,13 @@ class CheckTest(unittest.TestCase):
 
 
 class RunTest(unittest.TestCase):
+    def test_snapshot_skips_folders_not_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "node_modules" / "pg").mkdir(parents=True)
+            (Path(d) / "node_modules" / "pg" / "index.js").write_text("x")
+            (Path(d) / "app.js").write_text("x")
+            self.assertEqual(list(run.snapshot(Path(d))), ["app.js"])
+
     def test_fixture_paths_drop_shared_folders(self):
         case = {"files": ["evals/files/group/app/README.md", "evals/files/group/app/src/app.js"]}
         self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])

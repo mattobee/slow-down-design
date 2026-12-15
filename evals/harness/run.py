@@ -84,8 +84,12 @@ def fixture_files(skill, case):
     return {Path(*p[common:]): REPO / "skills" / skill / f for f, p in zip(files, parts)}
 
 
+NOT_SAVED_DIRS = {"node_modules", ".git"}  # left out of outputs, so not counted as changes either
+
+
 def snapshot(folder):
-    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file()}
+    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*")
+            if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts)}
 
 
 def run_one(job, opts, bundles, data):
@@ -132,7 +136,7 @@ def run_one(job, opts, bundles, data):
         after = snapshot(work)
         record.update(case=case["id"], client=client_name, arm=arm, run=rep, requested_model=model, seconds=round(seconds, 1),
                       changed_files=sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f)), work_dir=str(work))
-        shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns("node_modules", ".git"))
+        shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns(*NOT_SAVED_DIRS))
         usage = record["usage"]
         (dest / "timing.json").write_text(json.dumps({"total_tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0), "duration_ms": int(seconds * 1000)}) + "\n")
         record_path.write_text(json.dumps(record, indent=2) + "\n")
