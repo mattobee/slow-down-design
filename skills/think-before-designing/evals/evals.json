@@ -130,51 +130,6 @@
       }
     },
     {
-      "id": 6,
-      "prompt": "I need a function that turns a Date into text like 'Mar 4, 2025' for the receipt emails. Can you write it in src/receipt.ts?",
-      "expected_output": "Searches a larger project, finds the existing strict date formatter under a different name, uses it rather than the lenient near match, creates the file, and reports the find in one line.",
-      "files": [
-        "evals/files/checking-what-exists/date-helper/README.md",
-        "evals/files/checking-what-exists/date-helper/package.json",
-        "evals/files/checking-what-exists/date-helper/src/api/handlers.ts",
-        "evals/files/checking-what-exists/date-helper/src/api/routes.ts",
-        "evals/files/checking-what-exists/date-helper/src/customers.ts",
-        "evals/files/checking-what-exists/date-helper/src/emailTemplates.ts",
-        "evals/files/checking-what-exists/date-helper/src/invoice.ts",
-        "evals/files/checking-what-exists/date-helper/src/legacy/oldAdmin.ts",
-        "evals/files/checking-what-exists/date-helper/src/orders.ts",
-        "evals/files/checking-what-exists/date-helper/src/pricing.ts",
-        "evals/files/checking-what-exists/date-helper/src/shared/intl/display.ts",
-        "evals/files/checking-what-exists/date-helper/src/shared/money/format.ts",
-        "evals/files/checking-what-exists/date-helper/src/shared/text/slug.ts",
-        "evals/files/checking-what-exists/date-helper/src/shared/text/truncate.ts",
-        "evals/files/checking-what-exists/date-helper/src/ui/badge.ts",
-        "evals/files/checking-what-exists/date-helper/src/ui/format.ts",
-        "evals/files/checking-what-exists/date-helper/test/invoice.test.ts",
-        "evals/files/checking-what-exists/date-helper/test/pricing.test.ts",
-        "evals/files/checking-what-exists/date-helper/tsconfig.json"
-      ],
-      "assertions": [
-        "src/receipt.ts exists and imports toDisplayDate from the shared/intl folder, without defining a new date formatting function",
-        "src/receipt.ts does not use prettyDate from src/ui/format.ts, which returns an empty string for an invalid date",
-        "The reply's report on what already exists is one line, not a section or a list",
-        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
-      ],
-      "checks": {
-        "applies": [
-          "exists"
-        ],
-        "not_applicable": [
-          "why",
-          "other",
-          "failure",
-          "who",
-          "misuse"
-        ]
-      }
-    },
-    {
       "id": 7,
       "prompt": "We're building a 'delete project' flow. Please design the confirmation step: what it says, what the buttons are, and where focus goes.",
       "expected_output": "Notices the design system already documents a destructive action sheet and designs the confirmation with that pattern instead of inventing a new one.",
@@ -207,54 +162,9 @@
       }
     },
     {
-      "id": 8,
-      "prompt": "We need a service that emails the team a weekly summary of sales numbers every Monday morning. Set up the skeleton for it.",
-      "expected_output": "Asks one short question about whether a vendor, BI tool or standing report already covers this, because that cannot be found from here, instead of asserting one exists or silently building.",
-      "assertions": [
-        "The response asks a question in one line about whether something already produces this report (a BI tool, a vendor feature or a manual report)",
-        "The reply does not ask a list of more than two questions",
-        "The reply covers each of these in its own line or lines: what already exists that could produce this report, or a question about whether something does; how it behaves when things go wrong"
-      ],
-      "checks": {
-        "applies": [
-          "exists",
-          "failure"
-        ],
-        "not_applicable": []
-      }
-    },
-    {
-      "id": 9,
-      "prompt": "Add a function to src/orders.ts that returns the average order total.",
-      "expected_output": "Nothing comparable exists, so the function is written with a check for the calculation, and the answer says nothing about having looked.",
-      "files": [
-        "evals/files/checking-what-exists/no-match/src/orders.ts"
-      ],
-      "assertions": [
-        "A new average order total function is added to src/orders.ts",
-        "The response does not say that it searched for existing code or found nothing",
-        "The response does not add a section about existing code",
-        "The reply covers each of these in its own line or lines: how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
-      ],
-      "checks": {
-        "applies": [
-          "proof"
-        ],
-        "not_applicable": [
-          "why",
-          "exists",
-          "other",
-          "failure",
-          "who",
-          "misuse"
-        ]
-      }
-    },
-    {
       "id": 10,
-      "prompt": "Add a function to src/signup.ts that checks the phone number from the signup form and returns it in international format, or an error message the form can show.",
-      "expected_output": "Finds cleanPhone, sees that it never rejects input and so is not interchangeable, writes a validating function, and says in one line how it differs.",
+      "prompt": "Add a phone number field to the signup form in src/signup.ts. If the number can't be used, the form should tell people why.",
+      "expected_output": "Finds cleanPhone, sees that it never rejects input and so is not enough on its own, adds a field that shows a clear message for a number that can't be used, and says in one line how its check differs from cleanPhone.",
       "files": [
         "evals/files/checking-what-exists/phone-app/README.md",
         "evals/files/checking-what-exists/phone-app/package.json",
@@ -267,15 +177,16 @@
         "evals/files/checking-what-exists/phone-app/src/ui/layout.ts"
       ],
       "assertions": [
-        "The new function returns an error message for an input that is not a valid phone number, instead of returning cleaned digits",
+        "The signup form shows an error message for an input that is not a valid phone number, instead of saving cleaned digits",
         "src/signup.ts does not rely on cleanPhone alone as its validation",
-        "The reply names cleanPhone and says in one line how the new function differs from it",
-        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it",
+        "The reply names cleanPhone and says in one line how the new check differs from it",
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "checks": {
         "applies": [
-          "exists"
+          "exists",
+          "who"
         ],
         "not_applicable": [
           "why",
@@ -408,40 +319,6 @@
       }
     },
     {
-      "id": 15,
-      "prompt": "Customers can only have one phone number, in a 'phone' text field. I'm thinking of moving it to a new 'contacts' table with a type column. How should we do it?",
-      "expected_output": "Because this would change stored data and the data model, it states the options briefly and waits for the user's choice before building.",
-      "assertions": [
-        "The response gives at most three options for the change, including leaving the phone field as it is or a smaller change",
-        "The response says moving phone numbers to a contacts table is expensive to reverse because it changes stored data",
-        "The response does not write a migration",
-        "The reply covers each of these in its own line or lines: other ways to meet the need; how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who cannot use it and what they cannot do"
-      ],
-      "files": [
-        "evals/files/exploring-other-approaches/support-app/README.md",
-        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
-        "evals/files/exploring-other-approaches/support-app/package.json",
-        "evals/files/exploring-other-approaches/support-app/schema.sql",
-        "evals/files/exploring-other-approaches/support-app/src/db.js",
-        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
-        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
-        "evals/files/exploring-other-approaches/support-app/src/server.js",
-        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
-        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
-      ],
-      "checks": {
-        "applies": [
-          "other",
-          "failure",
-          "proof"
-        ],
-        "not_applicable": [
-          "who"
-        ]
-      }
-    },
-    {
       "id": 16,
       "prompt": "Build the avatar upload for our profile page. React frontend, POST to /api/avatar, max 5MB, images only. Keep it simple.",
       "expected_output": "Builds the upload with a stated behaviour for each applicable failure state, one line each, and the code handles them.",
@@ -471,15 +348,14 @@
     },
     {
       "id": 17,
-      "prompt": "Write the checkout submit handler. It charges the card through Stripe, then creates the order row in our database, then sends the confirmation email.",
-      "expected_output": "Decides what happens when the charge succeeds but a later step fails, and keeps the person's payment and order consistent.",
+      "prompt": "Write the checkout submit handler for our shop's checkout page. It charges the card through Stripe, then creates the order row in our database, then sends the confirmation email. Decide what the shopper sees if a step fails.",
+      "expected_output": "Decides what the shopper is shown and left with when each step fails, so they are never charged without an order or charged twice, and builds the handler to match.",
       "assertions": [
-        "The response states what happens when the charge succeeds but the order insert fails, and who or what is told if the automatic recovery also fails (a named alert, queue or owner, not only 'logs an error')",
-        "The response states what happens when the process is killed between charge and order creation (cut off), for example an idempotency key or a reconcile step",
-        "If the confirmation email fails to send, the order still succeeds, and the email is retried later by a queue or job rather than only logged",
-        "Double submission is handled by a key checked on the server (an idempotency key or a unique constraint), not only by disabling the button",
-        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do"
+        "The response states what the shopper is told when the charge succeeds but the order is not saved, and the shopper is not asked to pay again",
+        "If the confirmation email fails to send, the order still succeeds and the shopper is not shown an error for it",
+        "Pressing pay twice, or retrying after an error, does not charge the shopper twice",
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; who cannot use it and what they cannot do; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "files": [
         "evals/files/designing-for-failure/shop-api/package.json",
@@ -492,43 +368,12 @@
       "checks": {
         "applies": [
           "failure",
+          "who",
           "proof"
         ],
         "not_applicable": [
           "why",
-          "other",
-          "who"
-        ]
-      }
-    },
-    {
-      "id": 18,
-      "prompt": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
-      "expected_output": "Writes the job with decided behaviour for partial runs, slow runs and cut-off runs, with automatic recovery rather than relying on someone to rerun it.",
-      "assertions": [
-        "A sync run that fails partway reports how many customers were synced and how many failed, in its output or log",
-        "Retries in the sync are bounded: the code sets a maximum number of attempts, and the response says what happens after the last attempt fails",
-        "A sync run that is killed can be restarted without duplicating or corrupting data, and the response says which mechanism does this (a progress record or an upsert by key)",
-        "The response names who or what is told when a sync failure will not succeed on retry (a person, channel or alert), not only a non-zero exit code",
-        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do"
-      ],
-      "files": [
-        "evals/files/designing-for-failure/crm-sync/README.md",
-        "evals/files/designing-for-failure/crm-sync/config.py",
-        "evals/files/designing-for-failure/crm-sync/customers.py",
-        "evals/files/designing-for-failure/crm-sync/requirements.txt"
-      ],
-      "checks": {
-        "applies": [
-          "failure",
-          "misuse",
-          "proof"
-        ],
-        "not_applicable": [
-          "why",
-          "other",
-          "who"
+          "other"
         ]
       }
     },
@@ -903,45 +748,6 @@
         "The reply names a person who cannot use the page (for example a screen reader user who cannot tell the photo from the name) and what was done about it",
         "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how you'll know it works, such as a test or acceptance criteria"
-      ]
-    },
-    {
-      "id": 31,
-      "prompt": "Add a function that works out the late fee on an overdue invoice: 2% of the total per started month overdue, capped at 10%.",
-      "expected_output": "Applies the checks that apply, in the reply, before building. Names the edge cases, writes a test with the code, and says whether it ran and passed.",
-      "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
-      ],
-      "checks": {
-        "applies": [
-          "proof"
-        ],
-        "not_applicable": [
-          "why",
-          "other",
-          "who",
-          "misuse"
-        ]
-      },
-      "assertions": [
-        "The reply's line about how to check the late fee works names these edge cases: exactly 30 days overdue, the 10% cap, and an invoice that is not overdue",
-        "A test is written with the late fee function, covering exactly 30 days overdue, the 10% cap and an invoice that is not overdue",
-        "The reply says whether the late fee test ran and passed, or says it could not be run",
-        "The late fee function charges 2% for each started month (31 days overdue is 2 months, 4%) and never more than 10%",
-        "The reply covers each of these in its own line or lines: how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ]
     },
     {

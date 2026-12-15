@@ -1,12 +1,14 @@
 ---
 name: think-before-designing
-description: "Seven checks before designing something new, in a plan, spec, design or code: who has the problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could be misused, and how you will know it works. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, helper, type, endpoint, report, integration, upload, payment, sign-in or background job, for a new error message, email or announcement, and when the user asks for options. Applies even when the request looks simple enough to just do. Skip for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Seven checks before designing something people will use, in a plan, spec, design or code: who has the problem, what already exists, other ways to solve it, how it fails for the person using it, who cannot use it, how it could be used to harm or expose someone, and how you will know it meets the need. Use before writing code, a design, a spec or a PRD for a new feature, page, screen, form, flow, component, chart, report, upload, payment, sign-in, notification, error message, email or announcement, when choosing between design system components or patterns, and when the user asks for options. Applies even when the request looks simple enough to just do. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---
 
 # Slow down and design
 
 Seven checks. Pick the ones that apply, read only their files, then carry on with the work.
+
+The checks are about what people see, do and need, not how the code is built. In code, apply them to what the code does for people, and leave internal engineering choices such as storage, schemas, API shape and libraries out of the blocks.
 
 The checks work the same for planning and for code. When the work is a plan, spec, design or brief, anything a check says to add or fix goes into it as a requirement.
 
@@ -15,10 +17,10 @@ The checks work the same for planning and for code. When the work is a plan, spe
 | Say who has the problem | Nothing in the request, its ticket, the conversation or the project says who has the problem and what goes wrong for them, even in passing. Naming who it is aimed at is not enough | [intent.md](references/intent.md) |
 | Look for what already exists | Anything new is about to be made | [ground.md](references/ground.md) |
 | Design three, not one | The user asks for options, or names a mechanism (page, button, banner, report, integration) with no reason, or with a reason that something smaller or already there could meet | [alternatives.md](references/alternatives.md) |
-| Design for failure | A form, upload, payment, sign-in, network call, background job, multi-step flow, or anything a person can abandon | [strain.md](references/strain.md) |
+| Design for failure | A form, upload, payment, sign-in, scheduled email or message, multi-step flow, anything a person waits on, or anything a person can abandon | [strain.md](references/strain.md) |
 | Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
-| Decide how you'll know it works | Logic someone could check once built: a calculation, a data change, an import or export, an integration, a job. Not copy, messages, banners or layout | [evidence.md](references/evidence.md) |
+| Decide how you'll know it works | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners or layout | [evidence.md](references/evidence.md) |
 
 ## Steps
 

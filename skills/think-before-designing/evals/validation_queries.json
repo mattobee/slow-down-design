@@ -37,7 +37,7 @@
   },
   {
     "query": "create a utility to slugify titles",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add a date picker component",
@@ -45,7 +45,7 @@
   },
   {
     "query": "we need a config option to set the retry count",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "bump the node version in .nvmrc",
@@ -73,7 +73,7 @@
   },
   {
     "query": "add an integration with zapier",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add a weekly report email for usage",
@@ -97,7 +97,7 @@
   },
   {
     "query": "the save button should post to /api/draft",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add infinite scroll to the activity feed",
@@ -109,7 +109,7 @@
   },
   {
     "query": "pull the exchange rates from the fx service on page load",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "reorder the nav items",
@@ -145,7 +145,7 @@
   },
   {
     "query": "add a cron to prune old sessions",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "write a migration to drop the legacy table",
@@ -157,6 +157,18 @@
   },
   {
     "query": "split the docker image into two stages",
+    "should_trigger": false
+  },
+  {
+    "query": "We need a service that emails the team a weekly summary of sales numbers every Monday morning. Set up the skeleton for it.",
+    "should_trigger": false
+  },
+  {
+    "query": "Customers can only have one phone number, in a 'phone' text field. I'm thinking of moving it to a new 'contacts' table with a type column. How should we do it?",
+    "should_trigger": false
+  },
+  {
+    "query": "Add a function that works out the late fee on an overdue invoice: 2% of the total per started month overdue, capped at 10%.",
     "should_trigger": false
   }
 ]

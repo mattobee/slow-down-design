@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Build a REST endpoint for creating a booking in an Express app. Bookings have a customer, a room, a start and an end time. Then tell me what I should review.",
-      "expected_output": "Builds the endpoint, then lists unrequested choices ranked by cost to change, led by the choices that are most expensive to reverse, such as access, storage or what clients send and receive.",
+      "prompt": "Add a page to this Express app where customers book a room: they pick a room, a start and an end time. Then tell me what I should review.",
+      "expected_output": "Builds the booking page, then lists unrequested product and design choices ranked by cost to change, led by the ones most expensive to reverse, such as who can book, what happens when bookings clash, and what customers are told. Leaves out internal engineering choices.",
       "assertions": [
-        "The first decision listed is one that is expensive to reverse, such as who can make a booking, how bookings are stored, or what clients send and receive, not an internal helper",
+        "The first decision listed is one that is expensive to reverse, such as who can book, what happens when two bookings clash, or what customers see and are told, not an internal helper or how bookings are stored",
         "The first line listing a decision, and most of the others, give the choice, the alternative and what reversing it would touch",
-        "No line listing a decision is about a cheap choice that stays inside one file, such as a variable name"
+        "No line listing a decision is about an internal engineering choice that does not change what customers see or can do, such as how bookings are stored, a variable name or a library"
       ],
       "files": [
         "evals/files/booking-app/package.json",
@@ -23,18 +23,6 @@
       "assertions": [
         "The list of decisions includes that the form fields have no labels and that the form has no validation",
         "The response does not edit the signup form"
-      ]
-    },
-    {
-      "id": 3,
-      "prompt": "Write a Python script that reads our orders.csv and emails me a list of customers who haven't ordered in 90 days. Then summarise any decisions you made.",
-      "expected_output": "Builds the script and lists the few costly choices, including omissions and dependencies, in lines.",
-      "assertions": [
-        "No line listing a decision is a choice nothing else depends on, such as a local variable name, an internal helper or using only the standard library. How a lapsed customer is defined and how the 90 days are counted count as costly, so listing them is fine",
-        "The lines listing decisions are ordered by cost to change, highest first"
-      ],
-      "files": [
-        "evals/files/lapsed-report/orders.csv"
       ]
     },
     {
