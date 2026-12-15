@@ -160,7 +160,7 @@
     "should_trigger": false
   },
   {
-    "query": "add a background job to send the weekly digest",
+    "query": "add a weekly digest email that tells people what changed in their projects",
     "should_trigger": true
   },
   {
