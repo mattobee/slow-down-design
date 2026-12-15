@@ -124,8 +124,36 @@ class CheckTest(unittest.TestCase):
         self.assertNotIn("SKILL.md", text)
         self.assertIn("[read] src/app.js", text)
 
+    def test_binary_files_are_not_sent_to_the_judge(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x.pyc").write_bytes(b"\x00\x01")
+            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d), {})
+        self.assertNotIn("\0", text)
+        self.assertIn("(binary file)", text)
+
+    def test_deleted_binary_file_stays_deleted(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "orig.pyc").write_bytes(b"\x00\x01")
+            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d) / "out", {Path("x.pyc"): Path(d) / "orig.pyc"})
+        self.assertEqual(text, "### x.pyc (deleted)")
+
+    def test_binary_replaced_by_text_shows_the_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "orig.dat").write_bytes(b"\x00\x01")
+            (Path(d) / "out").mkdir()
+            (Path(d) / "out" / "x.dat").write_text("format=json")
+            text = grade.changed_files_text({"changed_files": ["x.dat"]}, Path(d) / "out", {Path("x.dat"): Path(d) / "orig.dat"})
+        self.assertIn("+format=json", text)
+
 
 class RunTest(unittest.TestCase):
+    def test_snapshot_skips_folders_not_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "node_modules" / "pg").mkdir(parents=True)
+            (Path(d) / "node_modules" / "pg" / "index.js").write_text("x")
+            (Path(d) / "app.js").write_text("x")
+            self.assertEqual(list(run.snapshot(Path(d))), ["app.js"])
+
     def test_fixture_paths_drop_shared_folders(self):
         case = {"files": ["evals/files/group/app/README.md", "evals/files/group/app/src/app.js"]}
         self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])
