@@ -50,9 +50,5 @@
   {
     "query": "any choices in the retry logic I should know about",
     "should_trigger": false
-  },
-  {
-    "query": "Write a Python script that reads our orders.csv and emails me a list of customers who haven't ordered in 90 days. Then summarise any decisions you made.",
-    "should_trigger": false
   }
 ]

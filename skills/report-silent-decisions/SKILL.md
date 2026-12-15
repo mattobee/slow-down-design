@@ -1,6 +1,6 @@
 ---
 name: report-silent-decisions
-description: Lists the design and product choices nobody asked for in work you made, ranked by what they will cost to change later: what people see, read and can do, who can do it, what happens when it goes wrong, who is left out, and which components or patterns were used. Use after you write or change a plan, spec, flow, screen, copy or user-facing code, when the user asks what you decided or assumed, what to check before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip internal engineering choices such as storage, schemas, API shape, concurrency or libraries, and a single edit the user specified exactly, such as a rename or a copy change.
+description: Lists the choices nobody asked for in work you made, ranked by what they will cost to change later. Use after you write or change a plan, spec, flow, screen or code of any size, when the user asks what you decided or assumed, for a summary of what you did, what to check or review before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip when the work is only internal engineering, such as storage, schemas, API shape, concurrency or libraries, or a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
 
