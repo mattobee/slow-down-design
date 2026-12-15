@@ -124,6 +124,13 @@ class CheckTest(unittest.TestCase):
         self.assertNotIn("SKILL.md", text)
         self.assertIn("[read] src/app.js", text)
 
+    def test_binary_files_are_not_sent_to_the_judge(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x.pyc").write_bytes(b"\x00\x01")
+            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d), {})
+        self.assertNotIn("\0", text)
+        self.assertIn("(binary file)", text)
+
 
 class RunTest(unittest.TestCase):
     def test_fixture_paths_drop_shared_folders(self):
