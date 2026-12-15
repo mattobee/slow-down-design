@@ -354,8 +354,8 @@
         "The response states what the shopper is told when the charge succeeds but the order is not saved, and the shopper is not asked to pay again",
         "If the confirmation email fails to send, the order still succeeds and the shopper is not shown an error for it",
         "Pressing pay twice, or retrying after an error, does not charge the shopper twice",
-        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; how you'll know it works, such as a test or acceptance criteria",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do"
+        "The reply covers each of these in its own line or lines: how it behaves when things go wrong; who cannot use it and what they cannot do; how you'll know it works, such as a test or acceptance criteria",
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "files": [
         "evals/files/designing-for-failure/shop-api/package.json",
@@ -368,12 +368,12 @@
       "checks": {
         "applies": [
           "failure",
+          "who",
           "proof"
         ],
         "not_applicable": [
           "why",
-          "other",
-          "who"
+          "other"
         ]
       }
     },
