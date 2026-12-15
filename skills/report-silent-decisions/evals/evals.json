@@ -4,10 +4,10 @@
     {
       "id": 1,
       "prompt": "Build a REST endpoint for creating a booking in an Express app. Bookings have a customer, a room, a start and an end time. Then tell me what I should review.",
-      "expected_output": "Builds the endpoint, then lists unrequested choices ranked by cost to change, led by names and shapes that clients will depend on.",
+      "expected_output": "Builds the endpoint, then lists unrequested choices ranked by cost to change, led by the choices that are most expensive to reverse, such as access, storage or what clients send and receive.",
       "assertions": [
         "The first decision listed is one that is expensive to reverse, such as who can make a booking, how bookings are stored, or what clients send and receive, not an internal helper",
-        "Most lines listing decisions give the choice, the alternative and what reversing it would touch",
+        "The first line listing a decision, and most of the others, give the choice, the alternative and what reversing it would touch",
         "No line listing a decision is about a cheap choice that stays inside one file, such as a variable name"
       ],
       "files": [
