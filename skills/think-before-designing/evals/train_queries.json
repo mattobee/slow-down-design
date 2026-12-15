@@ -49,11 +49,11 @@
   },
   {
     "query": "add a helper to format currency",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "write a function that debounces a callback",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "we need a component for empty states",
@@ -61,15 +61,15 @@
   },
   {
     "query": "create a useLocalStorage hook",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add an endpoint to list a user's invoices",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "I need a type for the API response",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "update src/utils/formatCurrency.ts to handle JPY",
@@ -101,7 +101,7 @@
   },
   {
     "query": "build an integration with slack to post deploy updates",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add a report showing which teams are over budget",
@@ -121,7 +121,7 @@
   },
   {
     "query": "we compared a cron and a queue and went with the queue, build it",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "fix the off by one in the report totals",
@@ -157,7 +157,7 @@
   },
   {
     "query": "build the sync with their calendar API",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "add a background job to send the weekly digest",
@@ -173,7 +173,7 @@
   },
   {
     "query": "write a pure function that sums an array of line items",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "fix the typo in the footer copy",
@@ -229,7 +229,7 @@
   },
   {
     "query": "add a healthcheck endpoint",
-    "should_trigger": true
+    "should_trigger": false
   },
   {
     "query": "cache the config lookup in memory",
@@ -237,6 +237,18 @@
   },
   {
     "query": "move the build to pnpm",
+    "should_trigger": false
+  },
+  {
+    "query": "I need a function that turns a Date into text like 'Mar 4, 2025' for the receipt emails. Can you write it in src/receipt.ts?",
+    "should_trigger": false
+  },
+  {
+    "query": "Add a function to src/orders.ts that returns the average order total.",
+    "should_trigger": false
+  },
+  {
+    "query": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
     "should_trigger": false
   }
 ]
