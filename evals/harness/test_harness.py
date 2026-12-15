@@ -131,6 +131,20 @@ class CheckTest(unittest.TestCase):
         self.assertNotIn("\0", text)
         self.assertIn("(binary file)", text)
 
+    def test_deleted_binary_file_stays_deleted(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "orig.pyc").write_bytes(b"\x00\x01")
+            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d) / "out", {Path("x.pyc"): Path(d) / "orig.pyc"})
+        self.assertEqual(text, "### x.pyc (deleted)")
+
+    def test_binary_replaced_by_text_shows_the_text(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "orig.dat").write_bytes(b"\x00\x01")
+            (Path(d) / "out").mkdir()
+            (Path(d) / "out" / "x.dat").write_text("format=json")
+            text = grade.changed_files_text({"changed_files": ["x.dat"]}, Path(d) / "out", {Path("x.dat"): Path(d) / "orig.dat"})
+        self.assertIn("+format=json", text)
+
 
 class RunTest(unittest.TestCase):
     def test_snapshot_skips_folders_not_saved(self):

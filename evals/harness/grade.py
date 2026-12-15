@@ -154,9 +154,8 @@ def file_changes(record, outputs, originals):
         path, src = outputs / f, originals.get(Path(f))
         body = path.read_text(errors="replace") if path.is_file() else None
         old = src.read_text(errors="replace") if src and src.is_file() else None
-        if "\0" in (body or "") + (old or ""):  # binary, e.g. .pyc; a null byte cannot go in the judge's argv
-            out.append((f, "(binary file)", None))
-            continue
+        # binary, e.g. .pyc: a null byte cannot go in the judge's argv
+        body, old = ("(binary file)" if t and "\0" in t else t for t in (body, old))
         diff = None if old is None else "".join(difflib.unified_diff(old.splitlines(True), (body or "").splitlines(True), "before", "after"))
         out.append((f, body, diff))
     return out
