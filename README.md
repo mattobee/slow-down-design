@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+  <img src=".github/logo-light.svg" alt="" width="251">
+</picture>
+
 # Slow Down Design
 
 Agent skills to help you slow down and think.
