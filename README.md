@@ -1,3 +1,5 @@
+<img src=".github/logo.png" alt="" width="251">
+
 # Slow Down Design
 
 Agent skills to help you slow down and think.
