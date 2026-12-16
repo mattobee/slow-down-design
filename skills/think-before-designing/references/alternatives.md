@@ -1,7 +1,7 @@
 # Alternatives: design three, not one
 
 - **Skip:** the user has already compared options or chosen one, or the request gives a clear reason and asks for something small that fits it. Do not skip a new feature whose need is unproven.
-- **Unproven:** the Evidence line from the who-has-the-problem check says "none found", or nothing in the request, ticket or project shows people need it.
+- **Unproven:** nothing in the request, ticket, conversation or project shows people need it, and the Evidence line from the who-has-the-problem check, if written, says "none found".
 - Up to three options. At least one of: change nothing, change a default, change the wording, change a process, remove something, or build something that is not an interface.
 - If something already exists that could do the job, it is one of the options.
 - Three versions of one screen are one option.
