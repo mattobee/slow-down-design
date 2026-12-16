@@ -1,4 +1,7 @@
-<img src=".github/logo.png" alt="" width="251">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.png">
+  <img src=".github/logo-light.png" alt="" width="251">
+</picture>
 
 # Slow Down Design
 
