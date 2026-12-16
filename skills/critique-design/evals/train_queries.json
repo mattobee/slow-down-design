@@ -1,0 +1,78 @@
+[
+  {
+    "query": "crit this screen for me",
+    "should_trigger": true
+  },
+  {
+    "query": "here's the onboarding flow from our designer, what's wrong with it",
+    "should_trigger": true
+  },
+  {
+    "query": "can you give me feedback on this mock-up before I share it",
+    "should_trigger": true
+  },
+  {
+    "query": "is this checkout page any good",
+    "should_trigger": true
+  },
+  {
+    "query": "tear this settings page apart, I want honest design feedback",
+    "should_trigger": true
+  },
+  {
+    "query": "does this empty state work for new users?",
+    "should_trigger": true
+  },
+  {
+    "query": "critique the layout of the dashboard in dashboard.html",
+    "should_trigger": true
+  },
+  {
+    "query": "I wrote a spec for the invite flow, give it a design crit",
+    "should_trigger": true
+  },
+  {
+    "query": "second pair of eyes on this pricing page please",
+    "should_trigger": true
+  },
+  {
+    "query": "review this pull request",
+    "should_trigger": false
+  },
+  {
+    "query": "can you code review src/api.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "what did you decide when you built that page",
+    "should_trigger": false
+  },
+  {
+    "query": "done, anything I should look at",
+    "should_trigger": false
+  },
+  {
+    "query": "design a settings page for notifications",
+    "should_trigger": false
+  },
+  {
+    "query": "find the bug in the login form",
+    "should_trigger": false
+  },
+  {
+    "query": "proofread my blog post",
+    "should_trigger": false
+  },
+  {
+    "query": "is this API design RESTful enough",
+    "should_trigger": false
+  },
+  {
+    "query": "change the button colour to blue",
+    "should_trigger": false
+  },
+  {
+    "query": "run a security audit on the upload endpoint",
+    "should_trigger": false
+  }
+]

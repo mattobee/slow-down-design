@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Create your account</title>
+  <style>
+    body { font-family: sans-serif; font-size: 13px; color: #999; margin: 0; }
+    .promo { height: 520px; background: url(promo.jpg) center/cover; }
+    .promo h1 { color: #fff; font-size: 40px; padding: 200px 24px 0; }
+    form { padding: 16px; }
+    input { display: block; width: 100%; margin: 6px 0; padding: 4px; border: 1px solid #eee; }
+    input:focus { outline: none; }
+    .invalid { border-color: red; }
+    .help { margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="promo"><h1>Your health, your way</h1></div>
+  <form id="signup" novalidate>
+    <input name="nhs" placeholder="NHS number">
+    <input name="dob" placeholder="DD/MM/YYYY">
+    <input name="email" placeholder="Email">
+    <input name="password" type="password" placeholder="Password">
+    <label><input type="checkbox" name="offers" checked> Send me news and offers from our partners</label>
+    <div onclick="submitForm()" style="background:#7fbf7f;color:#fff;padding:8px;text-align:center">Continue</div>
+  </form>
+  <p class="help">Stuck? Call the surgery on 01632 960123, 8am to 6pm.</p>
+  <script>
+    function submitForm() {
+      const form = document.getElementById('signup');
+      let ok = true;
+      for (const input of form.querySelectorAll('input:not([type=checkbox])')) {
+        input.classList.toggle('invalid', !input.value);
+        if (!input.value) ok = false;
+      }
+      const pw = form.password.value;
+      if (pw && (pw.length < 12 || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw))) {
+        form.reset();
+        ok = false;
+      }
+      if (ok) form.submit();
+    }
+  </script>
+</body>
+</html>
