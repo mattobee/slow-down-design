@@ -51,7 +51,7 @@ Write these parts, in this order, in plain prose lines:
 - Write plainly and neutrally. No harsh or loaded words, and no praise wrapped around a problem to soften it.
 - Do not give an overall score, grade or verdict, such as "ready to ship". The crit informs the decision. The person who owns the design makes it.
 - Judge the design, not the person who made it. Treat the agent's own work the same as anyone else's.
-- A missing label, keyboard path, error announcement, validation or way out always goes in "Works against the goal", whatever its rank, because nothing in the design shows it is missing.
+- A missing label, keyboard path, error announcement, validation or way out that the design shows or states always goes in "Works against the goal", whatever its rank, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Can't judge from here" instead.
 - If the whole approach looks wrong for the goal, say so in one line as a question about the goal, not as a new design.
 - Do not mention this skill or its files in the reply.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask. Infer the goal, mark it as inferred and carry on.
