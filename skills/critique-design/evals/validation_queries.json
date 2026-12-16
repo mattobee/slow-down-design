@@ -1,0 +1,50 @@
+[
+  {
+    "query": "crit please: screenshot.png is the new search results page",
+    "should_trigger": true
+  },
+  {
+    "query": "what do you think of this signup form's design",
+    "should_trigger": true
+  },
+  {
+    "query": "our designer sent over the pricing page mock-up, can you critique it",
+    "should_trigger": true
+  },
+  {
+    "query": "is this error message any good for people who are locked out",
+    "should_trigger": true
+  },
+  {
+    "query": "give me design feedback on the welcome email in welcome.html",
+    "should_trigger": true
+  },
+  {
+    "query": "does this flow make sense for someone booking for the first time",
+    "should_trigger": true
+  },
+  {
+    "query": "review my diff before I merge",
+    "should_trigger": false
+  },
+  {
+    "query": "what did you assume in that spec",
+    "should_trigger": false
+  },
+  {
+    "query": "build a pricing page with three plans",
+    "should_trigger": false
+  },
+  {
+    "query": "critique my cover letter",
+    "should_trigger": false
+  },
+  {
+    "query": "why is this page slow to load",
+    "should_trigger": false
+  },
+  {
+    "query": "what's the difference between a modal and a drawer",
+    "should_trigger": false
+  }
+]

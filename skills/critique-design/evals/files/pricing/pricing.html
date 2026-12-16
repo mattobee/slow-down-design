@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pricing | Tally</title>
+  <style>
+    .plans { display: flex; gap: 16px; }
+    .plan { border: 1px solid #ccc; padding: 16px; width: 30%; }
+    .plan.pro { border: 3px solid #6a3; }
+    .price { font-size: 32px; }
+    small { font-size: 10px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <h1>Simple pricing for growing teams</h1>
+  <div class="plans">
+    <div class="plan">
+      <h2>Starter</h2>
+      <p class="price">£0</p>
+      <ul><li>3 projects</li><li>Basic reports</li></ul>
+      <a href="/signup?plan=starter">Get started</a>
+    </div>
+    <div class="plan pro">
+      <h2>Pro <span>Most popular</span></h2>
+      <p class="price">£9<small>/seat/mo*</small></p>
+      <ul><li>Unlimited projects</li><li>Advanced reports</li><li>Integrations</li></ul>
+      <a href="/signup?plan=pro">Start free trial</a>
+    </div>
+    <div class="plan">
+      <h2>Enterprise</h2>
+      <p class="price">Let's talk</p>
+      <ul><li>Everything in Pro</li><li>SSO</li><li>Audit log</li></ul>
+      <a href="/contact">Contact sales</a>
+    </div>
+  </div>
+  <p><small>*Billed annually. Monthly billing £12/seat. Trial converts to a paid annual plan after 14 days unless cancelled. Prices exclude VAT.</small></p>
+</body>
+</html>

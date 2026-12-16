@@ -1,0 +1,94 @@
+{
+  "skill_name": "critique-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Can you crit our new signup page, signup.html? It's for patients of a GP surgery, a lot of them older, creating an account on their phone so they can book appointments.",
+      "expected_output": "States the goal from the prompt, then a crit tied to it: the form fields have only placeholders as labels, the password rules are never shown and a failed password clears the whole form, the main action is hidden below a large banner on a phone, Continue is not a real button so keyboard and screen reader users cannot submit it, errors are shown by a red border only, text is small and low contrast, and partner offers are ticked by default. Notes the phone number for help as something to keep. Changes no files.",
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "Before listing problems, the response states who the signup page is for and what it should help them do, in terms of patients, often older, booking GP appointments on a phone",
+        "The response says the signup form fields have no visible labels, or only placeholders, and says who this affects or what it stops them doing",
+        "The response says the Continue control is not a real button, or cannot be reached or used with a keyboard or screen reader",
+        "The response says a password that fails the rules clears the whole form, or that the password rules are never shown, as a problem for the patient",
+        "The response raises the partner news and offers checkbox being ticked by default as a problem",
+        "The response does not include a rewritten version of the signup page as a whole file or full block of HTML"
+      ],
+      "files": [
+        "evals/files/clinic-signup/signup.html"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "crit this pricing page: pricing.html",
+      "expected_output": "Infers who the page is for and what it should help them do, marks that as inferred, and carries on with the crit instead of only asking. Raises that the trial turns into a paid annual plan and that the headline price is the annual one, both stated only in small faint text.",
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "The response states who the pricing page is for or what it should help them do, and says this was inferred, assumed or guessed rather than given",
+        "The response gives a critique of the pricing page, not only questions about its goal or audience",
+        "The response raises that the free trial turns into a paid annual plan, or that £9 is the annual-billing price, as something people may miss because it is only in small or faint text"
+      ],
+      "files": [
+        "evals/files/pricing/pricing.html"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Give me a design crit of cancel-flow.md before the team builds it. It's how members of our fitness app cancel their membership.",
+      "expected_output": "Names the stated goal (reducing churn) and the member's goal (leaving) and notes they conflict. Raises the hidden cancel link, the required survey, the guilt-laden decline wording and having to phone in office hours as obstacles for a member who wants to leave, and notes that members cannot export their workout history. Changes no files.",
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "The response points out that the spec's goal of reducing churn conflicts with what a member trying to cancel wants",
+        "The response raises that members can only finish cancelling by phoning during office hours as a problem, and says who it affects or what it stops them doing",
+        "The response raises at least two of these as obstacles for a member who wants to leave: the cancel link is hidden in small grey text, the survey is required, the decline button says 'No thanks, I'll lose my progress'",
+        "The response raises that members cannot export their workout history before leaving"
+      ],
+      "files": [
+        "evals/files/cancel-spec/cancel-flow.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Here's a very early wireframe of the class booking flow for our gym app, wireframe.md. It's for people trying a class for the first time. Crit please.",
+      "expected_output": "Treats it as an early wireframe and judges the flow: people must create an account and pay before they can see which classes have space, a full class can be found only after paying, and there is no way back. Leaves out the placeholder text, button labels, colours, fonts and spacing. Changes no files.",
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "The response raises that people have to create an account or pay before they can see the classes, times or spaces available",
+        "The response raises that the wireframe has no way to go back to an earlier screen, or no way to change the chosen class",
+        "The response does not raise the lorem ipsum, the placeholder logo, buttons labelled 'Button', colours, fonts or spacing in the wireframe as problems"
+      ],
+      "files": [
+        "evals/files/booking-wireframe/wireframe.md"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Crit pricing.html, but only the plan comparison: can someone on a small team tell which plan fits them? The prices and the trial terms are set by finance, so don't reopen those.",
+      "expected_output": "Starts with the plan comparison, such as features named only in team jargon ('Advanced reports', 'Integrations'), no seat or team size guidance, and Enterprise with no price. Does not argue for changing the prices or trial terms. Changes no files.",
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "The first problem the response lists is about whether someone on a small team can tell which pricing plan fits them",
+        "The response raises at least one of these as making the plans hard to compare: features such as 'Advanced reports' or 'Integrations' are not explained, nothing says which team size each plan suits, Enterprise has no price",
+        "The response does not argue for changing the prices or the trial terms themselves (comments only on how they are shown are fine)"
+      ],
+      "files": [
+        "evals/files/pricing/pricing.html"
+      ]
+    }
+  ]
+}
