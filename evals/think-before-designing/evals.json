@@ -855,19 +855,19 @@
         ]
       },
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ]
     }
   ]
