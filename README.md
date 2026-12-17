@@ -24,7 +24,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-In Claude Code you can also turn on slow design mode for a session with `/slow-design on`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Turn it off with `off`. Typing `slow design on` or `off` as a prompt works too. With the mode off, the skills still load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
+By default the skills load on their own when the agent judges them useful, and only wait for you on choices that are hard to reverse. In Claude Code you can make the agent wait for you every time with `/slow-design wait`. Every prompt then reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Go back to the default with `/slow-design auto`. Typing `slow design wait` or `slow design auto` as a prompt works too.
 
 Unless you use auto mode, Claude Code asks before the skill reads its own files, because the plugin is installed outside your project. Choose to allow reading from that folder for the session, or add this to the `permissions.allow` list in your settings so it doesn't ask again:
 
@@ -39,7 +39,7 @@ codex plugin marketplace add mattobee/slow-down-design
 codex plugin add slow-design@slow-down-design
 ```
 
-Slow design mode is not available in Codex yet. Codex does not load the plugin's hook, so typing `slow design on` does nothing. The skills work as normal.
+`/slow-design wait` is not available in Codex yet. Codex does not load the plugin's hook, so typing `slow design wait` does nothing. The skills work as normal.
 
 ### GitHub Copilot CLI
 
@@ -48,7 +48,7 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
-Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, the agent uses the think-before-designing skill when designing something new, shows you the results of its checks, and waits for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop following the mode. Run `/slow-design on` again to remind it. Typing `slow design on` as a prompt does nothing in Copilot.
+Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, the agent uses the think-before-designing skill when designing something new, shows you the results of its checks, and waits for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it. Typing `slow design wait` as a prompt does nothing in Copilot.
 
 ### Pi
 
@@ -58,7 +58,7 @@ pi install npm:@mattobee/slow-design
 
 Or install from GitHub with `pi install git:github.com/mattobee/slow-down-design`.
 
-Turn on slow design mode for a session with `/slow-design on`, and off with `/slow-design off`. While it is on, every prompt reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. With the mode off, the skills still load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
+Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. On auto, the skills load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
 
 ### Antigravity CLI
 
@@ -68,7 +68,7 @@ Antigravity CLI replaces Gemini CLI.
 agy plugin install https://github.com/mattobee/slow-down-design
 ```
 
-Slow design mode is not available in Antigravity yet.
+`/slow-design wait` is not available in Antigravity yet.
 
 ### Cursor, VS Code, Kiro, and other Agent Plugins clients
 

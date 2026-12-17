@@ -1,13 +1,14 @@
-// Slow design mode for Pi: /slow-design on|off, kept in the session.
-// While on, each prompt tells the agent to use the think-before-designing skill and wait after its checks.
+// Slow design for Pi: /slow-design wait|auto, kept in the session.
+// While set to wait, each prompt tells the agent to use the think-before-designing skill and wait after its checks.
 export const REMINDER =
-  "Slow design mode is on. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 const ENTRY = "slow-design-mode";
-const VALUES = ["on", "off"];
+const VALUES = ["wait", "auto"];
+const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 
 export function parseArg(text) {
   const [arg] = String(text || "").trim().toLowerCase().split(/\s+/);
-  return VALUES.includes(arg) ? arg : null;
+  return VALUES.includes(arg) ? arg : Object.hasOwn(OLD_NAMES, arg) ? OLD_NAMES[arg] : null;
 }
 
 export function completeArgs(prefix) {
@@ -16,7 +17,8 @@ export function completeArgs(prefix) {
   return values.length ? values.map((value) => ({ value, label: value })) : null;
 }
 
-// The latest saved setting in the session wins. A session without one is off.
+// The latest saved setting in the session wins. A session without one is auto.
+// The saved data keeps its old "on" field, so sessions saved before the rename still restore.
 export function isOn(entries) {
   if (!Array.isArray(entries)) return false;
   for (let i = entries.length - 1; i >= 0; i -= 1) {
@@ -29,7 +31,7 @@ export function isOn(entries) {
 export default function slowDesign(pi) {
   let on = false;
 
-  const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "slow design: on" : undefined);
+  const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "slow design: wait" : undefined);
   const restore = (ctx) => {
     const sessions = ctx?.sessionManager;
     on = isOn(sessions?.getBranch?.() || sessions?.getEntries?.());
@@ -37,18 +39,18 @@ export default function slowDesign(pi) {
   };
 
   pi.registerCommand("slow-design", {
-    description: "Turn slow design mode on or off for this session: on|off",
+    description: "Set slow design for this session: wait for you after the design checks, or auto",
     getArgumentCompletions: completeArgs,
     handler: async (args, ctx) => {
       const arg = parseArg(args);
       if (!arg) {
-        ctx?.ui?.notify?.(`Slow design mode is ${on ? "on" : "off"}. Use /slow-design on or /slow-design off.`, "info");
+        ctx?.ui?.notify?.(`Slow design is set to ${on ? "wait" : "auto"}. Use /slow-design wait or /slow-design auto.`, "info");
         return;
       }
-      on = arg === "on";
+      on = arg === "wait";
       pi.appendEntry(ENTRY, { on });
       showStatus(ctx);
-      ctx?.ui?.notify?.(`Slow design mode ${arg}.`, "info");
+      ctx?.ui?.notify?.(`Slow design set to ${arg}.`, "info");
     },
   });
 
