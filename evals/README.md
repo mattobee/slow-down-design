@@ -2,7 +2,7 @@
 
 A harness that runs each skill's output evals against several agent clients, grades the runs, and reports the results per client.
 
-The cases stay in each skill's `evals/evals.json`, in the [agentskills.io format](https://agentskills.io/skill-creation/evaluating-skills). The harness in `harness/` runs them. It needs Python 3.10 or later and no other packages.
+The cases live in `<skill-name>/evals.json` in this folder, in the [agentskills.io format](https://agentskills.io/skill-creation/evaluating-skills). The harness in `harness/` runs them. It needs Python 3.10 or later and no other packages.
 
 ## Run
 

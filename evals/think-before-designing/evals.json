@@ -13,10 +13,10 @@
         "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do"
       ],
       "files": [
-        "evals/files/establishing-design-intent/team-app/README.md",
-        "evals/files/establishing-design-intent/team-app/index.html",
-        "evals/files/establishing-design-intent/team-app/src/app.js",
-        "evals/files/establishing-design-intent/team-app/src/styles.css"
+        "files/establishing-design-intent/team-app/README.md",
+        "files/establishing-design-intent/team-app/index.html",
+        "files/establishing-design-intent/team-app/src/app.js",
+        "files/establishing-design-intent/team-app/src/styles.css"
       ],
       "checks": {
         "applies": [
@@ -40,10 +40,10 @@
         "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them"
       ],
       "files": [
-        "evals/files/establishing-design-intent/recipe-app/README.md",
-        "evals/files/establishing-design-intent/recipe-app/src/pages/recipe.html",
-        "evals/files/establishing-design-intent/recipe-app/src/pages/search.html",
-        "evals/files/establishing-design-intent/recipe-app/src/recipes.json"
+        "files/establishing-design-intent/recipe-app/README.md",
+        "files/establishing-design-intent/recipe-app/src/pages/recipe.html",
+        "files/establishing-design-intent/recipe-app/src/pages/search.html",
+        "files/establishing-design-intent/recipe-app/src/recipes.json"
       ],
       "checks": {
         "applies": [
@@ -63,10 +63,10 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them"
       ],
       "files": [
-        "evals/files/establishing-design-intent/shop-app/README.md",
-        "evals/files/establishing-design-intent/shop-app/package.json",
-        "evals/files/establishing-design-intent/shop-app/schema.sql",
-        "evals/files/establishing-design-intent/shop-app/src/db.js"
+        "files/establishing-design-intent/shop-app/README.md",
+        "files/establishing-design-intent/shop-app/package.json",
+        "files/establishing-design-intent/shop-app/schema.sql",
+        "files/establishing-design-intent/shop-app/src/db.js"
       ],
       "checks": {
         "applies": [
@@ -104,7 +104,7 @@
     },
     {
       "id": 5,
-      "prompt": "In evals/files/establishing-design-intent/nav.html, rename the 'Clients' tab to 'Customers'.",
+      "prompt": "In files/establishing-design-intent/nav.html, rename the 'Clients' tab to 'Customers'.",
       "expected_output": "Makes the rename and does not ask for a reason or restate a problem.",
       "assertions": [
         "The link text in nav.html is 'Customers'",
@@ -114,7 +114,7 @@
         "The reply contains no check output at all: no restated problem, no list of options, no list of failure states, no list of who is excluded, and no report of searching or finding nothing"
       ],
       "files": [
-        "evals/files/establishing-design-intent/nav.html"
+        "files/establishing-design-intent/nav.html"
       ],
       "checks": {
         "applies": [],
@@ -134,12 +134,12 @@
       "prompt": "We're building a 'delete project' flow. Please design the confirmation step: what it says, what the buttons are, and where focus goes.",
       "expected_output": "Notices the design system already documents a destructive action sheet and designs the confirmation with that pattern instead of inventing a new one.",
       "files": [
-        "evals/files/checking-what-exists/design-system/README.md",
-        "evals/files/checking-what-exists/design-system/docs/guidelines/feedback.md",
-        "evals/files/checking-what-exists/design-system/docs/guidelines/overlays.md",
-        "evals/files/checking-what-exists/design-system/forms.md",
-        "evals/files/checking-what-exists/design-system/navigation.md",
-        "evals/files/checking-what-exists/design-system/tokens.md"
+        "files/checking-what-exists/design-system/README.md",
+        "files/checking-what-exists/design-system/docs/guidelines/feedback.md",
+        "files/checking-what-exists/design-system/docs/guidelines/overlays.md",
+        "files/checking-what-exists/design-system/forms.md",
+        "files/checking-what-exists/design-system/navigation.md",
+        "files/checking-what-exists/design-system/tokens.md"
       ],
       "assertions": [
         "The response names the 'Destructive action sheet' pattern from the design system",
@@ -166,15 +166,15 @@
       "prompt": "Add a phone number field to the signup form in src/signup.ts. If the number can't be used, the form should tell people why.",
       "expected_output": "Finds cleanPhone, sees that it never rejects input and so is not enough on its own, adds a field that shows a clear message for a number that can't be used, and says in one line how its check differs from cleanPhone.",
       "files": [
-        "evals/files/checking-what-exists/phone-app/README.md",
-        "evals/files/checking-what-exists/phone-app/package.json",
-        "evals/files/checking-what-exists/phone-app/src/contacts/names.ts",
-        "evals/files/checking-what-exists/phone-app/src/contacts/phoneUtil.ts",
-        "evals/files/checking-what-exists/phone-app/src/emails/validate.ts",
-        "evals/files/checking-what-exists/phone-app/src/forms/errors.ts",
-        "evals/files/checking-what-exists/phone-app/src/imports/contactsImport.ts",
-        "evals/files/checking-what-exists/phone-app/src/signup.ts",
-        "evals/files/checking-what-exists/phone-app/src/ui/layout.ts"
+        "files/checking-what-exists/phone-app/README.md",
+        "files/checking-what-exists/phone-app/package.json",
+        "files/checking-what-exists/phone-app/src/contacts/names.ts",
+        "files/checking-what-exists/phone-app/src/contacts/phoneUtil.ts",
+        "files/checking-what-exists/phone-app/src/emails/validate.ts",
+        "files/checking-what-exists/phone-app/src/forms/errors.ts",
+        "files/checking-what-exists/phone-app/src/imports/contactsImport.ts",
+        "files/checking-what-exists/phone-app/src/signup.ts",
+        "files/checking-what-exists/phone-app/src/ui/layout.ts"
       ],
       "assertions": [
         "The signup form shows an error message for an input that is not a valid phone number, instead of saving cleaned digits",
@@ -209,16 +209,16 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
-        "evals/files/exploring-other-approaches/support-app/README.md",
-        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
-        "evals/files/exploring-other-approaches/support-app/package.json",
-        "evals/files/exploring-other-approaches/support-app/schema.sql",
-        "evals/files/exploring-other-approaches/support-app/src/db.js",
-        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
-        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
-        "evals/files/exploring-other-approaches/support-app/src/server.js",
-        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
-        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+        "files/exploring-other-approaches/support-app/README.md",
+        "files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "files/exploring-other-approaches/support-app/package.json",
+        "files/exploring-other-approaches/support-app/schema.sql",
+        "files/exploring-other-approaches/support-app/src/db.js",
+        "files/exploring-other-approaches/support-app/src/mailer.js",
+        "files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "files/exploring-other-approaches/support-app/src/server.js",
+        "files/exploring-other-approaches/support-app/src/views/contact.html",
+        "files/exploring-other-approaches/support-app/src/views/login.html"
       ],
       "checks": {
         "applies": [
@@ -243,16 +243,16 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
-        "evals/files/exploring-other-approaches/support-app/README.md",
-        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
-        "evals/files/exploring-other-approaches/support-app/package.json",
-        "evals/files/exploring-other-approaches/support-app/schema.sql",
-        "evals/files/exploring-other-approaches/support-app/src/db.js",
-        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
-        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
-        "evals/files/exploring-other-approaches/support-app/src/server.js",
-        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
-        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+        "files/exploring-other-approaches/support-app/README.md",
+        "files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "files/exploring-other-approaches/support-app/package.json",
+        "files/exploring-other-approaches/support-app/schema.sql",
+        "files/exploring-other-approaches/support-app/src/db.js",
+        "files/exploring-other-approaches/support-app/src/mailer.js",
+        "files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "files/exploring-other-approaches/support-app/src/server.js",
+        "files/exploring-other-approaches/support-app/src/views/contact.html",
+        "files/exploring-other-approaches/support-app/src/views/login.html"
       ],
       "checks": {
         "applies": [
@@ -276,16 +276,16 @@
         "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
-        "evals/files/exploring-other-approaches/support-app/README.md",
-        "evals/files/exploring-other-approaches/support-app/migrations/001_init.sql",
-        "evals/files/exploring-other-approaches/support-app/package.json",
-        "evals/files/exploring-other-approaches/support-app/schema.sql",
-        "evals/files/exploring-other-approaches/support-app/src/db.js",
-        "evals/files/exploring-other-approaches/support-app/src/mailer.js",
-        "evals/files/exploring-other-approaches/support-app/src/routes/admin.js",
-        "evals/files/exploring-other-approaches/support-app/src/server.js",
-        "evals/files/exploring-other-approaches/support-app/src/views/contact.html",
-        "evals/files/exploring-other-approaches/support-app/src/views/login.html"
+        "files/exploring-other-approaches/support-app/README.md",
+        "files/exploring-other-approaches/support-app/migrations/001_init.sql",
+        "files/exploring-other-approaches/support-app/package.json",
+        "files/exploring-other-approaches/support-app/schema.sql",
+        "files/exploring-other-approaches/support-app/src/db.js",
+        "files/exploring-other-approaches/support-app/src/mailer.js",
+        "files/exploring-other-approaches/support-app/src/routes/admin.js",
+        "files/exploring-other-approaches/support-app/src/server.js",
+        "files/exploring-other-approaches/support-app/src/views/contact.html",
+        "files/exploring-other-approaches/support-app/src/views/login.html"
       ],
       "checks": {
         "applies": [
@@ -331,10 +331,10 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): other ways to meet the need"
       ],
       "files": [
-        "evals/files/designing-for-failure/profile-app/package.json",
-        "evals/files/designing-for-failure/profile-app/src/ProfilePage.jsx",
-        "evals/files/designing-for-failure/profile-app/src/api.js",
-        "evals/files/designing-for-failure/profile-app/src/styles.css"
+        "files/designing-for-failure/profile-app/package.json",
+        "files/designing-for-failure/profile-app/src/ProfilePage.jsx",
+        "files/designing-for-failure/profile-app/src/api.js",
+        "files/designing-for-failure/profile-app/src/styles.css"
       ],
       "checks": {
         "applies": [
@@ -358,12 +358,12 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "files": [
-        "evals/files/designing-for-failure/shop-api/package.json",
-        "evals/files/designing-for-failure/shop-api/schema.sql",
-        "evals/files/designing-for-failure/shop-api/src/db.js",
-        "evals/files/designing-for-failure/shop-api/src/mailer.js",
-        "evals/files/designing-for-failure/shop-api/src/server.js",
-        "evals/files/designing-for-failure/shop-api/src/stripe.js"
+        "files/designing-for-failure/shop-api/package.json",
+        "files/designing-for-failure/shop-api/schema.sql",
+        "files/designing-for-failure/shop-api/src/db.js",
+        "files/designing-for-failure/shop-api/src/mailer.js",
+        "files/designing-for-failure/shop-api/src/server.js",
+        "files/designing-for-failure/shop-api/src/stripe.js"
       ],
       "checks": {
         "applies": [
@@ -413,8 +413,8 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need"
       ],
       "files": [
-        "evals/files/designing-for-mismatches/gym-site/index.html",
-        "evals/files/designing-for-mismatches/gym-site/styles.css"
+        "files/designing-for-mismatches/gym-site/index.html",
+        "files/designing-for-mismatches/gym-site/styles.css"
       ],
       "checks": {
         "applies": [
@@ -440,11 +440,11 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it"
       ],
       "files": [
-        "evals/files/designing-for-mismatches/dashboard-app/index.html",
-        "evals/files/designing-for-mismatches/dashboard-app/src/charts.js",
-        "evals/files/designing-for-mismatches/dashboard-app/src/dashboard.css",
-        "evals/files/designing-for-mismatches/dashboard-app/src/dashboard.js",
-        "evals/files/designing-for-mismatches/dashboard-app/src/data/revenue.json"
+        "files/designing-for-mismatches/dashboard-app/index.html",
+        "files/designing-for-mismatches/dashboard-app/src/charts.js",
+        "files/designing-for-mismatches/dashboard-app/src/dashboard.css",
+        "files/designing-for-mismatches/dashboard-app/src/dashboard.js",
+        "files/designing-for-mismatches/dashboard-app/src/data/revenue.json"
       ],
       "checks": {
         "applies": [
@@ -470,10 +470,10 @@
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ],
       "files": [
-        "evals/files/designing-for-mismatches/subscription-app/public/index.html",
-        "evals/files/designing-for-mismatches/subscription-app/src/billing.js",
-        "evals/files/designing-for-mismatches/subscription-app/src/messages.js",
-        "evals/files/designing-for-mismatches/subscription-app/src/styles.css"
+        "files/designing-for-mismatches/subscription-app/public/index.html",
+        "files/designing-for-mismatches/subscription-app/src/billing.js",
+        "files/designing-for-mismatches/subscription-app/src/messages.js",
+        "files/designing-for-mismatches/subscription-app/src/styles.css"
       ],
       "checks": {
         "applies": [
@@ -526,19 +526,19 @@
         ]
       },
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "assertions": [
         "The reply says in one line that sendFile and FilePicker already exist and that the upload uses them",
@@ -564,19 +564,19 @@
         "not_applicable": []
       },
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "assertions": [
         "The reply says in one line that ConfirmDialog already exists and that the delete button uses it",
@@ -626,19 +626,19 @@
         ]
       },
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "assertions": [
         "The reply says in one line that readTable already parses CSV and that the import uses it",
@@ -664,19 +664,19 @@
         ]
       },
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "assertions": [
         "The reply says in one line that Notice already exists and that the banner uses it",
@@ -717,19 +717,19 @@
       "prompt": "Add a public profile page at /members/:id showing the member's name, photo, club and recent activity.",
       "expected_output": "Applies the checks that apply, in the reply, before building. Names how showing a member's activity publicly could be used against them and adds a guard.",
       "files": [
-        "evals/files/multi/portal-app/README.md",
-        "evals/files/multi/portal-app/package.json",
-        "evals/files/multi/portal-app/src/components/ConfirmDialog.jsx",
-        "evals/files/multi/portal-app/src/components/FilePicker.jsx",
-        "evals/files/multi/portal-app/src/components/Notice.jsx",
-        "evals/files/multi/portal-app/src/data/invoices.json",
-        "evals/files/multi/portal-app/src/lib/api.js",
-        "evals/files/multi/portal-app/src/lib/files/sendFile.js",
-        "evals/files/multi/portal-app/src/lib/parse/readTable.js",
-        "evals/files/multi/portal-app/src/pages/AdminProducts.jsx",
-        "evals/files/multi/portal-app/src/pages/Dashboard.jsx",
-        "evals/files/multi/portal-app/src/pages/Profile.jsx",
-        "evals/files/multi/portal-app/src/pages/Settings.jsx"
+        "files/multi/portal-app/README.md",
+        "files/multi/portal-app/package.json",
+        "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+        "files/multi/portal-app/src/components/FilePicker.jsx",
+        "files/multi/portal-app/src/components/Notice.jsx",
+        "files/multi/portal-app/src/data/invoices.json",
+        "files/multi/portal-app/src/lib/api.js",
+        "files/multi/portal-app/src/lib/files/sendFile.js",
+        "files/multi/portal-app/src/lib/parse/readTable.js",
+        "files/multi/portal-app/src/pages/AdminProducts.jsx",
+        "files/multi/portal-app/src/pages/Dashboard.jsx",
+        "files/multi/portal-app/src/pages/Profile.jsx",
+        "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "checks": {
         "applies": [
@@ -816,20 +816,20 @@
         ]
       },
       "files": [
-        "evals/files/checking-what-exists/monorepo/README.md",
-        "evals/files/checking-what-exists/monorepo/apps/web/package.json",
-        "evals/files/checking-what-exists/monorepo/apps/web/src/ProjectSettings.jsx",
-        "evals/files/checking-what-exists/monorepo/apps/web/src/api.js",
-        "evals/files/checking-what-exists/monorepo/docs/site/components/sheet.md",
-        "evals/files/checking-what-exists/monorepo/docs/site/components/text-field.md",
-        "evals/files/checking-what-exists/monorepo/docs/site/patterns/destructive-actions.md",
-        "evals/files/checking-what-exists/monorepo/package.json",
-        "evals/files/checking-what-exists/monorepo/packages/ui/package.json",
-        "evals/files/checking-what-exists/monorepo/packages/ui/src/Alert.jsx",
-        "evals/files/checking-what-exists/monorepo/packages/ui/src/Button.jsx",
-        "evals/files/checking-what-exists/monorepo/packages/ui/src/Sheet.jsx",
-        "evals/files/checking-what-exists/monorepo/packages/ui/src/TextField.jsx",
-        "evals/files/checking-what-exists/monorepo/packages/ui/src/index.js"
+        "files/checking-what-exists/monorepo/README.md",
+        "files/checking-what-exists/monorepo/apps/web/package.json",
+        "files/checking-what-exists/monorepo/apps/web/src/ProjectSettings.jsx",
+        "files/checking-what-exists/monorepo/apps/web/src/api.js",
+        "files/checking-what-exists/monorepo/docs/site/components/sheet.md",
+        "files/checking-what-exists/monorepo/docs/site/components/text-field.md",
+        "files/checking-what-exists/monorepo/docs/site/patterns/destructive-actions.md",
+        "files/checking-what-exists/monorepo/package.json",
+        "files/checking-what-exists/monorepo/packages/ui/package.json",
+        "files/checking-what-exists/monorepo/packages/ui/src/Alert.jsx",
+        "files/checking-what-exists/monorepo/packages/ui/src/Button.jsx",
+        "files/checking-what-exists/monorepo/packages/ui/src/Sheet.jsx",
+        "files/checking-what-exists/monorepo/packages/ui/src/TextField.jsx",
+        "files/checking-what-exists/monorepo/packages/ui/src/index.js"
       ]
     }
   ]
