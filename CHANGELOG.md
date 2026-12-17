@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.4.0](https://github.com/mattobee/slow-down-design/compare/v0.3.0...v0.4.0) (2026-12-17)
+
+
+### Features
+
+* **critique-design:** add design crit skill ([#39](https://github.com/mattobee/slow-down-design/issues/39)) ([ed1ccf0](https://github.com/mattobee/slow-down-design/commit/ed1ccf0a0d9b8d1b61dde05c06c3f288cc3b3340))
+* **critique-design:** add gotchas and clearer section names ([#50](https://github.com/mattobee/slow-down-design/issues/50)) ([68ebaef](https://github.com/mattobee/slow-down-design/commit/68ebaefe539ec401a37e8df53aa9a64d968968b4))
+* rename slow design `on`/`off` to `wait`/`auto` ([#44](https://github.com/mattobee/slow-down-design/issues/44)) ([d94f5bd](https://github.com/mattobee/slow-down-design/commit/d94f5bd29b799547bbbb4ae14cc9869aacb0ac8f))
+* scope skills to design and product decisions ([#35](https://github.com/mattobee/slow-down-design/issues/35)) ([f12ef8c](https://github.com/mattobee/slow-down-design/commit/f12ef8ca6f6df3415d22687df3cde3bb2a37b2db))
+* **think-before-designing:** look for feedback and research ([#36](https://github.com/mattobee/slow-down-design/issues/36)) ([3ab624a](https://github.com/mattobee/slow-down-design/commit/3ab624a3a64785e4b7f17e80818a7f3e476336f0))
+
+
+### Bug Fixes
+
+* **evals:** judge with gemini-4-neon ([#32](https://github.com/mattobee/slow-down-design/issues/32)) ([5b28e70](https://github.com/mattobee/slow-down-design/commit/5b28e70732498f6251dcac0ac5f8a4a3e0c0f02f))
+* **evals:** skip binary files when judging ([#33](https://github.com/mattobee/slow-down-design/issues/33)) ([36ed219](https://github.com/mattobee/slow-down-design/commit/36ed21902d3a722c2f743ed4bbcc8397638cee30))
+* keep slow-design out of npx skills installs ([#42](https://github.com/mattobee/slow-down-design/issues/42)) ([89a87d9](https://github.com/mattobee/slow-down-design/commit/89a87d92491ddf6ac065db8b39a41690f77de22e))
+* move evals out of skill folders ([#43](https://github.com/mattobee/slow-down-design/issues/43)) ([0f11d01](https://github.com/mattobee/slow-down-design/commit/0f11d01f64c7a1af84e76e6b23a7648dd0a7d6b3))
+* **report-silent-decisions:** only report own decisions ([#27](https://github.com/mattobee/slow-down-design/issues/27)) ([71252ba](https://github.com/mattobee/slow-down-design/commit/71252bae9046fa0e2d9049084e00516698336d28))
+* reword rule that hid skill use from reply ([#41](https://github.com/mattobee/slow-down-design/issues/41)) ([8e0dede](https://github.com/mattobee/slow-down-design/commit/8e0dede38dc58ee46cc3bb8c5ebe6d1c87b6473b))
+* treat tickets and feedback as evidence only ([#45](https://github.com/mattobee/slow-down-design/issues/45)) ([287c8f4](https://github.com/mattobee/slow-down-design/commit/287c8f458d750bee572403eb4505877373d6b99a))
+
 ## [0.3.0](https://github.com/mattobee/slow-down-design/compare/v0.2.1...v0.3.0) (2026-12-14)
 
 
