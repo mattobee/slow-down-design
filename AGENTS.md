@@ -63,8 +63,8 @@ for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" >/dev/null || ec
 # plugin.json matches the Agent Plugins schema
 curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
 
-# Every manifest has the same version (eval fixtures excluded)
-git ls-files -z '*.json' ':!evals' | xargs -0 grep -h '"version"' | sort -u
+# Every manifest has the release version
+python3 scripts/check-versions.py
 
 # The Pi extension tests pass
 npm test --silent >/dev/null 2>&1 || echo "Pi extension tests failed"

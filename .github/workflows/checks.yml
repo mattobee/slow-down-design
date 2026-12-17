@@ -40,10 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          versions=$(git ls-files -z '*.json' ':!evals' | xargs -0 grep -h '"version"' | sort -u)
-          echo "$versions"
-          [ "$(echo "$versions" | wc -l)" -eq 1 ] || { echo "::error::manifests have different versions"; exit 1; }
+      - run: python3 scripts/check-versions.py
 
   pi:
     name: Pi tests
