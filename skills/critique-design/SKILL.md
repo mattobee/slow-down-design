@@ -34,8 +34,8 @@ Stay on what people see, read and do, and who can do it. Leave internal engineer
 Write these parts, in this order, in plain prose lines:
 
 1. **Goal:** One line: who it is for and what it should help them do. Say whether this came from the user, a named source, or was inferred.
-2. **Works:** Up to three things that serve the goal and should be kept. Each names the element and why it serves the goal. Leave this out if nothing does.
-3. **Works against the goal:** Ranked by how much it gets in the way of the person, most first. Each line names the exact element (a field, a button, a step, a line of the spec), the problem, who it affects and what it stops them doing. Not the fix. Keep it to the points that matter most, at most about five. Put related problems in one line.
+2. **Strengths:** Up to three things that serve the goal and should be kept. Each names the element and why it serves the goal. Leave this out if nothing does.
+3. **Problems:** Ranked by how much it gets in the way of the person, most first. Each line names the exact element (a field, a button, a step, a line of the spec), the problem, who it affects and what it stops them doing. Not the fix. Keep it to the points that matter most, at most about five. Put related problems in one line.
 4. **Unknowns:** What only testing with people, real data or states not shown could settle, and the quickest way to find out. Leave this out if there is nothing.
 5. **Questions:** Only questions whose answer would change the crit, such as an unclear goal or audience. Leave this out if there are none.
 
@@ -51,7 +51,7 @@ Write these parts, in this order, in plain prose lines:
 - Write plainly and neutrally. No harsh or loaded words, and no praise wrapped around a problem to soften it.
 - Do not give an overall score, grade or verdict, such as "ready to ship". The crit informs the decision. The person who owns the design makes it.
 - Judge the design, not the person who made it. Treat the agent's own work the same as anyone else's.
-- A missing label, keyboard path, error announcement, validation or way out that the design shows or states always goes in "Works against the goal", whatever its rank, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Unknowns" instead.
+- A missing label, keyboard path, error announcement, validation or way out that the design shows or states always goes in "Problems", whatever its rank, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Unknowns" instead.
 - If the whole approach looks wrong for the goal, say so in one line as a question about the goal, not as a new design.
 - Keep the reply about the design. Do not narrate the steps or reference files that produced it. If the user asks which skill you used or how the crit was made, tell them.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask. Infer the goal, mark it as inferred and carry on.
