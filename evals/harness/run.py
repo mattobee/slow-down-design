@@ -28,7 +28,8 @@ from pathlib import Path
 from clients import CLIENTS
 
 REPO = Path(__file__).resolve().parents[2]
-# Plugin parts every client might load. Evals live outside them, so the agent cannot read the assertions.
+# Plugin parts every client might load. Eval folders are left out so the agent cannot read the assertions:
+# refs from before evals moved to evals/<skill>/ still have them under skills/.
 BUNDLE_PARTS = ["plugin.json", ".claude-plugin", ".codex-plugin", ".github/plugin", "com.anthropic.claude-code",
                 "com.openai.codex", "com.github.copilot", "scripts", "skills"]
 TIMEOUT = 900
@@ -42,7 +43,7 @@ def build_bundle(source, dest):
     for part in BUNDLE_PARTS:
         src = source / part
         if src.is_dir():
-            shutil.copytree(src, dest / part)
+            shutil.copytree(src, dest / part, ignore=shutil.ignore_patterns("evals"))
         elif src.exists():
             (dest / part).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest / part)
