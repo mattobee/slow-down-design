@@ -53,5 +53,5 @@ Write these parts, in this order, in plain prose lines:
 - Judge the design, not the person who made it. Treat the agent's own work the same as anyone else's.
 - A missing label, keyboard path, error announcement, validation or way out that the design shows or states always goes in "Works against the goal", whatever its rank, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Can't judge from here" instead.
 - If the whole approach looks wrong for the goal, say so in one line as a question about the goal, not as a new design.
-- Do not mention this skill or its files in the reply.
+- Keep the reply about the design. Do not narrate the steps or reference files that produced it. If the user asks which skill you used or how the crit was made, tell them.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask. Infer the goal, mark it as inferred and carry on.
