@@ -175,6 +175,13 @@ class RunTest(unittest.TestCase):
             self.assertTrue((dest / "skills/x/SKILL.md").exists())
             self.assertFalse((dest / "skills/x/evals").exists())
 
+    def test_every_case_input_file_exists(self):
+        for path in sorted((run.REPO / "evals").glob("*/evals.json")):
+            skill = path.parent.name
+            for case in run.load_evals(run.REPO, skill)["evals"]:
+                for src in run.fixture_files(skill, case).values():
+                    self.assertTrue(src.is_file(), f"{skill} case {case['id']}: {src}")
+
 
 class ReportTest(unittest.TestCase):
     def test_comparison_pairs_cases(self):
