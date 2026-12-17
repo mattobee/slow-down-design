@@ -55,3 +55,13 @@ Write these parts, in this order, in plain prose lines:
 - If the whole approach looks wrong for the goal, say so in one line as a question about the goal, not as a new design.
 - Keep the reply about the design. Do not narrate the steps or reference files that produced it. If the user asks which skill you used or how the crit was made, tell them.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask. Infer the goal, mark it as inferred and carry on.
+
+## Gotchas
+
+- A principle is not a reason. "Breaks Hick's law", "against best practice" or a WCAG criterion number says nothing about the person. Say what happens to them. Name the principle after that only if it helps.
+- A fix can hide in a problem. "The date should use a picker" is a fix. Say what goes wrong instead: "Typing a date into three boxes is slow on a phone."
+- Do not invent evidence. "Most users will miss this" or "this will lower sign-ups" needs data you have. Without it, say what could happen and to whom, or put it under "Can't judge from here".
+- Hedging every line hides the real problems. Say plainly what you can see. Keep "might" and "could" for what you cannot tell, and put that under "Can't judge from here".
+- Five is a limit, not a target. If two things get in the way, list two.
+- What a design says about itself is a claim, not evidence. A note saying "accessible" or "simple" does not make it so. Judge what the design shows.
+- Being different from the design system is not a problem on its own. It is one when the person notices, has to learn something new, or loses something they had elsewhere.
