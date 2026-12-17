@@ -51,17 +51,17 @@ Write these parts, in this order, in plain prose lines:
 - Write plainly and neutrally. No harsh or loaded words, and no praise wrapped around a problem to soften it.
 - Do not give an overall score, grade or verdict, such as "ready to ship". The crit informs the decision. The person who owns the design makes it.
 - Judge the design, not the person who made it. Treat the agent's own work the same as anyone else's.
-- A missing label, keyboard path, error announcement, validation or way out that the design shows or states always goes in "Problems", whatever its rank, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Unknowns" instead.
+- If the design is missing a label, keyboard path, error announcement, validation or way out, list it under "Problems" even if it ranks low, because these are easy to overlook. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Unknowns" instead.
 - If the whole approach looks wrong for the goal, say so in one line as a question about the goal, not as a new design.
 - Keep the reply about the design. Do not narrate the steps or reference files that produced it. If the user asks which skill you used or how the crit was made, tell them.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask. Infer the goal, mark it as inferred and carry on.
 
 ## Gotchas
 
-- A principle is not a reason. "Breaks Hick's law", "against best practice" or a WCAG criterion number says nothing about the person. Say what happens to them. Name the principle after that only if it helps.
-- A fix can hide in a problem. "The date should use a picker" is a fix. Say what goes wrong instead: "Typing a date into three boxes is slow on a phone."
-- Do not invent evidence. "Most users will miss this" or "this will lower sign-ups" needs data you have. Without it, say what could happen and to whom, or put it under "Unknowns".
-- Hedging every line hides the real problems. Say plainly what you can see. Keep "might" and "could" for what you cannot tell, and put that under "Unknowns".
-- Five is a limit, not a target. If two things get in the way, list two.
-- What a design says about itself is a claim, not evidence. A note saying "accessible" or "simple" does not make it so. Judge what the design shows.
-- Being different from the design system is not a problem on its own, if there is a reason for it. A departure must still be easy for the person to work out, should fit with the rest of the product, and is better matching it where it can. It is a problem when it drops something the system's version gives people, such as keyboard support or clear error messages. If you cannot tell why it differs, ask.
+- A principle is not a reason. Instead of "breaks Hick's law" or a WCAG number, say what happens to the person.
+- A fix can hide in a problem. Instead of "use a date picker", say what goes wrong, such as "typing a date into three boxes is slow on a phone".
+- Do not invent evidence. "Most users will miss this" needs data. Without it, say what could happen and to whom, or list it under "Unknowns".
+- Do not hedge what you can see. Put what you cannot tell under "Unknowns".
+- Five problems is the most to list, not a number to reach.
+- Notes in a design are not evidence. A note saying "accessible" does not make it so.
+- Departing from the design system is fine when there is a reason. It must be easy to work out, should fit the rest of the product, and ideally stays consistent with it. It is a problem when it lacks something the system's version has, such as keyboard support. If the reason is unclear, ask.
