@@ -20,6 +20,8 @@ test("parses wait and auto, and the old on and off", () => {
   assert.equal(parseArg("off"), "auto");
   assert.equal(parseArg("once"), null);
   assert.equal(parseArg(""), null);
+  assert.equal(parseArg("constructor"), null);
+  assert.equal(parseArg("__proto__"), null);
 });
 
 test("completes wait and auto", () => {

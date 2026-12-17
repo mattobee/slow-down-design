@@ -8,7 +8,7 @@ const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 
 export function parseArg(text) {
   const [arg] = String(text || "").trim().toLowerCase().split(/\s+/);
-  return VALUES.includes(arg) ? arg : OLD_NAMES[arg] || null;
+  return VALUES.includes(arg) ? arg : Object.hasOwn(OLD_NAMES, arg) ? OLD_NAMES[arg] : null;
 }
 
 export function completeArgs(prefix) {
