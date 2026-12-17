@@ -28,7 +28,10 @@ jobs:
 
       - name: plugin.json matches the Agent Plugins schema
         if: ${{ !cancelled() }}
-        run: curl -fsS https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
+        # ajv cannot open /dev/stdin when it is a pipe on Linux, so save the schema first.
+        run: |
+          curl -fsS -o "$RUNNER_TEMP/plugin.schema.json" https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
+          npx -y ajv-cli@5 validate --spec=draft2020 -s "$RUNNER_TEMP/plugin.schema.json" -d plugin.json
 
       - name: Every manifest has the same version
         if: ${{ !cancelled() }}
