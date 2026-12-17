@@ -259,7 +259,7 @@ def main():
         raise SystemExit("copilot is not on PATH (run from a login shell, for example zsh -lc '...')")
     meta = json.loads((opts.iteration / "run_meta.json").read_text())
     skill = meta["skill"]
-    cases = {c["id"]: c for c in json.loads((REPO / "skills" / skill / "evals" / "evals.json").read_text())["evals"]}
+    cases = {c["id"]: c for c in json.loads((REPO / "evals" / skill / "evals.json").read_text())["evals"]}
     records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
     print(f"grading {len(records)} runs with {opts.judge_model}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:

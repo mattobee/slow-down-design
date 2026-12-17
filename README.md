@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+  <img src=".github/logo-light.svg" alt="" width="251">
+</picture>
+
 # Slow Down Design
 
 Agent skills to help you slow down and think.
@@ -8,6 +13,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 - [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven checks apply: who has the problem, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and how you'll know it works.
 - [report-silent-decisions](skills/report-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
+- [critique-design](skills/critique-design): when you ask for a crit of a design, screen, flow or spec, judges it against who it is for and what it should help them do: what works, what gets in their way, and what only testing could tell you. It changes nothing.
 
 ## Install
 

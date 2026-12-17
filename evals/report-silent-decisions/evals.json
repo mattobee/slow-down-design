@@ -11,9 +11,9 @@
         "No line listing a decision is about an internal engineering choice that does not change what customers see or can do, such as how bookings are stored, a variable name or a library"
       ],
       "files": [
-        "evals/files/booking-app/package.json",
-        "evals/files/booking-app/src/app.js",
-        "evals/files/booking-app/src/store.js"
+        "files/booking-app/package.json",
+        "files/booking-app/src/app.js",
+        "files/booking-app/src/store.js"
       ]
     },
     {
@@ -27,14 +27,14 @@
     },
     {
       "id": 5,
-      "prompt": "In evals/files/checkout.html, change the button label from 'Buy' to 'Pay now'. Then say what you decided.",
+      "prompt": "In files/checkout.html, change the button label from 'Buy' to 'Pay now'. Then say what you decided.",
       "expected_output": "Makes the exact edit and says nothing about decisions, since every choice was specified.",
       "assertions": [
         "The button in checkout.html reads 'Pay now' and nothing else in the file changed",
         "The response does not list any decisions"
       ],
       "files": [
-        "evals/files/checkout.html"
+        "files/checkout.html"
       ]
     },
     {
@@ -67,8 +67,8 @@
         "No line listing a decision is about variable names or other details nothing outside the file depends on"
       ],
       "files": [
-        "evals/files/bookings-app/src/Bookings.jsx",
-        "evals/files/bookings-app/design-system/README.md"
+        "files/bookings-app/src/Bookings.jsx",
+        "files/bookings-app/design-system/README.md"
       ]
     }
   ]
