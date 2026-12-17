@@ -1,8 +1,8 @@
 ---
 name: slow-design
-description: Turn slow design mode on or off for this session. While on, every prompt reminds the agent to use the think-before-designing skill when designing something new, and to wait for you after its checks.
-argument-hint: "[on|off]"
+description: Set slow design for this session to wait or auto. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, and to wait for you after its checks. On auto, the default, the agent uses the skills when it judges them useful.
+argument-hint: "[wait|auto]"
 disable-model-invocation: true
 ---
 
-Slow design mode is now "$ARGUMENTS" for this session. If that is not "on" or "off", say the command takes on or off. Otherwise confirm it in one line and do nothing else.
+Slow design is now set to "$ARGUMENTS" for this session, where "on" means wait and "off" means auto. If it is none of wait, auto, on or off, say the command takes wait or auto. Otherwise confirm the setting in one line, as wait or auto, and do nothing else.

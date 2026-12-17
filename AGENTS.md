@@ -11,10 +11,10 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
 - `plugin.json`: the portable [Agent Plugins](https://agent-plugins.org) manifest. Only the fields the spec allows.
 - `com.anthropic.claude-code/`, `com.openai.codex/`, `com.github.copilot/`: parts for one client only (the `/slow-design` skill or command, and the hook files), in client extension directories as the Agent Plugins spec requires. Claude Code and Codex find them through their own manifests. Copilot reads `com.github.copilot/commands/` on its own, because the root `plugin.json` follows the Agent Plugins spec.
-- `dev.pi/`: the Pi extension for slow design mode, with its tests. Run them with `npm test`.
+- `dev.pi/`: the Pi extension for `/slow-design wait|auto`, with its tests. Run them with `npm test`.
 - `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
 - `evals/`: the eval harness that runs each skill's output evals against several agent clients. See `evals/README.md`.
-- `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
+- `scripts/slow-design-mode.sh`: the `/slow-design wait|auto` hook, shared by Claude Code and Codex.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
 ## Skills

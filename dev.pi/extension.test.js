@@ -12,39 +12,42 @@ function fakePi() {
   return pi;
 }
 
-test("parses only on and off", () => {
-  assert.equal(parseArg(" On "), "on");
-  assert.equal(parseArg("off"), "off");
-  assert.equal(parseArg("on on"), "on");
+test("parses wait and auto, and the old on and off", () => {
+  assert.equal(parseArg(" Wait "), "wait");
+  assert.equal(parseArg("auto"), "auto");
+  assert.equal(parseArg("wait wait"), "wait");
+  assert.equal(parseArg("on"), "wait");
+  assert.equal(parseArg("off"), "auto");
   assert.equal(parseArg("once"), null);
   assert.equal(parseArg(""), null);
 });
 
-test("completes on and off", () => {
-  assert.deepEqual(completeArgs("o").map((c) => c.value), ["on", "off"]);
+test("completes wait and auto", () => {
+  assert.deepEqual(completeArgs("").map((c) => c.value), ["wait", "auto"]);
+  assert.deepEqual(completeArgs("a").map((c) => c.value), ["auto"]);
   assert.equal(completeArgs("x"), null);
 });
 
-test("latest saved setting wins, default off", () => {
+test("latest saved setting wins, default auto", () => {
   const e = (on) => ({ type: "custom", customType: "slow-design-mode", data: { on } });
   assert.equal(isOn(undefined), false);
   assert.equal(isOn([e(true)]), true);
   assert.equal(isOn([e(true), { type: "message" }, e(false)]), false);
 });
 
-test("adds the reminder only while on", async () => {
+test("adds the reminder only while set to wait", async () => {
   const pi = fakePi();
   const sections = {};
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
   assert.equal(sections["slow-design"], undefined);
 
-  await pi.commands["slow-design"].handler("on", {});
+  await pi.commands["slow-design"].handler("wait", {});
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
   assert.match(sections["slow-design"], /think-before-designing/);
   const replaced = await pi.handlers.before_agent_start({ systemPrompt: "base" });
-  assert.match(replaced.systemPrompt, /^base\n\nSlow design mode is on/);
+  assert.match(replaced.systemPrompt, /^base\n\nSlow design is set to wait/);
 
-  await pi.commands["slow-design"].handler("off", {});
+  await pi.commands["slow-design"].handler("auto", {});
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
   assert.equal(sections["slow-design"], undefined);
   assert.equal(await pi.handlers.before_agent_start({ systemPrompt: "base" }), undefined);
