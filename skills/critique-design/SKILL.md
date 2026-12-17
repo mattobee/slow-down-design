@@ -64,4 +64,4 @@ Write these parts, in this order, in plain prose lines:
 - Hedging every line hides the real problems. Say plainly what you can see. Keep "might" and "could" for what you cannot tell, and put that under "Can't judge from here".
 - Five is a limit, not a target. If two things get in the way, list two.
 - What a design says about itself is a claim, not evidence. A note saying "accessible" or "simple" does not make it so. Judge what the design shows.
-- Being different from the design system is not a problem on its own. It is one when the person notices, has to learn something new, or loses something they had elsewhere.
+- Being different from the design system is not a problem on its own, if there is a reason for it. A departure must still be easy for the person to work out, should fit with the rest of the product, and is better matching it where it can. It is a problem when it drops something the system's version gives people, such as keyboard support or clear error messages. If you cannot tell why it differs, ask.
