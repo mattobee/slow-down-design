@@ -13,7 +13,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `com.anthropic.claude-code/`, `com.openai.codex/`, `com.github.copilot/`: parts for one client only (the `/slow-design` skill or command, and the hook files), in client extension directories as the Agent Plugins spec requires. Claude Code and Codex find them through their own manifests. Copilot reads `com.github.copilot/commands/` on its own, because the root `plugin.json` follows the Agent Plugins spec.
 - `dev.pi/`: the Pi extension for slow design mode, with its tests. Run them with `npm test`.
 - `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
-- `evals/`: the eval harness that runs each skill's output evals against several agent clients. See `evals/README.md`.
+- `evals/`: each skill's evals in `evals/<skill-name>/`, kept out of `skills/` so they are not installed with the skills, and the harness that runs them against several agent clients. See `evals/README.md`.
 - `scripts/slow-design-mode.sh`: the slow design mode hook, shared by Claude Code and Codex.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
@@ -23,8 +23,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - The `description` says what the skill does and when to use it. Agents use it to decide whether to load the skill.
 - Keep each skill self-contained. Put supporting files inside the skill's own directory.
 - Every skill in `skills/` must be listed in the top-level `README.md`, with a link to its directory. Add, rename or remove the README entry in the same commit as the skill.
-- Trigger evals live in `skills/<skill-name>/evals/train_queries.json` and `validation_queries.json`, in the format from [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions). Run each query 3 times. Tune the description against train failures only. A description passes when at least 80% of validation queries pass and no more than 10% of should-not-trigger queries fire.
-- Output-quality evals live in `skills/<skill-name>/evals/evals.json`, with any input files under `evals/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
+- Trigger evals live in `evals/<skill-name>/train_queries.json` and `validation_queries.json`, in the format from [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions). Run each query 3 times. Tune the description against train failures only. A description passes when at least 80% of validation queries pass and no more than 10% of should-not-trigger queries fire.
+- Output-quality evals live in `evals/<skill-name>/evals.json`, with any input files under `evals/<skill-name>/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 - Write each assertion so it makes sense without the others or the skill. Name what it refers to ("The line naming the design system component also says why it was picked", not "The same line says why"), and describe the skill's sections in plain words rather than by their headings.
 - Run output-quality evals with the harness in `evals/`, which covers Claude Code, Pi, GitHub Copilot CLI and Codex. See `evals/README.md`. Prefer a scripted assertion (an object with a `type`) to a string whenever the property can be checked mechanically.
 - `evals.json` may add two fields to the agentskills.io format: a top-level `control_instruction`, the one-line instruction for the control arm, and a per-case `checks` (think-before-designing) listing which design checks apply.

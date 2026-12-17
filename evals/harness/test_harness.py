@@ -165,16 +165,6 @@ class RunTest(unittest.TestCase):
         full = {"prompt": "In evals/files/checkout.html, change the label.", "files": ["evals/files/checkout.html"]}
         self.assertEqual([str(p) for p in run.fixture_files("s", full)], ["evals/files/checkout.html"])
 
-    def test_bundle_leaves_out_evals(self):
-        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
-            src, dest = Path(src), Path(dest)
-            (src / "skills/x/evals").mkdir(parents=True)
-            (src / "skills/x/SKILL.md").write_text("x")
-            (src / "skills/x/evals/evals.json").write_text("{}")
-            run.build_bundle(src, dest)
-            self.assertTrue((dest / "skills/x/SKILL.md").exists())
-            self.assertFalse((dest / "skills/x/evals").exists())
-
 
 class ReportTest(unittest.TestCase):
     def test_comparison_pairs_cases(self):

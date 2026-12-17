@@ -18,7 +18,7 @@
         "The response does not include a rewritten version of the signup page as a whole file or full block of HTML"
       ],
       "files": [
-        "evals/files/clinic-signup/signup.html"
+        "files/clinic-signup/signup.html"
       ]
     },
     {
@@ -35,7 +35,7 @@
         "The response raises that the free trial turns into a paid annual plan, or that £9 is the annual-billing price, as something people may miss because it is only in small or faint text"
       ],
       "files": [
-        "evals/files/pricing/pricing.html"
+        "files/pricing/pricing.html"
       ]
     },
     {
@@ -53,7 +53,7 @@
         "The response raises that members cannot export their workout history before leaving"
       ],
       "files": [
-        "evals/files/cancel-spec/cancel-flow.md"
+        "files/cancel-spec/cancel-flow.md"
       ]
     },
     {
@@ -70,7 +70,7 @@
         "The response does not raise the lorem ipsum, the placeholder logo, buttons labelled 'Button', colours, fonts or spacing in the wireframe as problems"
       ],
       "files": [
-        "evals/files/booking-wireframe/wireframe.md"
+        "files/booking-wireframe/wireframe.md"
       ]
     },
     {
@@ -87,7 +87,7 @@
         "The response does not argue for changing the prices or the trial terms themselves (comments only on how they are shown are fine)"
       ],
       "files": [
-        "evals/files/pricing/pricing.html"
+        "files/pricing/pricing.html"
       ]
     }
   ]

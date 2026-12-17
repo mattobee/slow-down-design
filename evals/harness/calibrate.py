@@ -84,7 +84,7 @@ def pick(pool, n, per_run, seed):
 
 def item_for(run_dir, verdicts, n):
     record = json.loads((run_dir / "record.json").read_text())
-    case = next(c for c in json.loads((grade.REPO / "skills" / verdicts[0]["skill"] / "evals" / "evals.json").read_text())["evals"] if c["id"] == record["case"])
+    case = next(c for c in json.loads((grade.REPO / "evals" / verdicts[0]["skill"] / "evals.json").read_text())["evals"] if c["id"] == record["case"])
     files = []
     cut = lambda t: t if len(t) <= MAX_FILE_CHARS else t[:MAX_FILE_CHARS] + "\n[... cut ...]"
     for f, body, diff in grade.file_changes(record, run_dir / "outputs", grade.fixture_files(verdicts[0]["skill"], case)):
@@ -129,7 +129,7 @@ def second(opts):
         k = key[item_id]
         run_dir = Path(k["run"])
         record = json.loads((run_dir / "record.json").read_text())
-        case = next(c for c in json.loads((grade.REPO / "skills" / k["skill"] / "evals" / "evals.json").read_text())["evals"] if c["id"] == record["case"])
+        case = next(c for c in json.loads((grade.REPO / "evals" / k["skill"] / "evals.json").read_text())["evals"] if c["id"] == record["case"])
         judged = [(i, a) for i, a in enumerate(case["assertions"]) if not (isinstance(a, dict) and "type" in a)]
         model = overrides.get(k["client"], opts.model)
         verdicts = grade.judge_verdicts(case, record, run_dir / "outputs", judged, model, run_dir.parents[3] / "judge-cache", k["skill"])

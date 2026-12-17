@@ -28,21 +28,21 @@ from pathlib import Path
 from clients import CLIENTS
 
 REPO = Path(__file__).resolve().parents[2]
-# Plugin parts every client might load. Eval folders are left out so the agent cannot read the assertions.
+# Plugin parts every client might load. Evals live outside them, so the agent cannot read the assertions.
 BUNDLE_PARTS = ["plugin.json", ".claude-plugin", ".codex-plugin", ".github/plugin", "com.anthropic.claude-code",
                 "com.openai.codex", "com.github.copilot", "scripts", "skills"]
 TIMEOUT = 900
 
 
 def load_evals(source, skill):
-    return json.loads((source / "skills" / skill / "evals" / "evals.json").read_text())
+    return json.loads((source / "evals" / skill / "evals.json").read_text())
 
 
 def build_bundle(source, dest):
     for part in BUNDLE_PARTS:
         src = source / part
         if src.is_dir():
-            shutil.copytree(src, dest / part, ignore=shutil.ignore_patterns("evals"))
+            shutil.copytree(src, dest / part)
         elif src.exists():
             (dest / part).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest / part)
@@ -81,7 +81,7 @@ def fixture_files(skill, case):
         common = 0
         while all(len(p) > common + 1 for p in parts) and len({p[common] for p in parts}) == 1:
             common += 1
-    return {Path(*p[common:]): REPO / "skills" / skill / f for f, p in zip(files, parts)}
+    return {Path(*p[common:]): REPO / "evals" / skill / f for f, p in zip(files, parts)}
 
 
 NOT_SAVED_DIRS = {"node_modules", ".git"}  # left out of outputs, so not counted as changes either
@@ -175,7 +175,7 @@ def main():
     opts.models = dict(m.split("=", 1) for m in opts.model)
     data = load_evals(REPO, opts.skill)
     if "control" in arms and not data.get("control_instruction"):
-        sys.exit(f"{opts.skill}/evals/evals.json has no control_instruction for the control arm")
+        sys.exit(f"evals/{opts.skill}/evals.json has no control_instruction for the control arm")
     cases = data["evals"]
     if opts.cases:
         wanted = {int(c) for c in opts.cases.split(",")}
