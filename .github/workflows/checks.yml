@@ -1,0 +1,56 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Every JSON file parses
+        if: ${{ !cancelled() }}
+        run: |
+          fail=0
+          for f in $(git ls-files '*.json'); do
+            python3 -m json.tool "$f" >/dev/null || { echo "::error file=$f::invalid JSON"; fail=1; }
+          done
+          exit $fail
+
+      - name: plugin.json matches the Agent Plugins schema
+        if: ${{ !cancelled() }}
+        run: curl -fsS https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
+
+      - name: Every manifest has the same version
+        if: ${{ !cancelled() }}
+        run: |
+          versions=$(git ls-files -z '*.json' ':!evals' | xargs -0 grep -h '"version"' | sort -u)
+          echo "$versions"
+          [ "$(echo "$versions" | wc -l)" -eq 1 ] || { echo "::error::manifests have different versions"; exit 1; }
+
+      - name: Pi extension tests
+        if: ${{ !cancelled() }}
+        run: npm test
+
+      - name: Eval harness tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover evals/harness
+
+      - name: Every skill is linked from the README
+        if: ${{ !cancelled() }}
+        run: |
+          fail=0
+          for d in skills/*/; do
+            d=${d%/}
+            grep -q "($d" README.md || { echo "::error file=README.md::missing from README: $d"; fail=1; }
+          done
+          exit $fail

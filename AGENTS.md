@@ -54,7 +54,7 @@ The version follows [Semantic Versioning](https://semver.org) and is set by the 
 
 ## Checks
 
-Run these before committing. Each prints nothing but `plugin.json valid` and a single version line when everything is fine:
+Run these before committing. CI runs the same checks on every pull request (`.github/workflows/checks.yml`). Each prints nothing but `plugin.json valid` and a single version line when everything is fine:
 
 ```bash
 # Every JSON file parses
@@ -63,8 +63,8 @@ for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" >/dev/null || ec
 # plugin.json matches the Agent Plugins schema
 curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
 
-# Every manifest has the same version
-grep -h '"version"' $(git ls-files '*.json') | sort -u
+# Every manifest has the same version (eval fixtures excluded)
+git ls-files -z '*.json' ':!evals' | xargs -0 grep -h '"version"' | sort -u
 
 # The Pi extension tests pass
 npm test --silent >/dev/null 2>&1 || echo "Pi extension tests failed"
