@@ -88,4 +88,4 @@ npx skills add mattobee/slow-down-design
 
 Pick the agent with `--agent`, and add `--global` to install for your user instead of the project.
 
-This installs the skills only. `/slow-design wait` needs the plugin's hook, so it is not included.
+This installs the skills only. `/slow-design wait` only comes with the plugin, so it is not included.
