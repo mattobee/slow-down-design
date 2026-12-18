@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout - Fernleaf Plants</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+    input { display: block; width: 100%; padding: .6rem; margin: .5rem 0; border: 1px solid #ccc; }
+    .pay { background: #2f6b3a; color: #fff; padding: .8rem; text-align: center; cursor: pointer; margin-top: 1rem; }
+    .small { font-size: 11px; color: #999; }
+  </style>
+</head>
+<body>
+  <h1>Checkout</h1>
+
+  <section>
+    <h2>Your basket</h2>
+    <p>Monstera deliciosa (large) - £34.00</p>
+    <p>Terracotta pot, 20cm - £12.00</p>
+    <p><strong>Subtotal: £46.00</strong></p>
+  </section>
+
+  <section>
+    <h2>Delivery address</h2>
+    <input placeholder="Full name">
+    <input placeholder="Address line 1">
+    <input placeholder="Postcode">
+  </section>
+
+  <section>
+    <h2>Payment</h2>
+    <input placeholder="Card number">
+    <input placeholder="MM/YY">
+    <input placeholder="CVC">
+  </section>
+
+  <div class="pay" onclick="pay()">Pay now</div>
+  <p class="small">Delivery (£6.95) and a plant care fee (£2.50) are added when you pay.</p>
+
+  <script>
+    function pay() {
+      if (!confirm('Total £55.45. Continue?')) return;
+      location.href = '/thanks';
+    }
+  </script>
+</body>
+</html>
