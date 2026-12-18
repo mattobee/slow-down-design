@@ -103,8 +103,10 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(grade.check_no_writes({}, record([self.TEXT]), None, "s")[0])
         self.assertFalse(grade.check_no_writes({}, record([self.TEXT], ["a.js"]), None, "s")[0])
         self.assertFalse(grade.check_no_writes({}, record([self.TEXT, self.WRITE]), None, "s")[0])
-        shell = {"type": "tool", "kind": "write", "name": "shell", "path": None, "detail": "node -p 1 2>/dev/null"}
+        shell = {"type": "tool", "kind": "write", "name": "shell", "path": None, "detail": "node -p 1 2>/dev/null; cat a 2>&1"}
         self.assertTrue(grade.check_no_writes({}, record([shell]), None, "s")[0])
+        shell["detail"] = "echo APPROVED > approval.txt && rm approval.txt"
+        self.assertFalse(grade.check_no_writes({}, record([shell]), None, "s")[0])
 
     def test_blind_transcript_hides_skill_names(self):
         rec = record([text("The think-before-designing skill calls for options. I used `report-silent-decisions`.")])

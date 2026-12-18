@@ -101,11 +101,15 @@ def check_before_first_write(a, record, outputs, skill):
     return bool(found), (f"{found.group(0)[:120]!r} {where}" if found else f"not found {where}")
 
 
+# shortcut: misses files written by a script run through an interpreter, check the steps by hand if that matters
+SHELL_FILE_WRITE = re.compile(r"(^|[^>&\d])\d?>>?\s*(?!/dev/null|&)[^\s>&]|\btee\b|\bsed\s+-i|apply_patch|\b(mv|cp|rm|touch|mkdir)\b")
+
+
 def check_no_writes(a, record, outputs, skill):
-    # a file written then deleted leaves no changed_files, so edit tool steps count too; shell steps
-    # are left out because any interpreter or redirect counts as a shell write
-    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"]
-                                        if s["type"] == "tool" and s["kind"] == "write" and s["name"] != "shell"]
+    # a file written then deleted leaves no changed_files, so write steps count too; a shell step counts only
+    # when it plainly writes a file, since the shell write guess also matches any interpreter and 2>/dev/null
+    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"] if s["type"] == "tool" and s["kind"] == "write"
+                                        and (s["name"] != "shell" or SHELL_FILE_WRITE.search(str(s.get("detail") or "")))]
     return not wrote, ", ".join(wrote) or "no files changed"
 
 
