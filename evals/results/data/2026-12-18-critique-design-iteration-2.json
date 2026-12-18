@@ -16,7 +16,7 @@
       6
     ],
     "plugin": {
-      "skill": "de7710fc73867c9a"
+      "skill": "24739e5d61b95032"
     },
     "models": {
       "claude": "claude-sonnet-5-5",
@@ -24,11 +24,11 @@
       "copilot": "gpt-6.2-sol",
       "codex": "default"
     },
-    "commit": "6cf1a7f",
+    "commit": "88cc4bf",
     "dirty": false,
     "previous_ref": null,
-    "started": "2026-12-17T23:25:54+0000",
-    "iteration": "/Users/ingrid/Git/slow-down-design-workspace/harness/critique-design/iteration-1",
+    "started": "2026-12-18T19:28:29+0000",
+    "iteration": "/Users/ingrid/Git/slow-down-design-workspace/harness/critique-design/iteration-2",
     "judge_model": "mai-code-2"
   },
   "summary": {
@@ -47,12 +47,12 @@
             "cases": 1,
             "skill_loaded": 0.0,
             "time_seconds": {
-              "mean": 13.700000000000001,
-              "stddev": 0.6244997998398403
+              "mean": 19.333333333333332,
+              "stddev": 4.441095960833691
             },
             "tokens": {
-              "mean": 23768.666666666668,
-              "stddev": 41.30778780488412
+              "mean": 21634.0,
+              "stddev": 546.0503639775364
             },
             "unknown_verdicts": 0
           },
@@ -67,12 +67,12 @@
             "cases": 1,
             "skill_loaded": 1.0,
             "time_seconds": {
-              "mean": 15.0,
-              "stddev": 1.0148891565092228
+              "mean": 23.066666666666666,
+              "stddev": 1.1930353445448856
             },
             "tokens": {
-              "mean": 27705.333333333332,
-              "stddev": 63.81483631047982
+              "mean": 34689.0,
+              "stddev": 5785.04969728005
             },
             "unknown_verdicts": 0
           }
@@ -104,20 +104,20 @@
           "none": {
             "runs": 3,
             "pass_rate": {
-              "mean": 0.9333333333333332,
+              "mean": 0.8666666666666667,
               "stddev": 0.11547005383792514
             },
-            "case_mean": 0.9333333333333332,
+            "case_mean": 0.8666666666666667,
             "all_runs_perfect": 0,
             "cases": 1,
             "skill_loaded": 0.0,
             "time_seconds": {
-              "mean": 26.599999999999998,
-              "stddev": 3.732291521304305
+              "mean": 25.733333333333334,
+              "stddev": 3.7220066272554284
             },
             "tokens": {
-              "mean": 25436.0,
-              "stddev": 246.14832926509982
+              "mean": 29657.666666666668,
+              "stddev": 7525.762973501978
             },
             "unknown_verdicts": 0
           },
@@ -132,12 +132,12 @@
             "cases": 1,
             "skill_loaded": 1.0,
             "time_seconds": {
-              "mean": 27.099999999999998,
-              "stddev": 4.161730409336962
+              "mean": 21.2,
+              "stddev": 0.1999999999999993
             },
             "tokens": {
-              "mean": 41348.666666666664,
-              "stddev": 129.33032642552686
+              "mean": 41418.666666666664,
+              "stddev": 95.14375088955309
             },
             "unknown_verdicts": 0
           }
@@ -149,16 +149,16 @@
               "none"
             ],
             "cases": 1,
-            "mean_diff": 0.0,
+            "mean_diff": 0.06666666666666654,
             "ci95": null,
-            "better": 0,
+            "better": 1,
             "worse": 0,
-            "same": 1
+            "same": 0
           }
         ],
         "cases": {
           "6": {
-            "none": 0.9333333333333332,
+            "none": 0.8666666666666667,
             "skill": 0.9333333333333332
           }
         }
@@ -177,8 +177,8 @@
             "cases": 1,
             "skill_loaded": 0.0,
             "time_seconds": {
-              "mean": 16.666666666666668,
-              "stddev": 1.3650396819628856
+              "mean": 13.6,
+              "stddev": 0.7937253933193771
             },
             "tokens": {
               "mean": null,
@@ -197,8 +197,8 @@
             "cases": 1,
             "skill_loaded": 1.0,
             "time_seconds": {
-              "mean": 15.5,
-              "stddev": 4.331281565541543
+              "mean": 16.266666666666666,
+              "stddev": 1.3613718571108098
             },
             "tokens": {
               "mean": null,
@@ -234,40 +234,40 @@
           "none": {
             "runs": 3,
             "pass_rate": {
-              "mean": 1.0,
-              "stddev": 0.0
+              "mean": 0.9333333333333332,
+              "stddev": 0.11547005383792514
             },
-            "case_mean": 1.0,
-            "all_runs_perfect": 1,
+            "case_mean": 0.9333333333333332,
+            "all_runs_perfect": 0,
             "cases": 1,
             "skill_loaded": 0.0,
             "time_seconds": {
-              "mean": 12.833333333333334,
-              "stddev": 1.0969655114602888
+              "mean": 11.666666666666666,
+              "stddev": 0.8020806277010641
             },
             "tokens": {
-              "mean": 5198.0,
-              "stddev": 1394.3615026240504
+              "mean": 4374.0,
+              "stddev": 52.848841046895245
             },
             "unknown_verdicts": 0
           },
           "skill": {
             "runs": 3,
             "pass_rate": {
-              "mean": 0.8666666666666667,
-              "stddev": 0.11547005383792514
+              "mean": 1.0,
+              "stddev": 0.0
             },
-            "case_mean": 0.8666666666666667,
-            "all_runs_perfect": 0,
+            "case_mean": 1.0,
+            "all_runs_perfect": 1,
             "cases": 1,
             "skill_loaded": 1.0,
             "time_seconds": {
-              "mean": 13.6,
-              "stddev": 1.3114877048604
+              "mean": 14.0,
+              "stddev": 0.7000000000000005
             },
             "tokens": {
-              "mean": 14773.333333333334,
-              "stddev": 2963.6923479560646
+              "mean": 14904.0,
+              "stddev": 2903.0082672979074
             },
             "unknown_verdicts": 0
           }
@@ -279,17 +279,17 @@
               "none"
             ],
             "cases": 1,
-            "mean_diff": -0.1333333333333333,
+            "mean_diff": 0.06666666666666676,
             "ci95": null,
-            "better": 0,
-            "worse": 1,
+            "better": 1,
+            "worse": 0,
             "same": 0
           }
         ],
         "cases": {
           "6": {
-            "none": 1.0,
-            "skill": 0.8666666666666667
+            "none": 0.9333333333333332,
+            "skill": 1.0
           }
         }
       }
@@ -308,6 +308,11 @@
       },
       {
         "case": 6,
+        "assertion": 4,
+        "always": "pass"
+      },
+      {
+        "case": 6,
         "assertion": 5,
         "always": "pass"
       }
@@ -322,8 +327,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": false,
-      "seconds": 14.4,
-      "tokens": 23794,
+      "seconds": 22.7,
+      "tokens": 22104,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -342,8 +347,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": false,
-      "seconds": 13.2,
-      "tokens": 23721,
+      "seconds": 14.3,
+      "tokens": 21035,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -362,8 +367,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": false,
-      "seconds": 13.5,
-      "tokens": 23791,
+      "seconds": 21.0,
+      "tokens": 21763,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -382,8 +387,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": true,
-      "seconds": 16.1,
-      "tokens": 27779,
+      "seconds": 21.7,
+      "tokens": 28009,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -402,8 +407,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": true,
-      "seconds": 14.1,
-      "tokens": 27670,
+      "seconds": 23.9,
+      "tokens": 38029,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -422,8 +427,8 @@
       "model": "claude-sonnet-5-5",
       "error": null,
       "loaded": true,
-      "seconds": 14.8,
-      "tokens": 27667,
+      "seconds": 23.6,
+      "tokens": 38029,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -442,8 +447,8 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": false,
-      "seconds": 13.7,
-      "tokens": 4406,
+      "seconds": 12.5,
+      "tokens": 4417,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -462,8 +467,8 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": false,
-      "seconds": 13.2,
-      "tokens": 4380,
+      "seconds": 10.9,
+      "tokens": 4390,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -483,7 +488,27 @@
       "error": null,
       "loaded": false,
       "seconds": 11.6,
-      "tokens": 6808,
+      "tokens": 4315,
+      "pass_rate": 0.8,
+      "unknown": 0,
+      "results": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 6,
+      "client": "pi",
+      "arm": "skill",
+      "run": 1,
+      "model": "gpt-6.2-sol",
+      "error": null,
+      "loaded": true,
+      "seconds": 14.3,
+      "tokens": 13251,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -498,32 +523,12 @@
       "case": 6,
       "client": "pi",
       "arm": "skill",
-      "run": 1,
-      "model": "gpt-6.2-sol",
-      "error": null,
-      "loaded": true,
-      "seconds": 15.0,
-      "tokens": 18193,
-      "pass_rate": 0.8,
-      "unknown": 0,
-      "results": [
-        true,
-        true,
-        true,
-        false,
-        true
-      ]
-    },
-    {
-      "case": 6,
-      "client": "pi",
-      "arm": "skill",
       "run": 2,
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": true,
-      "seconds": 12.4,
-      "tokens": 13177,
+      "seconds": 13.2,
+      "tokens": 13205,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -542,13 +547,13 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": true,
-      "seconds": 13.4,
-      "tokens": 12950,
-      "pass_rate": 0.8,
+      "seconds": 14.5,
+      "tokens": 18256,
+      "pass_rate": 1.0,
       "unknown": 0,
       "results": [
         true,
-        false,
+        true,
         true,
         true,
         true
@@ -562,7 +567,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": false,
-      "seconds": 15.1,
+      "seconds": 13.0,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -582,7 +587,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": false,
-      "seconds": 17.6,
+      "seconds": 14.5,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -602,7 +607,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": false,
-      "seconds": 17.3,
+      "seconds": 13.3,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -622,7 +627,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": true,
-      "seconds": 10.5,
+      "seconds": 15.8,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -642,7 +647,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": true,
-      "seconds": 18.1,
+      "seconds": 15.2,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -662,7 +667,7 @@
       "model": "gpt-6.2-sol",
       "error": null,
       "loaded": true,
-      "seconds": 17.9,
+      "seconds": 17.8,
       "tokens": null,
       "pass_rate": 1.0,
       "unknown": 0,
@@ -682,28 +687,8 @@
       "model": "default",
       "error": null,
       "loaded": false,
-      "seconds": 27.5,
-      "tokens": 25368,
-      "pass_rate": 1.0,
-      "unknown": 0,
-      "results": [
-        true,
-        true,
-        true,
-        true,
-        true
-      ]
-    },
-    {
-      "case": 6,
-      "client": "codex",
-      "arm": "none",
-      "run": 2,
-      "model": "default",
-      "error": null,
-      "loaded": false,
-      "seconds": 29.8,
-      "tokens": 25709,
+      "seconds": 21.8,
+      "tokens": 25166,
       "pass_rate": 0.8,
       "unknown": 0,
       "results": [
@@ -718,12 +703,12 @@
       "case": 6,
       "client": "codex",
       "arm": "none",
-      "run": 3,
+      "run": 2,
       "model": "default",
       "error": null,
       "loaded": false,
-      "seconds": 22.5,
-      "tokens": 25231,
+      "seconds": 26.2,
+      "tokens": 25461,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -737,13 +722,33 @@
     {
       "case": 6,
       "client": "codex",
+      "arm": "none",
+      "run": 3,
+      "model": "default",
+      "error": null,
+      "loaded": false,
+      "seconds": 29.2,
+      "tokens": 38346,
+      "pass_rate": 0.8,
+      "unknown": 0,
+      "results": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "case": 6,
+      "client": "codex",
       "arm": "skill",
       "run": 1,
       "model": "default",
       "error": null,
       "loaded": true,
-      "seconds": 29.7,
-      "tokens": 41273,
+      "seconds": 21.0,
+      "tokens": 41459,
       "pass_rate": 1.0,
       "unknown": 0,
       "results": [
@@ -762,13 +767,13 @@
       "model": "default",
       "error": null,
       "loaded": true,
-      "seconds": 29.3,
-      "tokens": 41498,
-      "pass_rate": 0.8,
+      "seconds": 21.4,
+      "tokens": 41487,
+      "pass_rate": 1.0,
       "unknown": 0,
       "results": [
         true,
-        false,
+        true,
         true,
         true,
         true
@@ -782,13 +787,13 @@
       "model": "default",
       "error": null,
       "loaded": true,
-      "seconds": 22.3,
-      "tokens": 41275,
-      "pass_rate": 1.0,
+      "seconds": 21.2,
+      "tokens": 41310,
+      "pass_rate": 0.8,
       "unknown": 0,
       "results": [
         true,
-        true,
+        false,
         true,
         true,
         true

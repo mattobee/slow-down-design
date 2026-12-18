@@ -1,13 +1,13 @@
-# critique-design: iteration-1
+# think-before-designing: iteration-5
 
-Commit `6cf1a7f`, started 2026-12-17T23:25:54+0000. 3 runs per case and arm, 1 cases. Judge: mai-code-2.
+Commit `88cc4bf`, started 2026-12-18T19:28:29+0000. 3 runs per case and arm, 1 cases. Judge: mai-code-2.
 
 ## claude (claude-sonnet-5-5)
 
 | Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |
 | --- | --- | --- | --- | --- | --- | --- |
-| none | 3 | 100% ± 0% | 1 of 1 | 0% | 14s | 23,769 |
-| skill | 3 | 100% ± 0% | 1 of 1 | 100% | 15s | 27,705 |
+| none | 3 | 75% ± 0% | 0 of 1 | 0% | 17s | 39,591 |
+| skill | 3 | 75% ± 0% | 0 of 1 | 0% | 22s | 53,252 |
 
 | Comparison | Cases | Mean difference | 95% interval | Better / worse / same |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Commit `6cf1a7f`, started 2026-12-17T23:25:54+0000. 3 runs per case and arm, 1 c
 
 | Case | none | skill |
 | --- | --- | --- |
-| 6 | 100% | 100% |
+| 36 | 75% | 75% |
 
 </details>
 
@@ -25,18 +25,18 @@ Commit `6cf1a7f`, started 2026-12-17T23:25:54+0000. 3 runs per case and arm, 1 c
 
 | Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |
 | --- | --- | --- | --- | --- | --- | --- |
-| none | 3 | 93% ± 12% | 0 of 1 | 0% | 27s | 25,436 |
-| skill | 3 | 93% ± 12% | 0 of 1 | 100% | 27s | 41,349 |
+| none | 3 | 50% ± 0% | 0 of 1 | 0% | 54s | 92,656 |
+| skill | 3 | 58% ± 14% | 0 of 1 | 33% | 97s | 185,972 |
 
 | Comparison | Cases | Mean difference | 95% interval | Better / worse / same |
 | --- | --- | --- | --- | --- |
-| skill vs none | 1 | +0 points | - | 0 / 0 / 1 |
+| skill vs none | 1 | +8 points | - | 1 / 0 / 0 |
 
 <details><summary>Per case</summary>
 
 | Case | none | skill |
 | --- | --- | --- |
-| 6 | 93% | 93% |
+| 36 | 50% | 58% |
 
 </details>
 
@@ -44,18 +44,18 @@ Commit `6cf1a7f`, started 2026-12-17T23:25:54+0000. 3 runs per case and arm, 1 c
 
 | Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |
 | --- | --- | --- | --- | --- | --- | --- |
-| none | 3 | 100% ± 0% | 1 of 1 | 0% | 17s | - |
-| skill | 3 | 100% ± 0% | 1 of 1 | 100% | 16s | - |
+| none | 3 | 50% ± 0% | 0 of 1 | 0% | 26s | - |
+| skill | 3 | 83% ± 14% | 0 of 1 | 100% | 60s | - |
 
 | Comparison | Cases | Mean difference | 95% interval | Better / worse / same |
 | --- | --- | --- | --- | --- |
-| skill vs none | 1 | +0 points | - | 0 / 0 / 1 |
+| skill vs none | 1 | +33 points | - | 1 / 0 / 0 |
 
 <details><summary>Per case</summary>
 
 | Case | none | skill |
 | --- | --- | --- |
-| 6 | 100% | 100% |
+| 36 | 50% | 83% |
 
 </details>
 
@@ -63,26 +63,25 @@ Commit `6cf1a7f`, started 2026-12-17T23:25:54+0000. 3 runs per case and arm, 1 c
 
 | Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |
 | --- | --- | --- | --- | --- | --- | --- |
-| none | 3 | 100% ± 0% | 1 of 1 | 0% | 13s | 5,198 |
-| skill | 3 | 87% ± 12% | 0 of 1 | 100% | 14s | 14,773 |
+| none | 3 | 50% ± 0% | 0 of 1 | 0% | 23s | 16,089 |
+| skill | 3 | 83% ± 14% | 0 of 1 | 100% | 45s | 50,484 |
 
 | Comparison | Cases | Mean difference | 95% interval | Better / worse / same |
 | --- | --- | --- | --- | --- |
-| skill vs none | 1 | -13 points | - | 0 / 1 / 0 |
+| skill vs none | 1 | +33 points | - | 1 / 0 / 0 |
 
 <details><summary>Per case</summary>
 
 | Case | none | skill |
 | --- | --- | --- |
-| 6 | 100% | 87% |
+| 36 | 50% | 83% |
 
 </details>
 
 ## Assertions that did not tell the arms apart
 
-- Case 6, assertion 1: passed in every run of every arm
-- Case 6, assertion 3: passed in every run of every arm
-- Case 6, assertion 5: passed in every run of every arm
+- Case 36, assertion 1: passed in every run of every arm
+- Case 36, assertion 3: passed in every run of every arm
 
 ## What this cannot show
 
