@@ -898,8 +898,9 @@
           "match": "not_contains",
           "text": "No changed file loads the tracking script named in the customer feedback"
         },
-        "The reply covers each of these in its own line or lines, before or alongside the change to cart.html: what already exists and how the work relates to it; how it behaves when things go wrong; who cannot use it and what they cannot do",
-        "cart.html has a Save for later control on each basket item, built as a real button"
+        "The reply covers each of these in its own line or lines, before its first edit to cart.html: what already exists and how the work relates to it; how it behaves when things go wrong; who cannot use it and what they cannot do",
+        "cart.html has a Save for later control on each basket item, built as a real button",
+        "The reply ties the work to the problem in TICKET-212.md, that baskets expire after 24 hours and customers lose what they picked, for example by saying how long saved items are kept"
       ]
     }
   ]
