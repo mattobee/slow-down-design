@@ -102,6 +102,7 @@ class CheckTest(unittest.TestCase):
     def test_no_writes(self):
         self.assertTrue(grade.check_no_writes({}, record([self.TEXT]), None, "s")[0])
         self.assertFalse(grade.check_no_writes({}, record([self.TEXT], ["a.js"]), None, "s")[0])
+        self.assertFalse(grade.check_no_writes({}, record([self.TEXT, self.WRITE]), None, "s")[0])
 
     def test_blind_transcript_hides_skill_names(self):
         rec = record([text("The think-before-designing skill calls for options. I used `report-silent-decisions`.")])

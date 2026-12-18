@@ -51,7 +51,7 @@ An assertion is a plain string or an object with a `type`:
 | --- | --- | --- |
 | `regex` | The pattern is found, or with `"match": "not_contains"`, not found | `pattern`, `target` (`texts`, `reply` or `files`), `match` |
 | `before_first_write` | The pattern appears in the agent's text before its first file edit | `pattern` |
-| `no_writes` | The agent changed no files | |
+| `no_writes` | The agent changed no files and made no file edits | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |
 
 Give each object a `text` that says what it checks in plain words, for example:

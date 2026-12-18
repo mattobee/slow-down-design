@@ -102,7 +102,9 @@ def check_before_first_write(a, record, outputs, skill):
 
 
 def check_no_writes(a, record, outputs, skill):
-    return not record["changed_files"], ", ".join(record["changed_files"]) or "no files changed"
+    # a file written then deleted leaves no changed_files, so the edit steps count too
+    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"] if s["type"] == "tool" and s["kind"] == "write"]
+    return not wrote, ", ".join(wrote) or "no files changed"
 
 
 def check_skill_loaded(a, record, outputs, skill):
