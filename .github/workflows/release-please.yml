@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release
+        with:
+          # A token other than GITHUB_TOKEN, so CI runs on release PRs. Falls back until the secret exists.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
 
   # Publishes to npm, where the Pi package gallery finds it, using npm trusted publishing.
   npm:
