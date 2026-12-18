@@ -1,0 +1,24 @@
+name: Snyk
+
+on:
+  pull_request:
+    paths: ["skills/**", ".github/workflows/snyk.yml"]
+  push:
+    branches: [main]
+    paths: ["skills/**", ".github/workflows/snyk.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Snyk skill scan
+    # Pull requests from forks don't get secrets, so skip them.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx snyk-agent-scan@0.7.4 --ci skills/
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
