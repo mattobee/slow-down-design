@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uvx snyk-agent-scan@0.7.4 --ci skills/
+      # --ci requires --dangerously-run-mcp-servers. Only skills/ is scanned, which has no MCP server configs,
+      # and fork pull requests are skipped, so only someone with write access could add one.
+      - run: uvx snyk-agent-scan@0.7.4 --ci --dangerously-run-mcp-servers skills/
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
