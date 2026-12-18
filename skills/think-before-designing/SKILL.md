@@ -14,13 +14,13 @@ The checks work the same for planning and for code. When the work is a plan, spe
 
 | Slow down and… | Applies when | Read |
 |---|---|---|
-| Say who has the problem | Nothing in the request, its ticket, the conversation or the project says who has the problem and what goes wrong for them, even in passing. Naming who it is aimed at is not enough | [intent.md](references/intent.md) |
+| Start with the problem | Nothing in the request, its ticket, the conversation or the project says who has the problem and what goes wrong for them, even in passing. Naming who it is aimed at is not enough | [intent.md](references/intent.md) |
 | Look for what already exists | Anything new is about to be made | [ground.md](references/ground.md) |
 | Design three, not one | The user asks for options, or names a mechanism (page, button, banner, report, integration) with no reason, or with a reason that something smaller or already there could meet | [alternatives.md](references/alternatives.md) |
 | Design for failure | A form, upload, payment, sign-in, scheduled email or message, multi-step flow, anything a person waits on, or anything a person can abandon | [strain.md](references/strain.md) |
 | Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
-| Decide how you'll know it works | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners or layout | [evidence.md](references/evidence.md) |
+| Define what success looks like | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners or layout | [evidence.md](references/evidence.md) |
 
 ## Steps
 
