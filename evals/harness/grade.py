@@ -102,8 +102,10 @@ def check_before_first_write(a, record, outputs, skill):
 
 
 def check_no_writes(a, record, outputs, skill):
-    # a file written then deleted leaves no changed_files, so the edit steps count too
-    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"] if s["type"] == "tool" and s["kind"] == "write"]
+    # a file written then deleted leaves no changed_files, so edit tool steps count too; shell steps
+    # are left out because any interpreter or redirect counts as a shell write
+    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"]
+                                        if s["type"] == "tool" and s["kind"] == "write" and s["name"] != "shell"]
     return not wrote, ", ".join(wrote) or "no files changed"
 
 
