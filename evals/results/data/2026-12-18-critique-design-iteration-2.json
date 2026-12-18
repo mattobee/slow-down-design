@@ -28,7 +28,7 @@
     "dirty": false,
     "previous_ref": null,
     "started": "2026-12-18T19:28:29+0000",
-    "iteration": "/Users/ingrid/Git/slow-down-design-workspace/harness/critique-design/iteration-2",
+    "iteration": "iteration-2",
     "judge_model": "mai-code-2"
   },
   "summary": {
@@ -48,7 +48,7 @@
             "skill_loaded": 0.0,
             "time_seconds": {
               "mean": 19.333333333333332,
-              "stddev": 4.441095960833691
+              "stddev": 4.4410959608336915
             },
             "tokens": {
               "mean": 21634.0,
@@ -105,7 +105,7 @@
             "runs": 3,
             "pass_rate": {
               "mean": 0.8666666666666667,
-              "stddev": 0.11547005383792514
+              "stddev": 0.11547005383792512
             },
             "case_mean": 0.8666666666666667,
             "all_runs_perfect": 0,
@@ -113,7 +113,7 @@
             "skill_loaded": 0.0,
             "time_seconds": {
               "mean": 25.733333333333334,
-              "stddev": 3.7220066272554284
+              "stddev": 3.722006627255428
             },
             "tokens": {
               "mean": 29657.666666666668,
@@ -125,7 +125,7 @@
             "runs": 3,
             "pass_rate": {
               "mean": 0.9333333333333332,
-              "stddev": 0.11547005383792514
+              "stddev": 0.11547005383792512
             },
             "case_mean": 0.9333333333333332,
             "all_runs_perfect": 0,
@@ -235,7 +235,7 @@
             "runs": 3,
             "pass_rate": {
               "mean": 0.9333333333333332,
-              "stddev": 0.11547005383792514
+              "stddev": 0.11547005383792512
             },
             "case_mean": 0.9333333333333332,
             "all_runs_perfect": 0,
