@@ -11,7 +11,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 ## Skills
 
-- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven checks apply: what the problem is and who has it, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and what success looks like.
+- [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven angles apply: what the problem is and who has it, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and what success looks like.
 - [report-silent-decisions](skills/report-silent-decisions): lists the decisions an agent made without human involvement, ranked by what they will cost to change later.
 - [critique-design](skills/critique-design): when you ask for a crit of a design, screen, flow or spec, judges it against who it is for and what it should help them do: what works, what gets in their way, and what only testing could tell you. It changes nothing.
 
@@ -24,7 +24,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-By default the skills load on their own when the agent judges them useful, and only wait for you on choices that are hard to reverse. In Claude Code you can make the agent wait for you every time with `/slow-design wait`. Every prompt then reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Go back to the default with `/slow-design auto`. Typing `slow design wait` or `slow design auto` as a prompt works too.
+By default the skills load on their own when the agent judges them useful, and only wait for you on choices that are hard to reverse. In Claude Code you can make the agent wait for you every time with `/slow-design wait`. Every prompt then reminds the agent to use the think-before-designing skill when designing something new, show you what it wrote for each angle, and wait for you to agree or change something before it makes anything. If the agent is running without you, it takes its recommended options and carries on instead. Go back to the default with `/slow-design auto`. Typing `slow design wait` or `slow design auto` as a prompt works too.
 
 Unless you use auto mode, Claude Code asks before the skill reads its own files, because the plugin is installed outside your project. Choose to allow reading from that folder for the session, or add this to the `permissions.allow` list in your settings so it doesn't ask again:
 
@@ -48,7 +48,7 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
-Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, the agent uses the think-before-designing skill when designing something new, shows you the results of its checks, and waits for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it. Typing `slow design wait` as a prompt does nothing in Copilot.
+Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, the agent uses the think-before-designing skill when designing something new, shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If the agent is running without you, it takes its recommended options and carries on instead. Unlike in Claude Code, the agent is not reminded on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it. Typing `slow design wait` as a prompt does nothing in Copilot.
 
 ### Pi
 
@@ -58,7 +58,7 @@ pi install npm:@mattobee/slow-design
 
 Or install from GitHub with `pi install git:github.com/mattobee/slow-down-design`.
 
-Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, show you the results of its checks, and wait for you to agree or change something before it builds. If the agent is running without you, it takes its recommended options and carries on instead. On auto, the skills load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
+Make the agent wait for you for the rest of the session with `/slow-design wait`, and go back to the default with `/slow-design auto`. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, show you what it wrote for each angle, and wait for you to agree or change something before it makes anything. If the agent is running without you, it takes its recommended options and carries on instead. On auto, the skills load on their own when the agent judges them useful, and only wait on choices that are hard to reverse.
 
 ### Antigravity CLI
 

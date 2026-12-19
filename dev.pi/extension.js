@@ -1,7 +1,7 @@
 // Slow design for Pi: /slow-design wait|auto, kept in the session.
-// While set to wait, each prompt tells the agent to use the think-before-designing skill and wait after its checks.
+// While set to wait, each prompt tells the agent to use the think-before-designing skill and wait for the user before making anything.
 export const REMINDER =
-  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user the results of its checks, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 const ENTRY = "slow-design-mode";
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
@@ -39,7 +39,7 @@ export default function slowDesign(pi) {
   };
 
   pi.registerCommand("slow-design", {
-    description: "Set slow design for this session: wait for you after the design checks, or auto",
+    description: "Set slow design for this session: wait for you before making anything, or auto",
     getArgumentCompletions: completeArgs,
     handler: async (args, ctx) => {
       const arg = parseArg(args);
