@@ -294,16 +294,17 @@ def main():
     opts = ap.parse_args()
     model_for = {**({} if opts.judge_model else JUDGE_FOR), **dict(m.split("=", 1) for m in opts.model_for)}
     opts.judge_model = opts.judge_model or JUDGE_MODEL
-    missing = sorted({judge_cli(m) for m in [opts.judge_model, *model_for.values()] if not shutil.which(judge_cli(m))})
+    records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
+    judges = {r: model_for.get(r.parts[-4], opts.judge_model) for r in records}
+    missing = sorted({judge_cli(m) for m in judges.values() if not shutil.which(judge_cli(m))})
     if missing:
         raise SystemExit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
     meta = json.loads((opts.iteration / "run_meta.json").read_text())
     skill = meta["skill"]
     cases = {c["id"]: c for c in json.loads((REPO / "evals" / skill / "evals.json").read_text())["evals"]}
-    records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
-    print(f"grading {len(records)} runs with {opts.judge_model}" + "".join(f", {m} for {c}" for c, m in model_for.items()), flush=True)
+    print(f"grading {len(records)} runs with {', '.join(sorted(set(judges.values())))}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
-        futures = {pool.submit(grade_run, r, cases, skill, model_for.get(r.parts[-4], opts.judge_model), opts.iteration / "judge-cache"): r for r in records}
+        futures = {pool.submit(grade_run, r, cases, skill, judges[r], opts.iteration / "judge-cache"): r for r in records}
         for future in concurrent.futures.as_completed(futures):
             rel = futures[future].parent.relative_to(opts.iteration)
             try:

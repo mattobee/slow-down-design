@@ -143,6 +143,21 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(hook["matcher"], "*")
         self.assertEqual(json.loads(subprocess.check_output(hook["hooks"][0]["command"], shell=True))["decision"], "deny")
 
+    def test_only_the_judges_in_use_must_be_installed(self):
+        graded = {"error": None, "skill_loaded": True, "summary": {"passed": 1, "total": 1}}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "eval-1" / "claude" / "skill" / "run-1" / "record.json"
+            path.parent.mkdir(parents=True)
+            path.write_text("{}")
+            (Path(d) / "run_meta.json").write_text(json.dumps({"skill": "critique-design"}))
+            with mock.patch.object(grade.shutil, "which", side_effect=lambda cli: cli == "agy"), \
+                    mock.patch.object(grade, "grade_run", return_value=graded) as graded_with, mock.patch("builtins.print"):
+                with mock.patch("sys.argv", ["grade.py", d, "--model-for", "claude=gemini-x"]):
+                    grade.main()
+                self.assertEqual(graded_with.call_args.args[3], "gemini-x")
+                with mock.patch("sys.argv", ["grade.py", d]), self.assertRaises(SystemExit):
+                    grade.main()
+
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},
                  {"type": "tool", "kind": "read", "name": "Read", "path": f"{W}/src/app.js", "detail": None}, self.TEXT]
