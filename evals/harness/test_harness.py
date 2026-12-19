@@ -2,6 +2,7 @@
 Run with: python3 -m unittest discover evals/harness
 """
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -121,6 +122,41 @@ class CheckTest(unittest.TestCase):
             g = grade.grade_run(path, {1: case}, "s", "m", Path(d))
         self.assertEqual([(r["verdict"], r["method"]) for r in g["assertion_results"]],
                          [("FAIL", "judge:m"), ("PASS", "script"), ("PASS", "judge:m")])
+
+    def test_gemini_judge_runs_through_agy(self):
+        done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
+        hooks = []
+
+        def fake_run(cmd, cwd, **_):
+            hooks.extend(json.loads(p.read_text()) for p in Path(cwd).glob(".agents/hooks.json"))
+            return done
+
+        with mock.patch.object(grade.subprocess, "run", side_effect=fake_run) as called:
+            self.assertEqual(grade.ask_judge("p", "gemini-x"), ('{"results": []}', ""))
+            self.assertEqual(called.call_args.args[0][0], "agy")
+            done.stdout = json.dumps({"status": "ERROR", "error": "no quota"})
+            self.assertEqual(grade.ask_judge("p", "gemini-x"), ("", "no quota"))
+            done.stdout = ""
+            grade.ask_judge("p", "gpt-x")
+            self.assertEqual(called.call_args.args[0][0], "copilot")
+        hook = hooks[0]["no-tools"]["PreToolUse"][0]
+        self.assertEqual(hook["matcher"], "*")
+        self.assertEqual(json.loads(subprocess.check_output(hook["hooks"][0]["command"], shell=True))["decision"], "deny")
+
+    def test_only_the_judges_in_use_must_be_installed(self):
+        graded = {"error": None, "skill_loaded": True, "summary": {"passed": 1, "total": 1}}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "eval-1" / "claude" / "skill" / "run-1" / "record.json"
+            path.parent.mkdir(parents=True)
+            path.write_text("{}")
+            (Path(d) / "run_meta.json").write_text(json.dumps({"skill": "critique-design"}))
+            with mock.patch.object(grade.shutil, "which", side_effect=lambda cli: cli == "agy"), \
+                    mock.patch.object(grade, "grade_run", return_value=graded) as graded_with, mock.patch("builtins.print"):
+                with mock.patch("sys.argv", ["grade.py", d, "--model-for", "claude=gemini-x"]):
+                    grade.main()
+                self.assertEqual(graded_with.call_args.args[3], "gemini-x")
+                with mock.patch("sys.argv", ["grade.py", d]), self.assertRaises(SystemExit):
+                    grade.main()
 
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},

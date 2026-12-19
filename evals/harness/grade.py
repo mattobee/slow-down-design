@@ -2,13 +2,14 @@
 """Grade every run in an iteration folder and write grading.json next to each record.json.
 
 Assertions in evals.json are either plain strings, graded by an LLM judge, or objects with a
-"type", graded by a script (see CHECKS). The judge runs through GitHub Copilot CLI, sees the
-transcript without the arm, client or any file outside the run folder, must quote evidence for
-a PASS, and may answer UNKNOWN. Judge answers are cached by prompt, so regrading after a
-change to a scripted check, or rerunning after a crash, makes no new judge calls.
+"type", graded by a script (see CHECKS). The judge runs through GitHub Copilot CLI, or
+Antigravity CLI (agy) for Gemini models. It sees the transcript without the arm, client or any
+file outside the run folder, must quote evidence for a PASS, and may answer UNKNOWN. Judge
+answers are cached by prompt, so regrading after a change to a scripted check, or rerunning
+after a crash, makes no new judge calls.
 
 Usage:
-  evals/harness/grade.py <iteration folder> [--judge-model gemini-4-neon] [-j 4]
+  evals/harness/grade.py <iteration folder> [--judge-model claude-opus-5.5] [-j 4]
 """
 import argparse
 import concurrent.futures
@@ -26,7 +27,8 @@ from pathlib import Path
 from run import fixture_files
 
 REPO = Path(__file__).resolve().parents[2]
-JUDGE_MODEL = "gemini-4-neon"  # a third model family, so it never grades its own family's work
+JUDGE_MODEL = "claude-opus-5.5"
+JUDGE_FOR = {"claude": "gpt-6.2-sol"}  # so no judge grades its own family's work
 MAX_FILE_CHARS = 12000
 
 JUDGE_PROMPT = """You are grading one run of a coding agent against a list of assertions.
@@ -182,6 +184,43 @@ def changed_files_text(record, outputs, originals):
     return "\n\n".join(parts) or "(none)"
 
 
+NO_TOOLS_HOOK = {"no-tools": {"PreToolUse": [{"matcher": "*", "hooks": [
+    {"type": "command", "command": """echo '{"decision": "deny", "reason": "Tools are off. Answer from the prompt."}'"""}]}]}}
+
+
+def judge_cli(model):
+    return "agy" if model.startswith("gemini") else "copilot"
+
+
+def ask_judge(prompt, model):
+    """One judge call in an empty folder; returns (reply, error)."""
+    with tempfile.TemporaryDirectory(prefix="judge-") as work, tempfile.TemporaryDirectory(prefix="judge-home-") as home:
+        if judge_cli(model) == "agy":  # no flag turns its tools off, so a hook blocks every call
+            (Path(work) / ".agents").mkdir()
+            (Path(work) / ".agents" / "hooks.json").write_text(json.dumps(NO_TOOLS_HOOK))
+            proc = subprocess.run(["agy", "--model", model, "--output-format", "json", "--disable-slash-commands",
+                                   "-p", prompt + "\nDo not use any tools.\n"],
+                                  cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)
+            try:
+                reply = json.loads(proc.stdout)
+            except json.JSONDecodeError:
+                return "", (proc.stderr or proc.stdout).strip()[-300:] or f"agy exit {proc.returncode}"
+            ok = reply.get("status") == "SUCCESS"
+            return (reply.get("response") or "", "") if ok else ("", reply.get("error") or str(reply.get("status")))
+        proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
+                               "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
+                              cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
+    content, error = "", ""
+    for line in proc.stdout.splitlines():
+        if line.startswith("{"):
+            event = json.loads(line)
+            if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
+                content = event["data"]["content"]
+            elif event["type"] == "session.error":
+                error = (event.get("data") or {}).get("message", "")
+    return content, error
+
+
 def call_judge(prompt, model, cache_dir):
     key = hashlib.sha256((model + "\n" + prompt).encode()).hexdigest()
     cached = cache_dir / f"{key}.json"
@@ -189,18 +228,7 @@ def call_judge(prompt, model, cache_dir):
         return json.loads(cached.read_text())
     last = None
     for _ in range(2):
-        with tempfile.TemporaryDirectory(prefix="judge-") as work, tempfile.TemporaryDirectory(prefix="judge-home-") as home:
-            proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
-                                   "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
-                                  cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
-        content, error = "", ""
-        for line in proc.stdout.splitlines():
-            if line.startswith("{"):
-                event = json.loads(line)
-                if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
-                    content = event["data"]["content"]
-                elif event["type"] == "session.error":
-                    error = (event.get("data") or {}).get("message", "")
+        content, error = ask_judge(prompt, model)
         match = re.search(r"\{.*\}", content, re.S)
         try:
             result = json.loads(match.group(0))
@@ -260,18 +288,23 @@ def grade_run(record_path, cases, skill, model, cache_dir):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("iteration", type=Path)
-    ap.add_argument("--judge-model", default=JUDGE_MODEL)
+    ap.add_argument("--judge-model", help=f"judge for every client (default: {JUDGE_MODEL}, and {JUDGE_FOR['claude']} for claude)")
+    ap.add_argument("--model-for", action="append", default=[], metavar="CLIENT=MODEL", help="a different judge for one client's runs")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     opts = ap.parse_args()
-    if not shutil.which("copilot"):
-        raise SystemExit("copilot is not on PATH (run from a login shell, for example zsh -lc '...')")
+    model_for = {**({} if opts.judge_model else JUDGE_FOR), **dict(m.split("=", 1) for m in opts.model_for)}
+    opts.judge_model = opts.judge_model or JUDGE_MODEL
+    records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
+    judges = {r: model_for.get(r.parts[-4], opts.judge_model) for r in records}
+    missing = sorted({judge_cli(m) for m in judges.values() if not shutil.which(judge_cli(m))})
+    if missing:
+        raise SystemExit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
     meta = json.loads((opts.iteration / "run_meta.json").read_text())
     skill = meta["skill"]
     cases = {c["id"]: c for c in json.loads((REPO / "evals" / skill / "evals.json").read_text())["evals"]}
-    records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
-    print(f"grading {len(records)} runs with {opts.judge_model}", flush=True)
+    print(f"grading {len(records)} runs with {', '.join(sorted(set(judges.values())))}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
-        futures = {pool.submit(grade_run, r, cases, skill, opts.judge_model, opts.iteration / "judge-cache"): r for r in records}
+        futures = {pool.submit(grade_run, r, cases, skill, judges[r], opts.iteration / "judge-cache"): r for r in records}
         for future in concurrent.futures.as_completed(futures):
             rel = futures[future].parent.relative_to(opts.iteration)
             try:

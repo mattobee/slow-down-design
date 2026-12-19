@@ -1,8 +1,8 @@
 # Evals
 
-A harness that runs each skill's output evals against several agent clients, grades the runs, and reports the results per client.
+Runs each skill's output evals against several agent clients, grades the runs and reports results per client.
 
-The cases live in `<skill-name>/evals.json` in this folder, in the [agentskills.io format](https://agentskills.io/skill-creation/evaluating-skills). The harness in `harness/` runs them. It needs Python 3.10 or later and no other packages.
+Cases live in `<skill-name>/evals.json`, in the [agentskills.io format](https://agentskills.io/skill-creation/evaluating-skills). The harness is in `harness/` and needs only Python 3.10 or later.
 
 ## Run
 
@@ -14,9 +14,9 @@ python3 evals/harness/grade.py ../slow-down-design-workspace/harness/think-befor
 python3 evals/harness/report.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
 ```
 
-`run.py` prints one line per finished run. It skips runs that already finished, so you can stop it and run the same command again with `--iteration N` to carry on. It refuses to carry on if the plugin or a client's model has changed since, so one result never mixes two versions. Use `--cases 1,4` to run a few cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
+To resume a stopped round, run the same command with `--iteration N`. Finished runs are skipped. It won't resume if the plugin or a client's model has changed. Use `--cases 1,4` to run some cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
 
-Every run uses the account you are signed in with on that client, and the judge uses your GitHub Copilot account. Start with one case and one run to check the cost.
+Runs use your signed-in account on each client, and the judges use your GitHub Copilot account. Start with one case and one run to check the cost.
 
 ## Arms
 
@@ -36,16 +36,16 @@ Every run uses the account you are signed in with on that client, and the judge 
 | GitHub Copilot CLI | `--plugin-dir`, with commands | An empty `COPILOT_HOME` for each run |
 | Codex | Skills copied into an empty `CODEX_HOME` | Only the sign-in file is copied in, and deleted after the run |
 
-Each run starts in a new folder outside any git repository, with only the case's input files. The plugin copy leaves out every `evals` folder, so the agent can't read the assertions.
+Each run starts in a new folder outside any git repository, with only the case's input files. The agent's plugin copy leaves out the evals, so it can't read the assertions.
 
-Codex can still read files elsewhere on the computer through its shell. Its runs are the least isolated.
+Codex is the least isolated: its shell can still read files elsewhere on the computer.
 
 ## Assertions
 
 An assertion is a plain string or an object with a `type`:
 
-- A **string** is graded by an LLM judge. The judge runs through GitHub Copilot CLI on a model from a family none of the clients use (`gemini-4-neon` by default), so it never grades its own family's work. It sees the prompt, the agent's text and actions in order, and each file the agent changed, with a diff from the original. It doesn't see the arm, the client, or anything outside the run folder, such as the skill itself. The names of the plugin's skills are hidden in what the agent wrote. A PASS needs quoted evidence. The judge can also answer UNKNOWN, which counts as a fail and is reported.
-- An **object** is graded by a script, which is free and gives the same answer every time. Prefer one whenever a property can be checked mechanically.
+- A **string** is graded by an LLM judge. A PASS needs quoted evidence. UNKNOWN counts as a fail and is reported.
+- An **object** is graded by a script, which is free and repeatable. Prefer one when a property can be checked mechanically.
 
 | `type` | Passes when | Fields |
 | --- | --- | --- |
@@ -60,17 +60,23 @@ Give each object a `text` that says what it checks in plain words, for example:
 {"type": "before_first_write", "pattern": "^\\**Options", "text": "The options appear before the first edit"}
 ```
 
-Judge answers are cached in the iteration folder, so running `grade.py` again after changing a scripted check makes no new judge calls.
+## Judge
+
+`gpt-6.2-sol` grades Claude Code's runs and `claude-opus-5.5` grades the rest, so no model grades its own family's work. If you change a client's model, check that still holds. Use `--judge-model` to change the judge for every client, or `--model-for CLIENT=MODEL` for one.
+
+The judge sees the prompt, what the agent wrote and did, and the files it changed. It isn't told the arm or the client, and skill names are hidden.
+
+Gemini judges run through Antigravity CLI (`agy`) with their tools blocked, but still load your own Antigravity settings and skills.
+
+Judge answers are cached in the iteration folder, so regrading after changing a scripted check makes no new judge calls.
+
+To check the judges against human labels, see [calibration.md](calibration.md).
 
 ## Results
 
-`report.py` writes `benchmark.json` and `report.md` into the iteration folder. It reports each client on its own, never pooled. Two arms are compared case by case, with a 95% interval from resampling cases, because runs and assertions within one case are not independent. It also lists assertions that passed, or failed, in every run of every arm, since they don't tell the arms apart.
+`report.py` writes `benchmark.json` and `report.md` into the iteration folder, with each client reported on its own. Arms are compared case by case, with a 95% interval from resampling cases. It also lists assertions that passed or failed in every run, since they don't tell the arms apart.
 
-`report.py --publish` copies the report to `evals/results/<date>-<skill>-<iteration>.md` and the graded rows to `evals/results/data/`. Publish results you want to cite. Run folders, transcripts and judge caches stay in the workspace, which is not committed.
-
-## Judge calibration
-
-To check the judge against human labels, see [calibration.md](calibration.md).
+To publish results you want to cite, add `--publish`. It copies the report to `evals/results/` and the graded rows to `evals/results/data/`. Everything else stays in the workspace, which is not committed.
 
 ## Tests
 
@@ -78,4 +84,4 @@ To check the judge against human labels, see [calibration.md](calibration.md).
 python3 -m unittest discover evals/harness
 ```
 
-The tests check the client parsers, the scripted checks and the statistics without calling any model.
+These make no model calls.
