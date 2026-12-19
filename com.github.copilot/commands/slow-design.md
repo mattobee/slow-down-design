@@ -1,5 +1,5 @@
 ---
-description: Set slow design for this session to wait or auto. On wait, the agent uses the think-before-designing skill when designing something new, and waits for you after going through its angles.
+description: Set slow design for this session to wait or auto. On wait, the agent uses the think-before-designing skill when designing something new, and waits for you before it builds.
 argument-hint: "[wait|auto]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: slow-design
-description: Set slow design for this session to wait or auto. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, and to wait for you after going through its angles. On auto, the default, the agent uses the skills when it judges them useful.
+description: Set slow design for this session to wait or auto. On wait, every prompt reminds the agent to use the think-before-designing skill when designing something new, and to wait for you before it builds. On auto, the default, the agent uses the skills when it judges them useful.
 argument-hint: "[wait|auto]"
 disable-model-invocation: true
 # Keeps `npx skills add` from installing it; it needs the plugin hook to work.
