@@ -48,7 +48,8 @@ The version follows [Semantic Versioning](https://semver.org) and is set by the 
 - `feat` bumps the minor version (0.1.0 to 0.2.0).
 - `fix` bumps the patch version (0.1.0 to 0.1.1).
 - A breaking change bumps the major version, or the minor version while the version is below 1.0.0.
-- Other types do not change the version.
+- `refactor`, `docs`, `perf` and `revert` bump the patch version and are listed in the changelog.
+- `test`, `ci` and `chore` do not change the version and are left out of the changelog.
 
 [release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version, the changelog and the version in every manifest. Merging it tags the release and publishes it on GitHub.
 
