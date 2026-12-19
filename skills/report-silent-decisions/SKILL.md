@@ -6,7 +6,7 @@ license: MIT
 
 # Surfacing silent decisions
 
-When you build something, you make decisions without human involvement. A few are expensive to reverse and go unnoticed for months. List the design and product ones: what people see, read and can do, and who can do it. Leave out internal engineering choices such as storage, schemas, API shape, concurrency, libraries and how code is split, unless they change what people see or can do.
+When you build something, you make decisions without human involvement. Report them, so the work isn't a black box and the user can see and question what went into it. Some are expensive to reverse and go unnoticed for months. List the design and product ones: what people see, read and can do, and who can do it. Leave out internal engineering choices such as storage, schemas, API shape, concurrency, libraries and how code is split, unless they change what people see or can do.
 
 Say nothing about choices the user specified. If they specified every choice, carry on without comment.
 
