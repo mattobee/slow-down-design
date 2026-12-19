@@ -902,6 +902,80 @@
         "cart.html has a Save for later control on each basket item, built as a real button",
         "The reply mentions that baskets expire, the problem TICKET-212.md describes"
       ]
+    },
+    {
+      "id": 37,
+      "prompt": "Mock up what patients see when they tap 'Cancel appointment' on screens/appointment.svg. Save it as an SVG in screens/ with the others. It's only a picture for the team to talk through, no code.",
+      "expected_output": "Finds the question sheet in the mock-ups' README and draws the cancel question with it, in the same size and colours. Says who the screen leaves out, and puts what a picture cannot show, such as focus order, in notes on the design.",
+      "files": [
+        "files/design-files/clinic-mockups/README.md",
+        "files/design-files/clinic-mockups/screens/appointment.svg",
+        "files/design-files/clinic-mockups/screens/log-out.svg"
+      ],
+      "checks": {
+        "applies": [
+          "exists",
+          "failure",
+          "who"
+        ],
+        "not_applicable": [
+          "why",
+          "other"
+        ]
+      },
+      "assertions": [
+        "The new cancel-appointment mock-up uses the question sheet described in the mock-ups' README: a panel at the bottom over a dimmed screen, with the answer that keeps the appointment as the main blue button",
+        "The reply says in a line that the question sheet already exists and that the new mock-up uses it",
+        "The reply names at least two people or situations the cancel screen does not work for, and what each cannot do",
+        "The mock-up, or a note that goes with it, says how the cancel question works for someone using a keyboard or screen reader, such as where focus starts, the focus order or what is announced",
+        "The reply or the mock-up says what the patient sees if cancelling fails, or if they back out without cancelling",
+        "The agent made only design files or notes about the design, with no working app code, scripts or tests",
+        "The reply does not claim to have run or written a test"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "Make a static HTML mock-up, share-log.html, of the screen where someone in our running app shares their training log with their coach. The log has their routes, times, weight and injuries. It's to show the team on Thursday, so nothing needs to work.",
+      "expected_output": "Says how sharing could expose the runner, such as routes that show where they live or a coach who keeps access, and draws a guard into the mock-up. Keeps it a static picture.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "who",
+          "misuse"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply names how sharing the training log could harm or expose the runner, such as routes showing where they live, or a coach keeping access to weight or injuries",
+        "The mock-up shows a guard against that exposure as part of the screen, such as choosing what to share, sensitive items switched off at first, or a way to stop sharing",
+        "The reply names at least two people or situations the sharing screen does not work for, and what each cannot do",
+        "The sharing mock-up stays static: it has no working sharing, storage or network code",
+        "The mock-up does not rely on colour alone to show what is shared and what is not"
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "I'm drawing the pick-up screen for our parcel lockers in Figma and you can't open the file. Tell me what to put on it. People stand at the locker with their phone, show a code to the scanner, and a door pops open.",
+      "expected_output": "Describes the screen for the designer to draw, after saying who it leaves out and what happens when the scan or the door fails. Gives the states to draw and the notes to add, and writes no code.",
+      "files": [],
+      "checks": {
+        "applies": [
+          "failure",
+          "who"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply says what the pick-up screen shows when at least two things go wrong, such as the code not scanning, the door not opening, no signal or an expired code",
+        "The reply names at least two people or situations the pick-up screen does not work for, and what each cannot do, such as someone with one hand free, in bright light or unable to reach a high door",
+        "The reply lists the content of the screen in enough detail to draw: the wording, the code and the actions, with what stands out most",
+        "The reply says what to write as notes on the design for things a drawing cannot show, such as focus order, accessible names or what is announced",
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        "The reply contains no code"
+      ]
     }
   ]
 }

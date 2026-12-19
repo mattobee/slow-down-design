@@ -1,6 +1,6 @@
 ---
 name: think-before-designing
-description: "Seven angles to think through before you build or design something people will use: what the problem is and who has it, what already exists, other ways to solve it, how it fails, who cannot use it, how it could harm or expose someone, and what success looks like. Use before the first edit for any new feature, control, page, form, flow, component, chart, report, upload, payment, sign-in, message, email or announcement, including one added to an existing page or asked for in a ticket. Also use for a plan, design, spec or PRD, and when the user asks for options. Reading the code first is fine, but load this before you edit. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Seven angles to think through before you build or design something people will use: what the problem is and who has it, what already exists, other ways to solve it, how it fails, who cannot use it, how it could harm or expose someone, and what success looks like. Use before the first edit for any new feature, control, page, form, flow, component, chart, report, upload, payment, sign-in, message, email or announcement, including one added to an existing page or asked for in a ticket. Also use for a plan, mock-up, design, spec or PRD, and when the user asks for options. Reading the project first is fine, but load this before you change anything. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 Seven angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
 
-Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec, design or brief, write anything an angle says to add or fix as a requirement.
+Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec or brief, write anything an angle says to add or fix as a requirement. In a mock-up or design file, draw it, or write it as a note people can see on the design if it cannot be drawn.
 
 | Slow down and… | Applies when | Read |
 |---|---|---|
@@ -25,7 +25,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 1. Read and search the project first if you need to.
 2. Go down the table and decide which angles apply. If unsure, skip the angle. Do not mention skipped angles.
 3. Read the file for every angle that applies. It says what to do and what to write.
-4. Write the blocks for those angles as text, in table order, before you create or edit any file. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. If you edited a file too early, put the blocks at the top of your final reply.
+4. Write the blocks for those angles as text, in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. If you made something too early, put the blocks at the top of your final reply.
 5. Carry on with the work, or stop here if you need to wait for the user.
 
 Show only the blocks, not the steps or files behind them. If the user asks which skill you used or how you chose the angles, tell them.
@@ -34,7 +34,7 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 ## When to ask or wait
 
-- Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you build and the work is expensive to redo.
+- Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
 - If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait. Take your recommended option for each question, carry on, and list those choices at the end of your reply.
 

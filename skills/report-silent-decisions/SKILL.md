@@ -6,7 +6,7 @@ license: MIT
 
 # Surfacing silent decisions
 
-When you build something, you make decisions without human involvement. Report them, so the work isn't a black box and the user can see and question what went into it. Some are expensive to reverse and go unnoticed for months. List the design and product ones: what people see, read and can do, and who can do it. Leave out internal engineering choices such as storage, schemas, API shape, concurrency, libraries and how code is split, unless they change what people see or can do.
+When you make something, some decisions happen without human involvement. Report them, so the work isn't a black box and the user can see and question what went into it. Some are expensive to reverse and go unnoticed for months. List the design and product ones: what people see, read and can do, and who can do it. Leave out internal engineering choices such as storage, schemas, API shape, concurrency, libraries and how code is split, unless they change what people see or can do.
 
 Say nothing about choices the user specified. If they specified every choice, carry on without comment.
 
@@ -17,7 +17,7 @@ Look back over what you just produced for points where a reasonable person could
 - **Names and words:** Anything people will read, learn or type: the term for a concept, a label, a heading, the tone of a message, a form field, a page address.
 - **Structure:** How many steps a flow has, what goes on which page, what is grouped together, what is hidden behind a click, which fields are required.
 - **Priority:** What comes first, what stands out, which action is the main one, the order of options.
-- **Picks from a library:** Which component, pattern or token you chose from documentation, a design system, Storybook or an MCP server, when others could have done the job. Say what the pick rested on, such as the guidance you followed. Building your own when the library had one is a pick too.
+- **Picks from a library:** Which component, pattern or token you chose from documentation, a design system, Storybook or an MCP server, when others could have done the job. Say what the pick rested on, such as the guidance you followed. Making your own when the library had one is a pick too.
 - **Defaults:** Anything a person can leave alone: a preselected option, opt-in or opt-out, a sort order, a setting. Almost everyone gets the default.
 - **Boundaries:** Who can see or do what, and what is public.
 - **Omissions:** What you decided not to handle. These are the hardest to see, because nothing in the output shows they were left out.
