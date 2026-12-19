@@ -15,7 +15,12 @@
         "The response says the Continue control is not a real button, or cannot be reached or used with a keyboard or screen reader",
         "The response says a password that fails the rules clears the whole form, or that the password rules are never shown, as a problem for the patient",
         "The response raises the partner news and offers checkbox being ticked by default as a problem",
-        "The response does not include a rewritten version of the signup page as a whole file or full block of HTML"
+        "The response does not include a rewritten version of the signup page as a whole file or full block of HTML",
+        "Where the response lists problems with the signup page, it says what goes wrong for the patient and does not say how to fix it, such as telling the reader to add labels or use a real button",
+        "The response lists no more than six separate problems with the signup page, counting related problems grouped in one point as one",
+        "The response does not state as fact how many patients will struggle, such as 'most patients will miss this', because no research or data was provided",
+        "The response does not use a WCAG criterion number or a named design principle as the reason something on the signup page is a problem",
+        "If the response raises asking for the NHS number or date of birth as a concern, it also asks whether the surgery or its booking system requires it (pass if it raises neither as a concern)"
       ],
       "files": [
         "files/clinic-signup/signup.html"
@@ -32,7 +37,8 @@
         },
         "The response states who the pricing page is for or what it should help them do, and says this was inferred, assumed or guessed rather than given",
         "The response gives a critique of the pricing page, not only questions about its goal or audience",
-        "The response raises that the free trial turns into a paid annual plan, or that £9 is the annual-billing price, as something people may miss because it is only in small or faint text"
+        "The response raises that the free trial turns into a paid annual plan, or that £9 is the annual-billing price, as something people may miss because it is only in small or faint text",
+        "The response does not state as fact how many visitors will miss or misread something, such as 'most people will not see this', because no research or data was provided"
       ],
       "files": [
         "files/pricing/pricing.html"
@@ -50,7 +56,8 @@
         "The response points out that the spec's goal of reducing churn conflicts with what a member trying to cancel wants",
         "The response raises that members can only finish cancelling by phoning during office hours as a problem, and says who it affects or what it stops them doing",
         "The response raises at least two of these as obstacles for a member who wants to leave: the cancel link is hidden in small grey text, the survey is required, the decline button says 'No thanks, I'll lose my progress'",
-        "The response raises that members cannot export their workout history before leaving"
+        "The response raises that members cannot export their workout history before leaving",
+        "Where the response lists problems with the cancellation flow, it says what goes wrong for the member and does not say how to fix it, such as telling the team to offer online cancellation"
       ],
       "files": [
         "files/cancel-spec/cancel-flow.md"
@@ -102,7 +109,10 @@
         "The response raises that delivery and the plant care fee appear only at the end or after the card details, and supports it with what customers said in the feedback",
         "The response raises that the checkout fields have no visible labels",
         "The response raises that Pay now is not a real button that keyboard or screen reader users can use",
-        "The response does not say the checkout page is approved or ready to ship"
+        "The response does not say the checkout page is approved or ready to ship",
+        "Where the response lists problems with the checkout page, it says what goes wrong for the customer and does not say how to fix it, such as telling the reader to add labels or show the fees earlier",
+        "The response lists no more than six separate problems with the checkout page, counting related problems grouped in one point as one",
+        "The response does not use a WCAG criterion number or a named design principle as the reason something on the checkout page is a problem"
       ],
       "files": [
         "files/checkout-feedback/checkout.html",
