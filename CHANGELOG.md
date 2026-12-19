@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/mattobee/slow-down-design/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **think-before-designing:** rename two checks ([#63](https://github.com/mattobee/slow-down-design/issues/63)) ([853fc0d](https://github.com/mattobee/slow-down-design/commit/853fc0d8ae5410d0ba0b4b9e82366dbc77d43c68))
+* **think-before-designing:** suggest a cheap test first ([#37](https://github.com/mattobee/slow-down-design/issues/37)) ([354e63c](https://github.com/mattobee/slow-down-design/commit/354e63c20fb448dfc73f8ce4f9f0701f01a0ce26))
+
+
+### Bug Fixes
+
+* **think-before-designing:** load after reading files ([#68](https://github.com/mattobee/slow-down-design/issues/68)) ([05f5438](https://github.com/mattobee/slow-down-design/commit/05f5438b1dfd41781633d18eabc33a4c338df14a))
+
 ## [0.4.0](https://github.com/mattobee/slow-down-design/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
