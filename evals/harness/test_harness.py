@@ -122,6 +122,17 @@ class CheckTest(unittest.TestCase):
         self.assertEqual([(r["verdict"], r["method"]) for r in g["assertion_results"]],
                          [("FAIL", "judge:m"), ("PASS", "script"), ("PASS", "judge:m")])
 
+    def test_gemini_judge_runs_through_agy(self):
+        done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
+        with mock.patch.object(grade.subprocess, "run", return_value=done) as called:
+            self.assertEqual(grade.ask_judge("p", "gemini-x"), ('{"results": []}', ""))
+            self.assertEqual(called.call_args.args[0][0], "agy")
+            done.stdout = json.dumps({"status": "ERROR", "error": "no quota"})
+            self.assertEqual(grade.ask_judge("p", "gemini-x"), ("", "no quota"))
+            done.stdout = ""
+            grade.ask_judge("p", "gpt-x")
+            self.assertEqual(called.call_args.args[0][0], "copilot")
+
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},
                  {"type": "tool", "kind": "read", "name": "Read", "path": f"{W}/src/app.js", "detail": None}, self.TEXT]

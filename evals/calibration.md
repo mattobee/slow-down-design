@@ -16,4 +16,4 @@ python3 evals/harness/calibrate.py score ../slow-down-design-workspace/harness/c
 
 The labelling shows you both judges' verdicts, so a human label isn't fully independent of them.
 
-The default judge, `gemini-4-neon`, agreed with the human labels, or with both earlier judges where no label was given, on 96% of 76 statements (kappa 0.92). It catches 98% of failures and passes 94% of good work.
+The default judges, `claude-opus-5.5` and `gpt-6.2-sol` for Claude Code's runs, agreed with the human labels on 98% of 100 statements (kappa 0.96). `gemini-4-hydrogen-high`, through Antigravity CLI, agreed on 91% of the 64 statements it graded before its quota ran out (kappa 0.80). All its mistakes were failing good work.
