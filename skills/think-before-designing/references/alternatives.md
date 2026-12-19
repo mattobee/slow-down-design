@@ -1,12 +1,13 @@
 # Alternatives: design three, not one
 
-- **Skip:** the user has already compared options or chosen one, or the request gives a clear reason and asks for something small that fits it. Do not skip a new page or product area whose need is unproven. This exception does not cover additions to an existing page.
-- **Unproven:** nothing in the request, ticket, conversation or project shows people need it, and the Evidence line from the start-with-the-problem check, if written, says "none found".
-- Up to three options. At least one of: change nothing, change a default, change the wording, change a process, remove something, or build something that is not an interface.
-- If something already exists that could do the job, it is one of the options.
-- Three versions of one screen are one option.
-- If the need is unproven, one option is the cheapest test of the idea: a manual process behind the scenes, a prototype, a button that only records interest, a release to a small group, or similar.
-- Each cost includes new code, dependencies or screens someone has to maintain. "Change nothing" needs its cost too.
+The need is unproven when nothing in the request, ticket, conversation or project shows people need it, and any Evidence line you wrote says "none found".
+
+- Give up to three options. Three versions of one screen are one option.
+- At least one is to change nothing, change a default, the wording or a process, remove something, or build something that is not an interface.
+- If something that already exists could do the job, make it one of the options.
+- If the need is unproven, make one option the cheapest test of the idea: a manual process behind the scenes, a prototype, a button that only records interest, or a release to a small group.
+- Give every option a cost, including "change nothing". Count new code, dependencies and screens someone has to maintain.
+- Dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss does not make an option cheaper.
 
 Write:
 
