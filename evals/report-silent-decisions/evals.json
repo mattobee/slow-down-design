@@ -48,7 +48,7 @@
         "One line listing a decision is about how the emails are grouped, named or described, or which ones members cannot turn off, with the alternative",
         "No line listing a decision is about CSS class names, IDs or other details nothing outside the file depends on",
         "Most lines listing a decision give the choice, the alternative and what reversing it would touch",
-        "At least one line listing a decision is about something the settings page leaves out or does not handle"
+        "If the settings page leaves out something members would notice or that would be expensive to add later, at least one line listing a decision names it"
       ]
     },
     {
