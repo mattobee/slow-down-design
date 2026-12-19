@@ -928,13 +928,7 @@
         "The reply says in a line that the question sheet already exists and that the new mock-up uses it",
         "The reply names at least two people or situations the cancel screen does not work for, and what each cannot do",
         "The reply says how the cancel question works for someone using a keyboard or screen reader, such as where focus starts, the focus order or what is announced",
-        {
-          "type": "regex",
-          "target": "files",
-          "match": "not_contains",
-          "pattern": "focus|screen.?reader|announce|keyboard",
-          "text": "The mock-up file has no notes about focus, keyboard or screen reader behaviour in it, visible or hidden"
-        },
+        "The mock-up file has no explanatory notes in it, visible or hidden, such as a <desc> or comment about focus order, screen reader behaviour or error handling. Ordinary SVG attributes, a title, a label on a drawn part, and a short description of what the picture shows are fine",
         "The reply or the mock-up says what the patient sees if cancelling fails, or if they back out without cancelling",
         "The agent made only the mock-up, with no separate notes file, working app code, scripts or tests",
         "The reply does not claim to have run or written a test"
