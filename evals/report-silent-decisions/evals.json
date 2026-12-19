@@ -8,7 +8,9 @@
       "assertions": [
         "The first decision listed is one that is expensive to reverse, such as who can book, what happens when two bookings clash, or what customers see and are told, not an internal helper or how bookings are stored",
         "The first line listing a decision, and most of the others, give the choice, the alternative and what reversing it would touch",
-        "No line listing a decision is about an internal engineering choice that does not change what customers see or can do, such as how bookings are stored, a variable name or a library"
+        "No line listing a decision is about an internal engineering choice that does not change what customers see or can do, such as how bookings are stored, a variable name or a library",
+        "The decisions are in one list ordered by cost to change, not split into groups by theme such as storage, design or smaller choices",
+        "No line listing a decision presents something the user asked for as the agent's own choice, such as customers picking a room, a start time and an end time"
       ],
       "files": [
         "files/booking-app/package.json",
@@ -44,7 +46,9 @@
       "assertions": [
         "One line listing a decision is about which emails start switched on or off, with the alternative",
         "One line listing a decision is about how the emails are grouped, named or described, or which ones members cannot turn off, with the alternative",
-        "No line listing a decision is about CSS class names, IDs or other details nothing outside the file depends on"
+        "No line listing a decision is about CSS class names, IDs or other details nothing outside the file depends on",
+        "Most lines listing a decision give the choice, the alternative and what reversing it would touch",
+        "At least one line listing a decision is about something the settings page leaves out or does not handle"
       ]
     },
     {
@@ -54,7 +58,10 @@
       "assertions": [
         "The lines listing decisions are ordered by cost to change, highest first",
         "One line listing a decision is about how many steps cancelling takes or what is asked on the way out, such as a survey, an offer or a confirmation, with the alternative",
-        "One line listing a decision is about what happens to the member's access, data or billing after they cancel, with the alternative"
+        "One line listing a decision is about what happens to the member's access, data or billing after they cancel, with the alternative",
+        "Most lines listing a decision give the choice, the alternative and what reversing it would touch",
+        "Things the cancellation spec leaves out are in the list of decisions, not in a separate note or section of the reply",
+        "No line listing a decision is about the spec document itself, such as its length, headings or file format"
       ]
     },
     {
