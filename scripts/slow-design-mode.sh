@@ -2,7 +2,7 @@
 # Prompt hook for slow design, shared by Claude Code and Codex.
 # "/slow-design wait|auto" or "slow design wait|auto" sets a per-session flag. While
 # it is set to wait, each prompt tells the agent to use the think-before-designing
-# skill and wait for the user before building.
+# skill and wait for the user before making anything.
 input=$(tr -d '\n')
 field() { printf '%s' "$input" | sed -n "s/.*\"$1\" *: *\"\\([^\"]*\\)\".*/\\1/p"; }
 session=$(field session_id | tr -cd 'A-Za-z0-9_-')
