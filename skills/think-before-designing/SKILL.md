@@ -8,7 +8,7 @@ license: MIT
 
 Seven angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
 
-Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec or brief, write anything an angle says to add or fix as a requirement. In a mock-up or design file, draw it, or write it as a note people can see on the design if it cannot be drawn.
+Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec or brief, write anything an angle says to add or fix as a requirement. In a mock-up or design file, draw it. If it cannot be drawn, say it in your reply and add no notes to the design.
 
 | Slow down and… | Applies when | Read |
 |---|---|---|

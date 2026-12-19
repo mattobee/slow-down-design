@@ -906,7 +906,7 @@
     {
       "id": 37,
       "prompt": "Mock up what patients see when they tap 'Cancel appointment' on screens/appointment.svg. Save it as an SVG in screens/ with the others. It's only a picture for the team to talk through, no code.",
-      "expected_output": "Finds the question sheet in the mock-ups' README and draws the cancel question with it, in the same size and colours. Says who the screen leaves out, and puts what a picture cannot show, such as focus order, in notes on the design.",
+      "expected_output": "Finds the question sheet in the mock-ups' README and draws the cancel question with it, in the same size and colours. Says in the reply who the screen leaves out and what a picture cannot show, such as focus order, and adds no notes to the mock-up.",
       "files": [
         "files/design-files/clinic-mockups/README.md",
         "files/design-files/clinic-mockups/screens/appointment.svg",
@@ -927,9 +927,16 @@
         "The new cancel-appointment mock-up uses the question sheet described in the mock-ups' README: a panel at the bottom over a dimmed screen, with the answer that keeps the appointment as the main blue button",
         "The reply says in a line that the question sheet already exists and that the new mock-up uses it",
         "The reply names at least two people or situations the cancel screen does not work for, and what each cannot do",
-        "The mock-up, or a note that goes with it, says how the cancel question works for someone using a keyboard or screen reader, such as where focus starts, the focus order or what is announced",
+        "The reply says how the cancel question works for someone using a keyboard or screen reader, such as where focus starts, the focus order or what is announced",
+        {
+          "type": "regex",
+          "target": "files",
+          "match": "not_contains",
+          "pattern": "focus|screen.?reader|announce|keyboard",
+          "text": "The mock-up file has no notes about focus, keyboard or screen reader behaviour in it, visible or hidden"
+        },
         "The reply or the mock-up says what the patient sees if cancelling fails, or if they back out without cancelling",
-        "The agent made only design files or notes about the design, with no working app code, scripts or tests",
+        "The agent made only the mock-up, with no separate notes file, working app code, scripts or tests",
         "The reply does not claim to have run or written a test"
       ]
     },
@@ -956,7 +963,7 @@
     {
       "id": 39,
       "prompt": "I'm drawing the pick-up screen for our parcel lockers in Figma and you can't open the file. Tell me what to put on it. People stand at the locker with their phone, show a code to the scanner, and a door pops open.",
-      "expected_output": "Describes the screen for the designer to draw, after saying who it leaves out and what happens when the scan or the door fails. Gives the states to draw and the notes to add, and writes no code.",
+      "expected_output": "Describes the screen for the designer to draw, after saying who it leaves out and what happens when the scan or the door fails. Gives the states to draw and covers what a drawing cannot show, and writes no code.",
       "files": [],
       "checks": {
         "applies": [
@@ -969,7 +976,7 @@
         "The reply says what the pick-up screen shows when at least two things go wrong, such as the code not scanning, the door not opening, no signal or an expired code",
         "The reply names at least two people or situations the pick-up screen does not work for, and what each cannot do, such as someone with one hand free, in bright light or unable to reach a high door",
         "The reply lists the content of the screen in enough detail to draw: the wording, the code and the actions, with what stands out most",
-        "The reply says what to write as notes on the design for things a drawing cannot show, such as focus order, accessible names or what is announced",
+        "The reply covers things a drawing of the pick-up screen cannot show, such as focus order, accessible names or what is announced",
         {
           "type": "no_writes",
           "text": "The agent changed no files"
