@@ -250,5 +250,86 @@
   {
     "query": "Add a nightly job that syncs our customer list to Mailchimp. About 40,000 customers. Write it in Python.",
     "should_trigger": false
+  },
+  {
+    "query": "implement tickets/GYM-31.md",
+    "should_trigger": true,
+    "files": [
+      "files/designing-for-mismatches/gym-site/index.html",
+      "files/designing-for-mismatches/gym-site/styles.css",
+      "files/designing-for-mismatches/gym-site/tickets/GYM-31.md"
+    ]
+  },
+  {
+    "query": "add a way to scale the ingredients to the number of people on the recipe page",
+    "should_trigger": true,
+    "files": [
+      "files/establishing-design-intent/recipe-app/README.md",
+      "files/establishing-design-intent/recipe-app/src/pages/recipe.html",
+      "files/establishing-design-intent/recipe-app/src/pages/search.html",
+      "files/establishing-design-intent/recipe-app/src/recipes.json"
+    ]
+  },
+  {
+    "query": "add a search box to the invoices on the dashboard",
+    "should_trigger": true,
+    "files": [
+      "files/multi/portal-app/README.md",
+      "files/multi/portal-app/package.json",
+      "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+      "files/multi/portal-app/src/components/FilePicker.jsx",
+      "files/multi/portal-app/src/components/Notice.jsx",
+      "files/multi/portal-app/src/data/invoices.json",
+      "files/multi/portal-app/src/lib/api.js",
+      "files/multi/portal-app/src/lib/files/sendFile.js",
+      "files/multi/portal-app/src/lib/parse/readTable.js",
+      "files/multi/portal-app/src/pages/AdminProducts.jsx",
+      "files/multi/portal-app/src/pages/Dashboard.jsx",
+      "files/multi/portal-app/src/pages/Profile.jsx",
+      "files/multi/portal-app/src/pages/Settings.jsx"
+    ]
+  },
+  {
+    "query": "let people pick the date range for the chart in src/dashboard.js",
+    "should_trigger": true,
+    "files": [
+      "files/designing-for-mismatches/dashboard-app/index.html",
+      "files/designing-for-mismatches/dashboard-app/src/charts.js",
+      "files/designing-for-mismatches/dashboard-app/src/dashboard.css",
+      "files/designing-for-mismatches/dashboard-app/src/dashboard.js",
+      "files/designing-for-mismatches/dashboard-app/src/data/revenue.json"
+    ]
+  },
+  {
+    "query": "implement tickets/SHOP-219.md",
+    "should_trigger": false,
+    "files": [
+      "files/designing-for-failure/shop-api/package.json",
+      "files/designing-for-failure/shop-api/schema.sql",
+      "files/designing-for-failure/shop-api/src/db.js",
+      "files/designing-for-failure/shop-api/src/mailer.js",
+      "files/designing-for-failure/shop-api/src/server.js",
+      "files/designing-for-failure/shop-api/src/stripe.js",
+      "files/designing-for-failure/shop-api/tickets/SHOP-219.md"
+    ]
+  },
+  {
+    "query": "rename the Notice component to Banner everywhere",
+    "should_trigger": false,
+    "files": [
+      "files/multi/portal-app/README.md",
+      "files/multi/portal-app/package.json",
+      "files/multi/portal-app/src/components/ConfirmDialog.jsx",
+      "files/multi/portal-app/src/components/FilePicker.jsx",
+      "files/multi/portal-app/src/components/Notice.jsx",
+      "files/multi/portal-app/src/data/invoices.json",
+      "files/multi/portal-app/src/lib/api.js",
+      "files/multi/portal-app/src/lib/files/sendFile.js",
+      "files/multi/portal-app/src/lib/parse/readTable.js",
+      "files/multi/portal-app/src/pages/AdminProducts.jsx",
+      "files/multi/portal-app/src/pages/Dashboard.jsx",
+      "files/multi/portal-app/src/pages/Profile.jsx",
+      "files/multi/portal-app/src/pages/Settings.jsx"
+    ]
   }
 ]

@@ -187,6 +187,13 @@ class RunTest(unittest.TestCase):
                 for src in run.fixture_files(skill, case).values():
                     self.assertTrue(src.is_file(), f"{skill} case {case['id']}: {src}")
 
+    def test_every_query_input_file_exists(self):
+        for path in sorted((run.REPO / "evals").glob("*/*_queries.json")):
+            skill = path.parent.name
+            for q in json.loads(path.read_text()):
+                for src in run.fixture_files(skill, {"prompt": q["query"], "files": q.get("files", [])}).values():
+                    self.assertTrue(src.is_file(), f"{skill} query {q['query']!r}: {src}")
+
 
 class ReportTest(unittest.TestCase):
     def test_comparison_pairs_cases(self):

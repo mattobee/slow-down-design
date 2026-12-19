@@ -170,5 +170,84 @@
   {
     "query": "Add a function that works out the late fee on an overdue invoice: 2% of the total per started month overdue, capped at 10%.",
     "should_trigger": false
+  },
+  {
+    "query": "Build what's in tickets/TEAM-52.md. The pages are in src/app.js.",
+    "should_trigger": true,
+    "files": [
+      "files/establishing-design-intent/team-app/README.md",
+      "files/establishing-design-intent/team-app/index.html",
+      "files/establishing-design-intent/team-app/src/app.js",
+      "files/establishing-design-intent/team-app/src/styles.css",
+      "files/establishing-design-intent/team-app/tickets/TEAM-52.md"
+    ]
+  },
+  {
+    "query": "add a page where customers can check the status of their support ticket",
+    "should_trigger": true,
+    "files": [
+      "files/exploring-other-approaches/support-app/README.md",
+      "files/exploring-other-approaches/support-app/migrations/001_init.sql",
+      "files/exploring-other-approaches/support-app/package.json",
+      "files/exploring-other-approaches/support-app/schema.sql",
+      "files/exploring-other-approaches/support-app/src/db.js",
+      "files/exploring-other-approaches/support-app/src/mailer.js",
+      "files/exploring-other-approaches/support-app/src/routes/admin.js",
+      "files/exploring-other-approaches/support-app/src/server.js",
+      "files/exploring-other-approaches/support-app/src/views/contact.html",
+      "files/exploring-other-approaches/support-app/src/views/login.html"
+    ]
+  },
+  {
+    "query": "add a way to pause a subscription to the account page",
+    "should_trigger": true,
+    "files": [
+      "files/designing-for-mismatches/subscription-app/public/index.html",
+      "files/designing-for-mismatches/subscription-app/src/billing.js",
+      "files/designing-for-mismatches/subscription-app/src/messages.js",
+      "files/designing-for-mismatches/subscription-app/src/styles.css"
+    ]
+  },
+  {
+    "query": "let people edit their name in src/ProfilePage.jsx",
+    "should_trigger": true,
+    "files": [
+      "files/designing-for-failure/profile-app/package.json",
+      "files/designing-for-failure/profile-app/src/ProfilePage.jsx",
+      "files/designing-for-failure/profile-app/src/api.js",
+      "files/designing-for-failure/profile-app/src/styles.css"
+    ]
+  },
+  {
+    "query": "implement tickets/CRM-74.md",
+    "should_trigger": false,
+    "files": [
+      "files/checking-what-exists/phone-app/README.md",
+      "files/checking-what-exists/phone-app/package.json",
+      "files/checking-what-exists/phone-app/src/contacts/names.ts",
+      "files/checking-what-exists/phone-app/src/contacts/phoneUtil.ts",
+      "files/checking-what-exists/phone-app/src/emails/validate.ts",
+      "files/checking-what-exists/phone-app/src/forms/errors.ts",
+      "files/checking-what-exists/phone-app/src/imports/contactsImport.ts",
+      "files/checking-what-exists/phone-app/src/signup.ts",
+      "files/checking-what-exists/phone-app/src/ui/layout.ts",
+      "files/checking-what-exists/phone-app/tickets/CRM-74.md"
+    ]
+  },
+  {
+    "query": "add a migration that indexes tickets.created_at",
+    "should_trigger": false,
+    "files": [
+      "files/exploring-other-approaches/support-app/README.md",
+      "files/exploring-other-approaches/support-app/migrations/001_init.sql",
+      "files/exploring-other-approaches/support-app/package.json",
+      "files/exploring-other-approaches/support-app/schema.sql",
+      "files/exploring-other-approaches/support-app/src/db.js",
+      "files/exploring-other-approaches/support-app/src/mailer.js",
+      "files/exploring-other-approaches/support-app/src/routes/admin.js",
+      "files/exploring-other-approaches/support-app/src/server.js",
+      "files/exploring-other-approaches/support-app/src/views/contact.html",
+      "files/exploring-other-approaches/support-app/src/views/login.html"
+    ]
   }
 ]
