@@ -184,6 +184,10 @@ def changed_files_text(record, outputs, originals):
     return "\n\n".join(parts) or "(none)"
 
 
+NO_TOOLS_HOOK = {"no-tools": {"PreToolUse": [{"matcher": "*", "hooks": [
+    {"type": "command", "command": """echo '{"decision": "deny", "reason": "Tools are off. Answer from the prompt."}'"""}]}]}}
+
+
 def judge_cli(model):
     return "agy" if model.startswith("gemini") else "copilot"
 
@@ -191,7 +195,9 @@ def judge_cli(model):
 def ask_judge(prompt, model):
     """One judge call in an empty folder; returns (reply, error)."""
     with tempfile.TemporaryDirectory(prefix="judge-") as work, tempfile.TemporaryDirectory(prefix="judge-home-") as home:
-        if judge_cli(model) == "agy":  # no flag turns its tools off, so the prompt does
+        if judge_cli(model) == "agy":  # no flag turns its tools off, so a hook blocks every call
+            (Path(work) / ".agents").mkdir()
+            (Path(work) / ".agents" / "hooks.json").write_text(json.dumps(NO_TOOLS_HOOK))
             proc = subprocess.run(["agy", "--model", model, "--output-format", "json", "--disable-slash-commands",
                                    "-p", prompt + "\nDo not use any tools.\n"],
                                   cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)

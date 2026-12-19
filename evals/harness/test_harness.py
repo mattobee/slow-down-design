@@ -2,6 +2,7 @@
 Run with: python3 -m unittest discover evals/harness
 """
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -124,7 +125,13 @@ class CheckTest(unittest.TestCase):
 
     def test_gemini_judge_runs_through_agy(self):
         done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
-        with mock.patch.object(grade.subprocess, "run", return_value=done) as called:
+        hooks = []
+
+        def fake_run(cmd, cwd, **_):
+            hooks.extend(json.loads(p.read_text()) for p in Path(cwd).glob(".agents/hooks.json"))
+            return done
+
+        with mock.patch.object(grade.subprocess, "run", side_effect=fake_run) as called:
             self.assertEqual(grade.ask_judge("p", "gemini-x"), ('{"results": []}', ""))
             self.assertEqual(called.call_args.args[0][0], "agy")
             done.stdout = json.dumps({"status": "ERROR", "error": "no quota"})
@@ -132,6 +139,9 @@ class CheckTest(unittest.TestCase):
             done.stdout = ""
             grade.ask_judge("p", "gpt-x")
             self.assertEqual(called.call_args.args[0][0], "copilot")
+        hook = hooks[0]["no-tools"]["PreToolUse"][0]
+        self.assertEqual(hook["matcher"], "*")
+        self.assertEqual(json.loads(subprocess.check_output(hook["hooks"][0]["command"], shell=True))["decision"], "deny")
 
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},
