@@ -12,7 +12,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 ## Skills
 
 - [think-before-designing](skills/think-before-designing): before something new is designed, in a plan, spec or code, picks which of seven checks apply: what the problem is and who has it, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and what success looks like.
-- [report-silent-decisions](skills/report-silent-decisions): lists the choices nobody asked for, ranked by what they will cost to change later.
+- [report-silent-decisions](skills/report-silent-decisions): lists the decisions an agent made without human involvement, ranked by what they will cost to change later.
 - [critique-design](skills/critique-design): when you ask for a crit of a design, screen, flow or spec, judges it against who it is for and what it should help them do: what works, what gets in their way, and what only testing could tell you. It changes nothing.
 
 ## Install
