@@ -331,5 +331,13 @@
       "files/multi/portal-app/src/pages/Profile.jsx",
       "files/multi/portal-app/src/pages/Settings.jsx"
     ]
+  },
+  {
+    "query": "mock up the checkout screen in figma",
+    "should_trigger": true
+  },
+  {
+    "query": "export the icons in the figma file as svg",
+    "should_trigger": false
   }
 ]

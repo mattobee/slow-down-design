@@ -249,5 +249,13 @@
       "files/exploring-other-approaches/support-app/src/views/contact.html",
       "files/exploring-other-approaches/support-app/src/views/login.html"
     ]
+  },
+  {
+    "query": "draw a wireframe for the booking screen",
+    "should_trigger": true
+  },
+  {
+    "query": "rename the layers in the figma file to match our naming rules",
+    "should_trigger": false
   }
 ]
