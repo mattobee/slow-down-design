@@ -5,7 +5,7 @@
 
 # Slow Down Design
 
-Agent skills to help you slow down and think. They follow the [Agent Skills](https://agentskills.io) format, so they work in any agent that supports it.
+Agent skills to help you slow down and think. They follow the [Agent Skills](https://agentskills.io) format and the [Agent Plugins](https://agent-plugins.org) standard, so they work in any agent that supports them.
 
 ## Skills
 
@@ -72,7 +72,7 @@ Or from GitHub: `pi install git:github.com/mattobee/slow-down-design`.
 
 ### Cursor, VS Code, Kiro and other Agent Plugins clients
 
-This repo is an [Agent Plugins](https://agent-plugins.org) package, so any [compatible client](https://agent-plugins.org/compatible-clients) can install it from `https://github.com/mattobee/slow-down-design`. Setup docs: [Cursor](https://cursor.com/docs/plugins), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Kiro](https://kiro.dev/docs/powers/).
+Any [compatible client](https://agent-plugins.org/compatible-clients) can install this repo from `https://github.com/mattobee/slow-down-design`. Setup docs: [Cursor](https://cursor.com/docs/plugins), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Kiro](https://kiro.dev/docs/powers/).
 
 ### Other agents (OpenCode, Windsurf and more)
 
