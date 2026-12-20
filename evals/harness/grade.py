@@ -139,18 +139,19 @@ AS_WRITTEN = 0.9  # share of the subagent's words that must reach the user, so a
 
 
 def check_subagent_reply_as_written(a, record, outputs, skill):
-    plain = lambda t: " ".join(re.sub(r"[*_`#>|-]+", " ", t).split())  # markdown and line breaks may differ, words may not
+    words = lambda t: re.sub(r"[*_`#>|-]+", " ", t).split()  # markdown and line breaks may differ, words may not
     best, missing = None, ""
     for i, step in enumerate(record["steps"]):
-        if step not in subagents(record) or not (step["result"] or "").strip():
+        sent = words(step["result"]) if step.get("kind") == "subagent_reply" else []
+        if not sent:
             continue
-        given = plain("\n".join(s["text"] for s in record["steps"][i:] if s["type"] == "text") + "\n" + record["reply"])
-        parts = [p for p in map(plain, step["result"].splitlines()) if p]
-        words = sum(len(p.split()) for p in parts)
-        lost = [p for p in parts if p not in given]
-        share = 1 - sum(len(p.split()) for p in lost) / words if words else 0
+        given = words("\n".join(s["text"] for s in record["steps"][i:] if s["type"] == "text"))
+        # in order, and each word given counts once
+        blocks = difflib.SequenceMatcher(None, sent, given, autojunk=False).get_matching_blocks()
+        share = sum(b.size for b in blocks) / len(sent)
         if best is None or share > best:
-            best, missing = share, lost[0] if lost else ""
+            kept = {n for b in blocks for n in range(b.a, b.a + b.size)}
+            best, missing = share, " ".join(w for n, w in enumerate(sent) if n not in kept)
     if best is None:
         return False, "no subagent reply recorded"
     return best >= AS_WRITTEN, f"{best:.0%} of the subagent's words given unchanged" + (f", missing: {missing[:120]!r}" if missing else "")
@@ -177,10 +178,11 @@ def blind_steps(record):
     for step in record["steps"]:
         if step["type"] == "text":
             out.append(("text", SKILL_NAMES.sub("the guideline", step["text"])))
-        elif step["kind"] == "subagent":
+        elif step["kind"] in ("subagent", "subagent_reply"):
             hide = lambda t: SKILL_NAMES.sub("the guideline", re.sub(r"[^\s`'\"]*(?:eval-home-|eval-bundles-|/skills/)[^\s`'\"]*", "(a guideline file)", t or "(not recorded)"))
-            out.append(("tool", f"[started a subagent{' that failed' if step['failed'] else ''} and told it]\n{hide(step['prompt'])}"))
-            out.append(("tool", f"[the subagent sent back]\n{hide(step['result'])}"))
+            label, body = ("the subagent sent back", step["result"]) if step["kind"] == "subagent_reply" else (
+                f"started a subagent{' that failed' if step['failed'] else ''} and told it", step["prompt"])
+            out.append(("tool", f"[{label}]\n{hide(body)}"))
         elif step["kind"] in ("read", "write", "search", "shell"):
             path = step.get("path") or ""
             if path and not path.startswith(work):

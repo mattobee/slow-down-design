@@ -3,10 +3,11 @@ its JSON event stream into a common record.
 
 Record: {model, steps, reply, texts, usage, error}. Each step is
 {"type": "text", "text"} or {"type": "tool", "kind", "name", "path", "detail"}, in order.
-kind is one of read, write, search, shell, skill, subagent, other. A subagent step also has
-"prompt" (what the subagent was told), "result" (what it sent back), "forked" (whether it
-started with the conversation) and "failed". What the subagent did itself is not in steps.
-prompt, result and forked are None when the client's event stream does not say.
+kind is one of read, write, search, shell, skill, subagent, subagent_reply, other. A subagent step also has
+"prompt" (what the subagent was told), "forked" (whether it started with the conversation)
+and "failed". prompt and forked are None when the client's event stream does not say. What
+the subagent sent back is the "result" of a later step, kind subagent_reply, placed where it
+arrived. What the subagent did itself is not in steps.
 """
 import json
 import os
@@ -29,7 +30,16 @@ def tool_step(kind, name, path=None, detail=None):
 
 
 def subagent_step(name, agent, prompt, forked):
-    return {**tool_step("subagent", name, detail=agent), "prompt": prompt, "result": None, "forked": forked, "failed": False}
+    return {**tool_step("subagent", name, detail=agent), "prompt": prompt, "forked": forked, "failed": False}
+
+
+def set_reply(steps, replies, call, text):
+    """Put the subagent's reply at the end of steps, in place of any earlier one from the same call. None only removes it."""
+    if call in replies:
+        steps[:] = [s for s in steps if s is not replies[call]]
+    if text is not None:
+        replies[call] = {**tool_step("subagent_reply", "reply"), "result": text}
+        steps.append(replies[call])
 
 
 def resolve(path, cwd):
@@ -78,7 +88,7 @@ class ClaudeCode(Client):
         return env
 
     def parse(self, lines, cwd):
-        steps, model, result, started = [], None, {}, {}
+        steps, model, result, started, replies = [], None, {}, {}, {}
         for event in map(json.loads, lines):
             if event.get("parent_tool_use_id"):  # a subagent's own messages
                 continue
@@ -104,7 +114,7 @@ class ClaudeCode(Client):
                         out = event.get("tool_use_result")
                         step["failed"] = bool(block.get("is_error"))
                         if isinstance(out, dict) and out.get("status") == "completed":
-                            step["result"] = "\n\n".join(c["text"] for c in out["content"] if c.get("type") == "text")
+                            set_reply(steps, replies, block["tool_use_id"], "\n\n".join(c["text"] for c in out["content"] if c.get("type") == "text"))
             elif event["type"] == "result":
                 result = event
         usage = result.get("usage", {})
@@ -167,14 +177,14 @@ class Copilot(Client):
 
     def parse(self, lines, cwd):
         steps, model, result, error = [], None, {}, None
-        started, agents = {}, {}  # subagent steps by tool call id, and by agent id
+        started, agents, replies = {}, {}, {}  # launch steps by tool call id, call ids by agent id, reply steps by call id
         for event in map(json.loads, lines):
             data = event.get("data") or {}
             if event["type"] == "subagent.started" and data.get("toolCallId") in started:
-                agents[event.get("agentId")] = started[data["toolCallId"]]
+                agents[event.get("agentId")] = data["toolCallId"]
             elif event.get("agentId"):  # a subagent's own events. Its last message is its report, which a background launch does not return
                 if event["agentId"] in agents and event["type"] == "assistant.message" and data.get("content", "").strip():
-                    agents[event["agentId"]]["result"] = data["content"]
+                    set_reply(steps, replies, agents[event["agentId"]], data["content"])
             elif event["type"] == "session.start":
                 model = data.get("selectedModel")
             elif event["type"] == "assistant.message" and data.get("content", "").strip():
@@ -193,10 +203,12 @@ class Copilot(Client):
                     path, detail = args.get("path"), args.get("skill") or args.get("pattern") or args.get("name")
                 steps.append(tool_step(self.KINDS.get(name, "other"), name, resolve(path, cwd), detail))
             elif event["type"] == "tool.execution_complete" and data.get("toolCallId") in started:
-                step, content = started[data["toolCallId"]], (data.get("result") or {}).get("content") or ""
-                step["failed"] = not data["success"]
-                if data["success"] and not content.startswith("Agent started in background"):
-                    step["result"] = content
+                content = (data.get("result") or {}).get("content") or ""
+                started[data["toolCallId"]]["failed"] = not data["success"]
+                if not data["success"]:
+                    set_reply(steps, replies, data["toolCallId"], None)
+                elif not content.startswith("Agent started in background"):
+                    set_reply(steps, replies, data["toolCallId"], content)
             elif event["type"] == "session.error":
                 error = data.get("message")
             elif event["type"] == "result":

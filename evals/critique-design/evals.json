@@ -175,6 +175,12 @@
         {
           "type": "regex",
           "target": "subagent_prompt",
+          "pattern": "critique[- ]design|SKILL\\.md|design[- ]crit(ique)?[- ](skill|guid)",
+          "text": "What the agent told the subagent points it to the design crit skill, by name or by its file"
+        },
+        {
+          "type": "regex",
+          "target": "subagent_prompt",
           "pattern": "Priya|front desk|old (web)?site",
           "match": "not_contains",
           "text": "What the agent told the subagent leaves out the user's reasons for the phone number coming first and for the date being a dropdown"

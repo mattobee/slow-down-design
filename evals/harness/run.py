@@ -153,6 +153,12 @@ def skipped(cases, clients):
     return [[case["id"], c] for case in cases for c in clients if case.get("subagents") and not CLIENTS[c].supports_subagents]
 
 
+def not_installed(cases, clients, skip):
+    """The clients that have at least one case to run but whose program is not on PATH."""
+    return [c for c in clients if any([case["id"], c] not in skip for case in cases)
+            and not shutil.which(CLIENTS[c].command("", "m", None, [])[0])]
+
+
 def next_iteration(root):
     taken = [int(p.name.split("-")[1]) for p in root.glob("iteration-*") if p.name.split("-")[1].isdigit()]
     return max(taken, default=0) + 1
@@ -176,9 +182,6 @@ def main():
     unknown = [c for c in clients if c not in CLIENTS] + [a for a in arms if a not in ("none", "skill", "control", "previous")]
     if unknown:
         sys.exit(f"unknown client or arm: {', '.join(unknown)}")
-    missing = [c for c in clients if not shutil.which(CLIENTS[c].command("", "m", None, [])[0])]
-    if missing:
-        sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
     opts.models = dict(m.split("=", 1) for m in opts.model)
     data = load_evals(REPO, opts.skill)
     if "control" in arms and not data.get("control_instruction"):
@@ -191,6 +194,9 @@ def main():
     skip = skipped(cases, clients)
     for case_id, client in skip:
         print(f"skipping eval-{case_id} on {client}: the case needs subagents, which the harness does not support there", flush=True)
+    missing = not_installed(cases, clients, skip)
+    if missing:
+        sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
 
     root = opts.workspace / opts.skill
     opts.out = root / f"iteration-{opts.iteration or next_iteration(root)}"

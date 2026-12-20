@@ -51,7 +51,7 @@ A case that needs subagents sets `"subagents": true` in `evals.json`. Other case
 | Pi | Skipped: Pi has no built-in way to start a subagent |
 | Codex | Skipped: for most models its event stream leaves out what the subagent was told and what it sent back |
 
-In `record.json`, starting a subagent is a step with the kind `subagent`. It holds what the subagent was told (`prompt`), what it sent back (`result`), whether it started with the conversation (`forked`) and whether it `failed` to start or finish. What the subagent did itself is only in `transcript.jsonl`.
+In `record.json`, starting a subagent is a step with the kind `subagent`. It holds what the subagent was told (`prompt`), whether it started with the conversation (`forked`) and whether it `failed` to start or finish. What it sent back is the `result` of a later step with the kind `subagent_reply`, placed where the reply arrived. What the subagent did itself is only in `transcript.jsonl`.
 
 Codex can start subagents in every case, because they are on by default and the harness does not turn them off. So in a case without `"subagents": true`, a Codex agent may still hand work over. The record shows that it did.
 
@@ -69,7 +69,7 @@ An assertion is a plain string or an object with a `type`:
 | `no_writes` | The agent changed no files and used no file-editing tool | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |
 | `fresh_subagent` | The agent started a subagent, and none started with the conversation | |
-| `subagent_reply_as_written` | At least 90% of a subagent's reply reaches the user word for word, ignoring Markdown | |
+| `subagent_reply_as_written` | At least 90% of the words in a subagent's reply reach the user unchanged and in order, ignoring Markdown | |
 
 Give each object a `text` that says what it checks in plain words, for example:
 

@@ -90,15 +90,14 @@ class ParseTest(unittest.TestCase):
         done = {"type": "user", "parent_tool_use_id": None, "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "Goal: x\nagentId: a1"}]},
                 "tool_use_result": {"status": "completed", "agentId": "a1", "prompt": "Crit a.html", "content": [{"type": "text", "text": "Goal: x"}]}}
         rec = CLIENTS["claude"].parse(lines(start, {"type": "user", "parent_tool_use_id": "t1", "message": {"content": "Crit a.html"}}, child, done), W)
-        self.assertEqual(len(rec["steps"]), 1)  # the subagent's own steps are not the agent's
-        step = rec["steps"][0]
-        self.assertEqual((step["kind"], step["detail"], step["prompt"], step["result"], step["forked"], step["failed"]),
-                         ("subagent", "general-purpose", "Crit a.html", "Goal: x", False, False))
+        step, reply = rec["steps"]  # the subagent's own steps are not the agent's
+        self.assertEqual((step["kind"], step["detail"], step["prompt"], step["forked"], step["failed"]), ("subagent", "general-purpose", "Crit a.html", False, False))
+        self.assertEqual((reply["kind"], reply["result"]), ("subagent_reply", "Goal: x"))
         start["message"]["content"][0]["input"]["subagent_type"] = "fork"
         done["message"]["content"][0]["is_error"] = True
         done["tool_use_result"] = "Error: no such agent"
-        step = CLIENTS["claude"].parse(lines(start, done), W)["steps"][0]
-        self.assertEqual((step["result"], step["forked"], step["failed"]), (None, True, True))
+        steps = CLIENTS["claude"].parse(lines(start, done), W)["steps"]
+        self.assertEqual([(s["kind"], s["forked"], s["failed"]) for s in steps], [("subagent", True, True)])
 
     def test_copilot_subagent(self):
         start = {"type": "tool.execution_start", "data": {"toolCallId": "c1", "toolName": "task", "arguments": {
@@ -109,21 +108,44 @@ class ParseTest(unittest.TestCase):
         done = lambda content, ok=True: {"type": "tool.execution_complete", "data": {"toolCallId": "c1", "success": ok, **({"result": {"content": content}} if ok else {})}}
         parse = lambda *events: CLIENTS["copilot"].parse(lines(*events), W)
         rec = parse(start, begun, read, said, done("Goal: x, returned"))
-        self.assertEqual([(s["kind"], s["prompt"], s["result"], s["forked"]) for s in rec["steps"]], [("subagent", "Crit a.html", "Goal: x, returned", False)])
+        shape = lambda rec: [(s["kind"], s.get("result") or s.get("prompt") or s["path"]) for s in rec["steps"]]
+        self.assertEqual(shape(rec), [("subagent", "Crit a.html"), ("subagent_reply", "Goal: x, returned")])
+        self.assertIs(rec["steps"][0]["forked"], False)
         self.assertEqual(rec["texts"], [])
         launched = done("Agent started in background with agent_id: g1. You'll be notified when it completes.")
-        self.assertIsNone(parse(start, launched)["steps"][0]["result"])
-        self.assertEqual(parse(start, begun, launched, read, said)["steps"][0]["result"], "Goal: x")
-        self.assertTrue(parse(start, done("", ok=False))["steps"][0]["failed"])
+        self.assertEqual(shape(parse(start, launched)), [("subagent", "Crit a.html")])
+        edit = {"type": "tool.execution_start", "data": {"toolCallId": "c3", "toolName": "edit", "arguments": {"path": "a.html"}}}
+        early = {"type": "assistant.message", "agentId": "g1", "data": {"content": "Reading the page."}}
+        rec = parse(start, begun, launched, early, edit, read, said)  # the edit came before the reply, so it must stay before it
+        self.assertEqual(shape(rec), [("subagent", "Crit a.html"), ("write", f"{W}/a.html"), ("subagent_reply", "Goal: x")])
+        shown = grade.blind_transcript({**rec, "work_dir": W})
+        self.assertLess(shown.index("[write] a.html"), shown.index("[the subagent sent back]"))
+        failed = parse(start, begun, early, done("", ok=False))["steps"]
+        self.assertEqual([(s["kind"], s["failed"]) for s in failed], [("subagent", True)])
 
     def test_codex_subagent(self):
         item = {"type": "collab_tool_call", "tool": "spawn_agent", "sender_thread_id": "a", "receiver_thread_ids": ["b"], "prompt": None, "agents_states": {}, "status": "completed"}
         rec = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {**item, "status": "in_progress"}}, {"type": "item.completed", "item": item},
                                            {"type": "item.completed", "item": {**item, "tool": "wait"}}), W)
-        self.assertEqual([(s["kind"], s["prompt"], s["result"], s["forked"]) for s in rec["steps"]], [("subagent", None, None, None)])
+        self.assertEqual([(s["kind"], s["prompt"], s["forked"]) for s in rec["steps"]], [("subagent", None, None)])
 
 
 class SubagentToolsTest(unittest.TestCase):
+    def test_only_clients_with_a_case_to_run_must_be_installed(self):
+        crit, plain = {"id": 9, "subagents": True}, {"id": 1}
+        clients = ["claude", "pi"]
+        with mock.patch("shutil.which", lambda name: None if name == "pi" else f"/bin/{name}"):
+            self.assertEqual(run.not_installed([crit], clients, run.skipped([crit], clients)), [])
+            self.assertEqual(run.not_installed([crit, plain], clients, run.skipped([crit, plain], clients)), ["pi"])
+
+    def test_handoff_case_wants_the_crit_skill_named(self):
+        case = next(c for c in run.load_evals(run.REPO, "critique-design")["evals"] if c.get("subagents"))
+        a = next(a for a in case["assertions"] if isinstance(a, dict) and "SKILL" in a.get("pattern", ""))
+        ask = "Critique book-visit.html for phone users booking a dog adoption visit."
+        for prompt, ok in ((ask, False), (ask + " Follow the critique-design skill.", True), (ask + " Read and follow /b/skills/critique-design/SKILL.md.", True)):
+            step = {"type": "tool", "kind": "subagent", "prompt": prompt, "failed": False}
+            self.assertEqual(grade.check_regex(a, record([step]), None, "s")[0], ok, prompt)
+
     def tools(self, client, flag, **kw):
         cmd = CLIENTS[client].command("p", "m", None, [], **kw)
         return cmd[cmd.index(flag) + 1]
@@ -229,8 +251,11 @@ class CheckTest(unittest.TestCase):
     CRIT = "**Goal:** Book a visit.\n\n1. The date list is long, so people on a phone scroll past their day.\n2. The phone field has no label."
 
     def subagent(self, **changes):
-        return {"type": "tool", "kind": "subagent", "name": "Agent", "path": None, "detail": None, "prompt": "Crit a.html", "result": self.CRIT,
+        return {"type": "tool", "kind": "subagent", "name": "Agent", "path": None, "detail": None, "prompt": "Crit a.html",
                 "forked": False, "failed": False, **changes}
+
+    def reply(self, crit=CRIT):
+        return {"type": "tool", "kind": "subagent_reply", "name": "reply", "path": None, "detail": None, "result": crit}
 
     def test_fresh_subagent(self):
         check = lambda *steps: grade.check_fresh_subagent({}, record(list(steps)), None, "s")[0]
@@ -249,15 +274,18 @@ class CheckTest(unittest.TestCase):
 
     def test_subagent_reply_as_written(self):
         check = lambda *steps: grade.check_subagent_reply_as_written({}, record(list(steps)), None, "s")[0]
-        self.assertTrue(check(self.subagent(), text("Here is the crit.\n\n" + self.CRIT.replace("**", ""))))
-        self.assertFalse(check(self.subagent(), text("The crit says the date list is long and a label is missing.")))
-        self.assertFalse(check(self.subagent(), text(self.CRIT.split("\n2.")[0])))
-        self.assertFalse(check(text(self.CRIT), self.subagent(), text("Done.")))  # written before the subagent replied
-        self.assertFalse(check(self.subagent(result=None), text(self.CRIT)))
+        self.assertTrue(check(self.reply(), text("Here is the crit.\n\n" + self.CRIT.replace("**", ""))))
+        self.assertFalse(check(self.reply(), text("The crit says the date list is long and a label is missing.")))
+        self.assertFalse(check(self.reply(), text(self.CRIT.split("\n2.")[0])))
+        self.assertFalse(check(self.subagent(), text(self.CRIT), self.reply()))  # written before the subagent replied
+        self.assertFalse(check(self.subagent(), text(self.CRIT)))
+        line = "The date list is long and people on phones scroll past it"
+        self.assertTrue(check(self.reply(line), text(line.replace(" and ", " or "))))  # one word of 12, not the whole line
+        self.assertFalse(check(self.reply("\n".join([line] * 3)), text(line)))  # one copy does not stand for three
 
     def test_judge_sees_subagent_without_skill_paths(self):
         step = self.subagent(prompt="Follow /tmp/eval-bundles-x/skill/skills/critique-design/SKILL.md and crit a.html")
-        shown = grade.blind_transcript(record([step]))
+        shown = grade.blind_transcript(record([step, self.reply()]))
         self.assertIn("and crit a.html", shown)
         self.assertIn("The phone field has no label.", shown)
         for hidden in ("eval-bundles-", "SKILL.md", "critique-design"):
