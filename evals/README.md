@@ -9,7 +9,7 @@ Cases live in `<skill-name>/evals.json`, in the [agentskills.io format](https://
 Run from a login shell, so the client programs are on your `PATH`:
 
 ```bash
-python3 evals/harness/run.py think-before-designing --clients claude,pi,copilot,codex --arms none,skill --runs 3
+python3 evals/harness/run.py think-before-designing --clients claude,pi,copilot,codex,goose --arms none,skill --runs 3
 python3 evals/harness/grade.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
 python3 evals/harness/report.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
 ```
@@ -35,10 +35,11 @@ Runs use your signed-in account on each client, and the judges use your GitHub C
 | Pi | `--skill` for each skill | No user skills, extensions, context files or sessions |
 | GitHub Copilot CLI | `--plugin-dir`, with commands | An empty `COPILOT_HOME` for each run |
 | Codex | Skills copied into an empty `CODEX_HOME` | Only the sign-in file is copied in, and deleted after the run |
+| Goose | Plugin copied into an isolated `GOOSE_PATH_ROOT` (`.agents/plugins/slow-design`) | `--no-profile --with-builtin developer`, with only `config.yaml` and `secrets.yaml` copied in and deleted after the run |
 
 Each run starts in a new folder outside any git repository, with only the case's input files. The agent's plugin copy leaves out the evals, so it can't read the assertions.
 
-Codex is the least isolated: its shell can still read files elsewhere on the computer.
+Codex and Goose are the least isolated: their shell can still read files elsewhere on the computer.
 
 ### Subagents
 
@@ -50,6 +51,7 @@ A case that needs subagents sets `"subagents": true` in `evals.json`. Other case
 | GitHub Copilot CLI | Run with the `task` and `read_agent` tools added. The subagent may use a different model from the agent |
 | Pi | Skipped: Pi has no built-in way to start a subagent |
 | Codex | Skipped: for most models its event stream leaves out what the subagent was told and what it sent back |
+| Goose | Skipped: its event stream leaves out what the subagent sent back |
 
 In `record.json`, starting a subagent is a step with the kind `subagent`. It holds what the subagent was told (`prompt`), whether it started with the conversation (`forked`) and whether it `failed` to start or finish. What it sent back is the `result` of a later step with the kind `subagent_reply`, placed where the reply arrived. What the subagent did itself is only in `transcript.jsonl`.
 

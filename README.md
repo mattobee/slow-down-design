@@ -62,6 +62,12 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
+### Goose
+
+```bash
+goose plugin install https://github.com/mattobee/slow-down-design
+```
+
 ### Pi
 
 ```bash
@@ -94,4 +100,4 @@ Support varies by client:
 
 - Pi and Claude Code remind the agent on every prompt. Pi shows wait mode in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
 - GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
-- Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.
+- Antigravity CLI, Codex and Goose don't support wait mode yet (Codex doesn't load the plugin hook; Goose's prompt hook can't add instructions to a turn). Installs through the skills CLI only copy the skills, not the plugin.

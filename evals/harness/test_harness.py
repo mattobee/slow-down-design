@@ -134,6 +134,59 @@ class ParseTest(unittest.TestCase):
                                            {"type": "item.completed", "item": {**item, "tool": "wait"}}), W)
         self.assertEqual([(s["kind"], s["prompt"], s["forked"]) for s in rec["steps"]], [("subagent", None, None)])
 
+    def test_goose(self):
+        msg = lambda mid, role, content, model="gemini-4-neon": {
+            "type": "message",
+            "message": {"id": mid, "role": role, "content": content,
+                        "metadata": {"inference": {"requestedModel": model}} if role == "assistant" else {}},
+        }
+        req = lambda cid, name, args: {"type": "toolRequest", "id": cid, "toolCall": {"status": "success", "value": {"name": name, "arguments": args}}}
+        rec = CLIENTS["goose"].parse(lines(
+            msg("m1", "assistant", [{"type": "thinking", "thinking": "..."}]),
+            msg("m1", "assistant", [req("c1", "load_skill", {"name": "slow-design:think-before-designing"})]),
+            msg("m2", "assistant", [req("c2", "tree", {"path": "."}), req("c3", "shell", {"command": "cat src/app.js"}),
+                                    req("c4", "read_image", {"source": "mock.png"}), req("c5", "read_image", {"source": "https://example.com/a.png"})]),
+            msg("m3", "assistant", [{"type": "text", "text": "Why: people "}]),
+            msg("m3", "assistant", [{"type": "text", "text": "miss alerts."}]),
+            msg("m3", "assistant", [req("c6", "edit", {"path": "src/app.js", "before": "a", "after": "b"})]),
+            msg("m4", "assistant", [req("c7", "shell", {"command": "rg alert"}), req("c8", "shell", {"command": "echo x > out.txt"})]),
+            msg("m5", "assistant", [{"type": "text", "text": "Do"}]),
+            msg("m5", "assistant", [{"type": "text", "text": "ne."}]),
+            {"type": "complete", "total_tokens": 17, "input_tokens": 12, "output_tokens": 5, "cost_usd": 0.02},
+        ), W)
+        self.assertEqual(rec["model"], "gemini-4-neon")
+        self.assertEqual([s.get("kind") or s["type"] for s in rec["steps"]],
+                         ["skill", "search", "read", "read", "read", "text", "write", "shell", "write", "text"])
+        self.assertEqual(rec["texts"], ["Why: people miss alerts.", "Done."])
+        self.assertEqual(rec["reply"], "Done.")
+        self.assertEqual(rec["steps"][2]["path"], f"{W}/src/app.js")
+        self.assertEqual(rec["steps"][3]["path"], f"{W}/mock.png")
+        self.assertIsNone(rec["steps"][4]["path"])
+        self.assertEqual(rec["steps"][6]["path"], f"{W}/src/app.js")
+        self.assertEqual(rec["usage"], {"tokens_in": 12, "tokens_out": 5, "cost_usd": 0.02})
+        self.assertTrue(grade.skill_loaded(rec, "think-before-designing"))
+        self.assertTrue(grade.check_before_first_write({"pattern": r"Why: people miss alerts"}, rec, None, "s")[0])
+        self.assertIsNone(rec["error"])
+
+    def test_goose_error(self):
+        rec = CLIENTS["goose"].parse(lines({"type": "error", "error": "Invalid model"}), W)
+        self.assertEqual(rec["error"], "Invalid model")
+        incomplete = CLIENTS["goose"].parse(lines({"type": "message", "message": {"id": "m1", "role": "assistant", "content": [{"type": "text", "text": "hi"}]}}), W)
+        self.assertEqual(incomplete["error"], "no complete event")
+
+    def test_goose_subagent(self):
+        start = {"type": "message", "message": {"id": "m1", "role": "assistant", "content": [
+            {"type": "toolRequest", "id": "d1", "toolCall": {"status": "success", "value": {"name": "delegate", "arguments": {"instructions": "Crit a.html"}}}},
+            {"type": "toolRequest", "id": "d2", "toolCall": {"status": "success", "value": {"name": "delegate", "arguments": {"instructions": "Continue", "resume": "s1"}}}},
+        ]}}
+        resp = {"type": "message", "message": {"id": "m2", "role": "user", "content": [
+            {"type": "toolResponse", "id": "d1", "toolResult": {"status": "success", "value": {"isError": False, "content": [{"type": "text", "text": "Delegated"}]}}},
+            {"type": "toolResponse", "id": "d2", "toolResult": {"status": "success", "value": {"isError": True, "content": [{"type": "text", "text": "Failed"}]}}},
+        ]}}
+        rec = CLIENTS["goose"].parse(lines(start, resp, {"type": "complete", "input_tokens": 1, "output_tokens": 1}), W)
+        self.assertEqual([(s["kind"], s["prompt"], s["forked"], s["failed"]) for s in rec["steps"]],
+                         [("subagent", "Crit a.html", False, False), ("subagent", "Continue", True, True)])
+
 
 class SubagentToolsTest(unittest.TestCase):
     def test_only_clients_with_a_case_to_run_must_be_installed(self):
@@ -171,8 +224,29 @@ class SubagentToolsTest(unittest.TestCase):
         self.assertEqual(self.tools("copilot", "--available-tools"), "view,apply_patch,create,edit,glob,rg,skill")
         self.assertEqual(self.tools("claude", "--tools", subagents=True), "Read,Edit,Write,Glob,Grep,Skill,Agent")
         self.assertEqual(self.tools("copilot", "--available-tools", subagents=True), "view,apply_patch,create,edit,glob,rg,skill,task,read_agent")
-        for client in ("pi", "codex"):
+        self.assertEqual(self.tools("goose", "--with-builtin"), "developer")
+        self.assertEqual(self.tools("goose", "--with-builtin", subagents=True), "developer,summon")
+        self.assertNotIn("--model", CLIENTS["goose"].command("p", "default", None, []))
+        self.assertIn("--model", CLIENTS["goose"].command("p", "gpt-x", None, []))
+        for client in ("pi", "codex", "goose"):
             self.assertFalse(CLIENTS[client].supports_subagents)
+
+    def test_goose_environment_isolates_home_and_copies_plugin(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cfg, home, bundle = root / "orig" / "config", root / "home", root / "bundle"
+            cfg.mkdir(parents=True)
+            (cfg / "config.yaml").write_text("active_provider: litellm\n")
+            (cfg / "secrets.yaml").write_text("LITELLM_API_KEY: x\n")
+            (bundle / "skills" / "s").mkdir(parents=True)
+            (bundle / "skills" / "s" / "SKILL.md").write_text("hi")
+            home.mkdir()
+            with mock.patch.dict("os.environ", {"GOOSE_PATH_ROOT": str(root / "orig")}, clear=True):
+                env = CLIENTS["goose"].environment(home, bundle, ["s"])
+            self.assertEqual((env["HOME"], env["GOOSE_PATH_ROOT"]), (str(home), str(home)))
+            self.assertEqual((home / "config" / "config.yaml").read_text(), "active_provider: litellm\n")
+            self.assertEqual((home / "config" / "secrets.yaml").read_text(), "LITELLM_API_KEY: x\n")
+            self.assertTrue((home / ".agents" / "plugins" / "slow-design" / "skills" / "s" / "SKILL.md").is_file())
 
     def test_claude_waits_for_its_subagent(self):
         key = "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"
@@ -181,8 +255,8 @@ class SubagentToolsTest(unittest.TestCase):
             self.assertEqual(CLIENTS["claude"].environment(Path(W), None, [], subagents=True)[key], "1")
 
     def test_unsupported_clients_are_skipped_and_not_reported_missing(self):
-        skip = run.skipped([{"id": 1}, {"id": 9, "subagents": True}], ["claude", "pi", "copilot", "codex"])
-        self.assertEqual(skip, [[9, "pi"], [9, "codex"]])
+        skip = run.skipped([{"id": 1}, {"id": 9, "subagents": True}], ["claude", "pi", "copilot", "codex", "goose"])
+        self.assertEqual(skip, [[9, "pi"], [9, "codex"], [9, "goose"]])
         with tempfile.TemporaryDirectory() as it:
             rows = report.load_rows(Path(it), {"cases": [1, 9], "clients": ["claude", "pi"], "arms": ["skill"], "runs": 1, "skipped": skip})
         self.assertEqual([(r["case"], r["client"]) for r in rows], [(1, "claude"), (1, "pi"), (9, "claude")])
