@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/mattobee/slow-down-design/compare/v0.5.0...v0.6.0) (2026-12-20)
+
+
+### Features
+
+* add OpenCode plugin ([#96](https://github.com/mattobee/slow-down-design/issues/96)) ([cb95cd3](https://github.com/mattobee/slow-down-design/commit/cb95cd3f67c3faabe74be2d71a29c0f0ebe19058))
+* **critique-design:** hand own work to subagent ([#83](https://github.com/mattobee/slow-down-design/issues/83)) ([bee1b34](https://github.com/mattobee/slow-down-design/commit/bee1b34d5fb0db1d1ac8ec99805cdda0f960c412))
+* show when slow design is set to wait ([#82](https://github.com/mattobee/slow-down-design/issues/82)) ([c2867a6](https://github.com/mattobee/slow-down-design/commit/c2867a6ff4ca2aca7771a5d8ef8a5935a12d2ffc))
+
+
+### Bug Fixes
+
+* **critique-design:** list unknowns as bullets ([#89](https://github.com/mattobee/slow-down-design/issues/89)) ([663de66](https://github.com/mattobee/slow-down-design/commit/663de6665f5fb7181663c6effa8c21df2f0fdc29))
+* **think-before-designing:** load on short requests ([#88](https://github.com/mattobee/slow-down-design/issues/88)) ([7ea66c5](https://github.com/mattobee/slow-down-design/commit/7ea66c50ef806e2e21fb6f5a02e450683591cf0c))
+* **think-before-designing:** show angles in reply ([#87](https://github.com/mattobee/slow-down-design/issues/87)) ([9e41146](https://github.com/mattobee/slow-down-design/commit/9e411466e0c6e489c0affa26ae2ad4581eec155c))
+* **think-before-designing:** write angles as prose ([#90](https://github.com/mattobee/slow-down-design/issues/90)) ([7fa7384](https://github.com/mattobee/slow-down-design/commit/7fa7384136a65f17e8c045d9de85d1d89c02557a))
+
+
+### Refinements
+
+* **report-silent-decisions:** set line format ([#92](https://github.com/mattobee/slow-down-design/issues/92)) ([795050e](https://github.com/mattobee/slow-down-design/commit/795050e94d8a4f81bf7b284d9605c0173069f8aa))
+
 ## [0.5.0](https://github.com/mattobee/slow-down-design/compare/v0.4.0...v0.5.0) (2026-12-20)
 
 
