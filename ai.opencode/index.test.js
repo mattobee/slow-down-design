@@ -51,8 +51,8 @@ export function createEffect(fn) {
   };
   run();
 }
-export function Show() {
-  return null;
+export function Show(props) {
+  return () => (props.when ? props.children : null);
 }
 `)}`;
 
@@ -66,7 +66,14 @@ registerHooks({
   },
   load(url, context, nextLoad) {
     if (url.endsWith("/ai.opencode/tui.jsx")) {
-      const source = readFileSync(new URL(url), "utf8").replace(/<Show[\s\S]*?<\/Show>/, '() => (isWait() ? "slow design: wait" : null)');
+      // Compile Solid JSX tags to getter-backed Show(...) calls without altering the expressions or label.
+      const raw = readFileSync(new URL(url), "utf8");
+      const source = raw.replace(
+        /<Show\s+when=\{([^}]+)\}>\s*<text\s+fg=\{([^}]+)\}>([^<]+)<\/text>\s*<\/Show>/,
+        (_, whenExpr, fgExpr, label) =>
+          `Show({ get when() { return ${whenExpr}; }, get children() { return { tag: "text", fg: ${fgExpr}, text: ${JSON.stringify(label)} }; } })`,
+      );
+      if (source === raw) throw new Error("tui.jsx JSX did not match expected Solid elements");
       return { format: "module", source, shortCircuit: true };
     }
     return nextLoad(url, context);
@@ -192,6 +199,23 @@ test("registers all repo skills with their real SKILL.md paths", async () => {
   }
 });
 
+test("keeps an existing project skill with the same ID", async () => {
+  const env = makeCtx();
+  const existing = {
+    id: "think-before-designing",
+    name: "think-before-designing",
+    description: "Project override",
+    path: "/project/.opencode/skills/think-before-designing/SKILL.md",
+    content: "Custom project instructions",
+  };
+  env.skills.set(existing.id, existing);
+
+  await plugin.setup(env.ctx);
+  assert.deepEqual(env.skills.get("think-before-designing"), existing);
+  assert.ok(env.skills.has("critique-design"));
+  assert.ok(env.skills.has("report-silent-decisions"));
+});
+
 test("adds the reminder per session only while set to wait", async () => {
   const env = makeCtx();
   const cleanup = await plugin.setup(env.ctx);
@@ -306,7 +330,7 @@ test("failed command rejects cleanly and leaves the session queue working", asyn
   }
 });
 
-test("tui refreshes mode on session switch and server.connected, and suppresses off-session toasts", async () => {
+test("tui tracks slot input.sessionID across switches and server.connected, and gates toasts by active route", async () => {
   const serverModes = { "ses-a": "wait", "ses-b": "auto" };
   const fetched = [];
   let onModeChanged;
@@ -314,7 +338,8 @@ test("tui refreshes mode on session switch and server.connected, and suppresses 
   let renderSlot;
   let stopped = 0;
   const toasts = [];
-  const [route, setRoute] = createSignal({ type: "session", sessionID: "ses-a" });
+  const [route, setRoute] = createSignal({ type: "session", sessionID: "ses-b" });
+  const [promptSession, setPromptSession] = createSignal("ses-a");
 
   const cleanup = tuiPlugin.setup({
     client: {
@@ -348,36 +373,45 @@ test("tui refreshes mode on session switch and server.connected, and suppresses 
     },
   });
 
-  // Mount once and read reactively without remounting.
-  const readFooter = renderSlot();
+  // Mount once for ses-a even while the active route is ses-b.
+  const readFooter = renderSlot({
+    get sessionID() {
+      return promptSession();
+    },
+  });
   assert.equal(readFooter(), null);
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a"]);
-  assert.equal(readFooter(), "slow design: wait");
+  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "slow design: wait" });
 
-  // Off-session event updates silently without showing a toast in ses-a.
-  onModeChanged({ data: { sessionID: "ses-b", mode: "wait" } });
+  // Off-route event updates silently; active-route event shows a toast.
+  onModeChanged({ data: { sessionID: "ses-a", mode: "auto" } });
   assert.equal(toasts.length, 0);
+  assert.equal(readFooter(), null);
 
-  // Switching sessions refreshes the mounted footer automatically.
-  setRoute({ type: "session", sessionID: "ses-b" });
+  onModeChanged({ data: { sessionID: "ses-b", mode: "wait" } });
+  assert.equal(toasts.length, 1);
+
+  // Switching the prompt's session refreshes the mounted footer automatically.
+  setPromptSession("ses-b");
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a", "ses-b"]);
   assert.equal(readFooter(), null);
 
-  // Switching back after a missed change refetches the active session.
-  serverModes["ses-a"] = "auto";
+  // Switching back after a missed change refetches the prompt's session.
+  serverModes["ses-a"] = "wait";
   setRoute({ type: "session", sessionID: "ses-a" });
+  setPromptSession("ses-a");
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a", "ses-b", "ses-a"]);
-  assert.equal(readFooter(), null);
+  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "slow design: wait" });
 
   // Missed mode change while disconnected is picked up on server.connected.
-  serverModes["ses-a"] = "wait";
+  serverModes["ses-a"] = "auto";
   onConnected();
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a", "ses-b", "ses-a", "ses-a"]);
-  assert.equal(readFooter(), "slow design: wait");
+  assert.equal(readFooter(), null);
 
   cleanup();
   assert.equal(stopped, 3);

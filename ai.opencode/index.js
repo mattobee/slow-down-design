@@ -111,7 +111,7 @@ export default Plugin.define({
     registrations.push(
       await ctx.skill.transform((editor) => {
         for (const skill of skills) {
-          if (editor.get(skill.id)) editor.remove(skill.id);
+          if (editor.get(skill.id)) continue;
           const entry = {
             id: Skill.ID.make(skill.id),
             name: Skill.Name.make(skill.name),

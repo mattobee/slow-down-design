@@ -7,6 +7,7 @@ export default Plugin.define({
   setup(context) {
     const rpc = context.client.rpc(SlowDesignRpc);
     const [modes, setModes] = createSignal({});
+    const [reconnects, setReconnects] = createSignal(0);
     const latest = new Map();
 
     const nextToken = (sessionID) => {
@@ -49,18 +50,19 @@ export default Plugin.define({
     });
 
     const stopConnected = context.data.on("server.connected", () => {
-      refresh(activeSessionID());
+      setReconnects((n) => n + 1);
     });
 
     const stopSlot = context.ui.slot({
       append: "prompt.footer.status",
-      render: () => {
+      render: (input) => {
         createEffect(() => {
-          refresh(activeSessionID());
+          reconnects();
+          refresh(input?.sessionID);
         });
 
         const isWait = () => {
-          const sessionID = activeSessionID();
+          const sessionID = input?.sessionID;
           return sessionID ? modes()[sessionID] === "wait" : false;
         };
 
