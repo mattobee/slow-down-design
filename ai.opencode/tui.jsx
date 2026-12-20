@@ -7,11 +7,16 @@ export default Plugin.define({
   setup(context) {
     const rpc = context.client.rpc(SlowDesignRpc);
     const [modes, setModes] = createSignal({});
-    const revisions = new Map();
+    const latest = new Map();
+
+    const nextToken = (sessionID) => {
+      const token = (latest.get(sessionID) ?? 0) + 1;
+      latest.set(sessionID, token);
+      return token;
+    };
 
     const setMode = (sessionID, mode) => {
       if (!sessionID) return;
-      revisions.set(sessionID, (revisions.get(sessionID) ?? 0) + 1);
       setModes((prev) => ({ ...prev, [sessionID]: mode }));
     };
 
@@ -20,8 +25,20 @@ export default Plugin.define({
       return route?.type === "session" ? route.sessionID : undefined;
     };
 
+    const refresh = (sessionID) => {
+      if (!sessionID) return;
+      const token = nextToken(sessionID);
+      rpc
+        .getMode({ sessionID })
+        .then((result) => {
+          if (latest.get(sessionID) === token) setMode(sessionID, result.mode);
+        })
+        .catch(() => {});
+    };
+
     const stopEvents = rpc.events.on("modeChanged", (event) => {
       const { sessionID, mode } = event.data;
+      if (sessionID) nextToken(sessionID);
       setMode(sessionID, mode);
       if (sessionID === activeSessionID()) {
         context.ui.toast.show({
@@ -31,19 +48,15 @@ export default Plugin.define({
       }
     });
 
+    const stopConnected = context.data.on("server.connected", () => {
+      refresh(activeSessionID());
+    });
+
     const stopSlot = context.ui.slot({
       append: "prompt.footer.status",
       render: () => {
         createEffect(() => {
-          const sessionID = activeSessionID();
-          if (!sessionID) return;
-          const rev = revisions.get(sessionID) ?? 0;
-          rpc
-            .getMode({ sessionID })
-            .then((result) => {
-              if ((revisions.get(sessionID) ?? 0) === rev) setMode(sessionID, result.mode);
-            })
-            .catch(() => {});
+          refresh(activeSessionID());
         });
 
         const isWait = () => {
@@ -61,6 +74,7 @@ export default Plugin.define({
 
     return () => {
       stopEvents();
+      stopConnected();
       stopSlot();
     };
   },

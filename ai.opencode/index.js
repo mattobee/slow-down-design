@@ -103,7 +103,7 @@ export default Plugin.define({
         if (queues.get(sessionID) === tracked) queues.delete(sessionID);
       });
       queues.set(sessionID, tracked);
-      return next;
+      return tracked;
     };
 
     const registrations = [];

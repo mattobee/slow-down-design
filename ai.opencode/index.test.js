@@ -18,15 +18,41 @@ const rpcStub = `data:text/javascript,${encodeURIComponent(`
 export const Rpc = { define: (def) => def };
 `)}`;
 
+const tuiStub = `data:text/javascript,${encodeURIComponent(`
+export const Plugin = { define: (def) => def };
+`)}`;
+const solidStub = `data:text/javascript,${encodeURIComponent(`
+export function createSignal(init) {
+  let value = init;
+  return [() => value, (next) => (value = typeof next === "function" ? next(value) : next)];
+}
+export function createEffect(fn) {
+  fn();
+}
+export function Show() {
+  return null;
+}
+`)}`;
+
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@opencode/plugin") return { url: pluginStub, shortCircuit: true };
     if (specifier === "@opencode/plugin/rpc") return { url: rpcStub, shortCircuit: true };
+    if (specifier === "@opencode/plugin/tui") return { url: tuiStub, shortCircuit: true };
+    if (specifier === "solid-js") return { url: solidStub, shortCircuit: true };
     return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url.endsWith("/ai.opencode/tui.jsx")) {
+      const source = readFileSync(new URL(url), "utf8").replace(/<Show[\s\S]*?<\/Show>/, 'isWait() ? "slow design: wait" : null');
+      return { format: "module", source, shortCircuit: true };
+    }
+    return nextLoad(url, context);
   },
 });
 
 const { default: plugin, REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
+const { default: tuiPlugin } = await import("./tui.jsx");
 
 function makeCtx() {
   const store = new Map();
@@ -225,6 +251,92 @@ test("serializes concurrent commands for the same session", async () => {
     env.synthetic.map((m) => m.text),
     ["Slow design set to wait.", "Slow design set to auto."],
   );
+});
+
+test("failed command rejects cleanly and leaves the session queue working", async () => {
+  const env = makeCtx();
+  const unhandled = [];
+  const onUnhandled = (err) => unhandled.push(err);
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    const origSet = env.ctx.storage.set;
+    let fail = true;
+    env.ctx.storage.set = async (k, v) => {
+      if (fail) {
+        fail = false;
+        throw new Error("disk full");
+      }
+      return origSet(k, v);
+    };
+
+    await plugin.setup(env.ctx);
+    await assert.rejects(
+      () => env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } }),
+      /disk full/,
+    );
+    await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+    assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "wait" });
+    await new Promise((r) => setImmediate(r));
+    assert.equal(unhandled.length, 0);
+  } finally {
+    process.off("unhandledRejection", onUnhandled);
+  }
+});
+
+test("tui refreshes mode on server.connected and suppresses off-session toasts", async () => {
+  let serverMode = "wait";
+  let onModeChanged;
+  let onConnected;
+  let renderSlot;
+  let stopped = 0;
+  const toasts = [];
+  const activeRoute = { type: "session", sessionID: "ses-a" };
+
+  const cleanup = tuiPlugin.setup({
+    client: {
+      rpc: () => ({
+        getMode: async () => ({ mode: serverMode }),
+        events: {
+          on: (_event, cb) => {
+            onModeChanged = cb;
+            return () => (stopped += 1);
+          },
+        },
+      }),
+    },
+    data: {
+      on: (event, cb) => {
+        if (event === "server.connected") onConnected = cb;
+        return () => (stopped += 1);
+      },
+    },
+    theme: { text: { base: "#fff" } },
+    ui: {
+      router: { current: () => activeRoute },
+      toast: { show: (t) => toasts.push(t) },
+      slot: ({ render }) => {
+        renderSlot = render;
+        return () => (stopped += 1);
+      },
+    },
+  });
+
+  assert.equal(renderSlot(), null);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(renderSlot(), "slow design: wait");
+
+  // Off-session event updates silently without showing a toast in ses-a.
+  onModeChanged({ data: { sessionID: "ses-b", mode: "wait" } });
+  assert.equal(toasts.length, 0);
+
+  // Missed mode change while disconnected is picked up on server.connected.
+  serverMode = "auto";
+  onConnected();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(renderSlot(), null);
+
+  cleanup();
+  assert.equal(stopped, 3);
 });
 
 test("sends the same reminder as the Claude Code and Codex hook", () => {
