@@ -16,13 +16,21 @@
     "url": "git+https://github.com/mattobee/slow-down-design.git"
   },
   "type": "module",
+  "exports": {
+    ".": "./ai.opencode/index.js",
+    "./tui": "./ai.opencode/tui.jsx",
+    "./rpc": "./ai.opencode/rpc.js"
+  },
   "files": [
+    "ai.opencode/index.js",
+    "ai.opencode/rpc.js",
+    "ai.opencode/tui.jsx",
     "dev.pi/extension.js",
     "skills/*/SKILL.md",
     "skills/*/references/*.md"
   ],
   "scripts": {
-    "test": "node --test dev.pi/extension.test.js scripts/slow-design-mode.test.js"
+    "test": "node --test ai.opencode/index.test.js dev.pi/extension.test.js scripts/slow-design-mode.test.js"
   },
   "pi": {
     "extensions": [

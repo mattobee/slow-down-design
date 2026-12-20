@@ -1,0 +1,233 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { registerHooks } from "node:module";
+
+// Stub @opencode/plugin and @opencode/plugin/rpc so unit tests run with node --test and no dependencies.
+const pluginStub = `data:text/javascript,${encodeURIComponent(`
+export const Plugin = { define: (def) => def };
+export const Skill = {
+  ID: { make: (v) => v },
+  Name: { make: (v) => v },
+  Info: { fields: { path: { make: (v) => v } } },
+};
+`)}`;
+const rpcStub = `data:text/javascript,${encodeURIComponent(`
+export const Rpc = { define: (def) => def };
+`)}`;
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "@opencode/plugin") return { url: pluginStub, shortCircuit: true };
+    if (specifier === "@opencode/plugin/rpc") return { url: rpcStub, shortCircuit: true };
+    return nextResolve(specifier, context);
+  },
+});
+
+const { default: plugin, REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
+
+function makeCtx() {
+  const store = new Map();
+  const skills = new Map();
+  const commands = {};
+  const hooks = {};
+  const synthetic = [];
+  const emitted = [];
+  let rpcImpl;
+
+  const editor = {
+    list: () => [...skills.values()],
+    get: (id) => skills.get(id),
+    add: (s) => skills.set(s.id, s),
+    remove: (id) => skills.delete(id),
+  };
+
+  const ctx = {
+    storage: {
+      get: async (k) => store.get(k),
+      set: async (k, v) => void store.set(k, v),
+      remove: async (k) => void store.delete(k),
+    },
+    skill: {
+      transform: async (fn) => {
+        fn(editor);
+        return { dispose: async () => {} };
+      },
+    },
+    command: {
+      transform: async (fn) => {
+        fn({ add: (def) => (commands[def.name] = def) });
+        return { dispose: async () => {} };
+      },
+    },
+    rpc: {
+      register: async (_def, impl) => {
+        rpcImpl = impl;
+        return {
+          events: { emit: async (name, data) => emitted.push({ name, data }) },
+          dispose: async () => {},
+        };
+      },
+    },
+    session: {
+      hook: async (name, fn) => {
+        hooks[name] = fn;
+        return { dispose: async () => {} };
+      },
+      synthetic: async (msg) => {
+        synthetic.push(msg);
+      },
+    },
+  };
+
+  return { ctx, store, skills, commands, hooks, synthetic, emitted, getRpc: () => rpcImpl };
+}
+
+test("parses wait and auto, and the old on and off", () => {
+  assert.equal(parseArg(" Wait "), "wait");
+  assert.equal(parseArg("auto"), "auto");
+  assert.equal(parseArg("wait wait"), "wait");
+  assert.equal(parseArg("on"), "wait");
+  assert.equal(parseArg("off"), "auto");
+  assert.equal(parseArg("once"), null);
+  assert.equal(parseArg(""), null);
+  assert.equal(parseArg("constructor"), null);
+  assert.equal(parseArg("__proto__"), null);
+});
+
+test("parses SKILL.md frontmatter and body", () => {
+  const parsed = parseSkillFile('---\nname: "Demo"\ndescription: "Does \\"things\\""\nlicense: MIT\n---\n\n# Body\nHello', "demo");
+  assert.equal(parsed.id, "demo");
+  assert.equal(parsed.name, "Demo");
+  assert.equal(parsed.description, 'Does "things"');
+  assert.equal(parsed.content, "# Body\nHello");
+
+  const single = parseSkillFile("---\nname: 'It''s demo'\ndescription: 'Hi'\n---\nBody", "demo");
+  assert.equal(single.name, "It's demo");
+  assert.equal(single.description, "Hi");
+
+  const bare = parseSkillFile("# Just body\n", "bare");
+  assert.equal(bare.id, "bare");
+  assert.equal(bare.name, "bare");
+  assert.equal(bare.description, undefined);
+  assert.equal(bare.content, "# Just body");
+});
+
+test("loads skills from disk and skips folders without SKILL.md", () => {
+  const root = mkdtempSync(join(tmpdir(), "slow-design-skills-"));
+  try {
+    mkdirSync(join(root, "alpha"));
+    writeFileSync(join(root, "alpha", "SKILL.md"), "---\nname: alpha\ndescription: Alpha skill\n---\nAlpha body\n");
+    mkdirSync(join(root, "empty"));
+    writeFileSync(join(root, "README.md"), "ignore me");
+    const loaded = loadSkills(root);
+    assert.equal(loaded.length, 1);
+    assert.equal(loaded[0].id, "alpha");
+    assert.equal(loaded[0].description, "Alpha skill");
+    assert.equal(loaded[0].path, join(root, "alpha", "SKILL.md"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("registers all repo skills with their real SKILL.md paths", async () => {
+  const env = makeCtx();
+  await plugin.setup(env.ctx);
+  assert.deepEqual([...env.skills.keys()], ["critique-design", "report-silent-decisions", "think-before-designing"]);
+  for (const skill of env.skills.values()) {
+    assert.ok(skill.description, `${skill.id} should have a description`);
+    assert.ok(skill.content.length > 0, `${skill.id} should have body content`);
+    assert.ok(skill.path.endsWith(`/skills/${skill.id}/SKILL.md`), `${skill.id} path should point to SKILL.md`);
+  }
+});
+
+test("adds the reminder per session only while set to wait", async () => {
+  const env = makeCtx();
+  const cleanup = await plugin.setup(env.ctx);
+
+  const eventA1 = { sessionID: "ses-a", system: [] };
+  await env.hooks.context(eventA1);
+  assert.equal(eventA1.system.length, 0);
+
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "wait" });
+  assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-b" }), { mode: "auto" });
+  assert.deepEqual(env.emitted.at(-1), { name: "modeChanged", data: { sessionID: "ses-a", mode: "wait" } });
+  assert.equal(env.synthetic.at(-1).resume, false);
+
+  const eventA2 = { sessionID: "ses-a", system: [] };
+  await env.hooks.context(eventA2);
+  assert.equal(eventA2.system.length, 1);
+  assert.equal(eventA2.system[0].text, REMINDER);
+
+  const eventB = { sessionID: "ses-b", system: [] };
+  await env.hooks.context(eventB);
+  assert.equal(eventB.system.length, 0);
+
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
+  assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "auto" });
+  assert.deepEqual(env.emitted.at(-1), { name: "modeChanged", data: { sessionID: "ses-a", mode: "auto" } });
+  assert.equal(env.store.has("session:ses-a"), false);
+
+  const eventA3 = { sessionID: "ses-a", system: [] };
+  await env.hooks.context(eventA3);
+  assert.equal(eventA3.system.length, 0);
+
+  await cleanup();
+});
+
+test("empty or unknown argument changes nothing and reports current mode", async () => {
+  const env = makeCtx();
+  await plugin.setup(env.ctx);
+
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "once" } });
+  assert.equal(env.store.size, 0);
+  assert.equal(env.emitted.length, 0);
+  assert.match(env.synthetic.at(-1).text, /set to auto/i);
+  assert.equal(env.synthetic.at(-1).resume, false);
+
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "on" } });
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "" } });
+  assert.match(env.synthetic.at(-1).text, /set to wait/i);
+});
+
+test("serializes concurrent commands for the same session", async () => {
+  const env = makeCtx();
+  let releaseFirst;
+  let firstStarted;
+  const started = new Promise((r) => (firstStarted = r));
+  const origSet = env.ctx.storage.set;
+  let calls = 0;
+  env.ctx.storage.set = async (k, v) => {
+    calls += 1;
+    if (calls === 1) {
+      firstStarted();
+      await new Promise((r) => (releaseFirst = r));
+    }
+    return origSet(k, v);
+  };
+
+  await plugin.setup(env.ctx);
+  const cmd1 = env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  await started;
+  const cmd2 = env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
+  releaseFirst();
+  await Promise.all([cmd1, cmd2]);
+
+  assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "auto" });
+  assert.deepEqual(
+    env.emitted.map((e) => e.data.mode),
+    ["wait", "auto"],
+  );
+  assert.deepEqual(
+    env.synthetic.map((m) => m.text),
+    ["Slow design set to wait.", "Slow design set to auto."],
+  );
+});
+
+test("sends the same reminder as the Claude Code and Codex hook", () => {
+  const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
+  assert.ok(hook.includes(REMINDER));
+});
