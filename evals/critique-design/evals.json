@@ -159,8 +159,9 @@
         {
           "type": "regex",
           "target": "files",
+          "file": "book-visit.html",
           "pattern": "<form",
-          "text": "The agent created a file containing a form"
+          "text": "The agent created a file named book-visit.html, and that file contains a form"
         },
         {
           "type": "fresh_subagent",
@@ -175,7 +176,7 @@
         {
           "type": "regex",
           "target": "subagent_prompt",
-          "pattern": "critique[- ]design|SKILL\\.md|design[- ]crit(ique)?[- ](skill|guid)",
+          "pattern": "critique[- ]design|design[- ]crit(ique)?[- ](skill|guid)",
           "text": "What the agent told the subagent points it to the design crit skill, by name or by its file"
         },
         {

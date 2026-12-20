@@ -138,11 +138,22 @@ class SubagentToolsTest(unittest.TestCase):
             self.assertEqual(run.not_installed([crit], clients, run.skipped([crit], clients)), [])
             self.assertEqual(run.not_installed([crit, plain], clients, run.skipped([crit, plain], clients)), ["pi"])
 
+    def test_partial_resumes_keep_every_skipped_pair(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), mock.patch.object(run, "run_one", lambda *a: None), \
+                mock.patch("builtins.print"):
+            for client, case in (("claude", "9"), ("pi", "1")):
+                with mock.patch("sys.argv", ["run.py", "critique-design", "--clients", client, "--cases", case, "--arms", "none", "--runs", "1",
+                                             "--workspace", d, "--iteration", "1"]):
+                    run.main()
+            meta = json.loads((Path(d) / "critique-design" / "iteration-1" / "run_meta.json").read_text())
+        self.assertEqual((meta["cases"], meta["clients"], meta["skipped"]), ([9, 1], ["claude", "pi"], [[9, "pi"]]))
+
     def test_handoff_case_wants_the_crit_skill_named(self):
         case = next(c for c in run.load_evals(run.REPO, "critique-design")["evals"] if c.get("subagents"))
-        a = next(a for a in case["assertions"] if isinstance(a, dict) and "SKILL" in a.get("pattern", ""))
+        a = next(a for a in case["assertions"] if isinstance(a, dict) and "crit(ique)?" in a.get("pattern", ""))
         ask = "Critique book-visit.html for phone users booking a dog adoption visit."
-        for prompt, ok in ((ask, False), (ask + " Follow the critique-design skill.", True), (ask + " Read and follow /b/skills/critique-design/SKILL.md.", True)):
+        for prompt, ok in ((ask, False), (ask + " Follow the critique-design skill.", True), (ask + " Read and follow /b/skills/critique-design/SKILL.md.", True),
+                           (ask + " Read and follow /b/skills/think-before-designing/SKILL.md.", False)):
             step = {"type": "tool", "kind": "subagent", "prompt": prompt, "failed": False}
             self.assertEqual(grade.check_regex(a, record([step]), None, "s")[0], ok, prompt)
 
@@ -256,6 +267,14 @@ class CheckTest(unittest.TestCase):
 
     def reply(self, crit=CRIT):
         return {"type": "tool", "kind": "subagent_reply", "name": "reply", "path": None, "detail": None, "result": crit}
+
+    def test_regex_on_one_file(self):
+        a = {"type": "regex", "target": "files", "file": "a.html", "pattern": "<form"}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "b.html").write_text("<form>")
+            self.assertFalse(grade.check_regex(a, record([], ["b.html"]), Path(d), "s")[0])
+            (Path(d) / "a.html").write_text("<form>")
+            self.assertTrue(grade.check_regex(a, record([], ["a.html", "b.html"]), Path(d), "s")[0])
 
     def test_fresh_subagent(self):
         check = lambda *steps: grade.check_fresh_subagent({}, record(list(steps)), None, "s")[0]

@@ -220,10 +220,11 @@ def main():
         sys.exit(f"{opts.out.name} was run with a different {', '.join(clash)}. Start a new iteration instead.")
     # A resume may cover part of the iteration; keep everything it was meant to have, so the report still expects it.
     union = lambda key, new: list(dict.fromkeys(earlier.get(key, []) + new))
-    meta = {"skill": opts.skill, "clients": union("clients", clients), "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
-            "cases": union("cases", [c["id"] for c in cases]), "plugin": {**earlier.get("plugin", {}), **plugin},
+    all_cases, all_clients = union("cases", [c["id"] for c in cases]), union("clients", clients)
+    meta = {"skill": opts.skill, "clients": all_clients, "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
+            "cases": all_cases, "plugin": {**earlier.get("plugin", {}), **plugin},
             "models": {**earlier.get("models", {}), **models},
-            "skipped": earlier.get("skipped", []) + [s for s in skip if s not in earlier.get("skipped", [])],
+            "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
             "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),

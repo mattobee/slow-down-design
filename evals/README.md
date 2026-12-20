@@ -64,7 +64,7 @@ An assertion is a plain string or an object with a `type`:
 
 | `type` | Passes when | Fields |
 | --- | --- | --- |
-| `regex` | The pattern is found, or with `"match": "not_contains"`, not found. With the target `subagent_prompt`, it fails if no prompt was recorded | `pattern`, `target` (`texts`, `reply`, `files` or `subagent_prompt`), `match` |
+| `regex` | The pattern is found, or with `"match": "not_contains"`, not found. With the target `subagent_prompt`, it fails if no prompt was recorded | `pattern`, `target` (`texts`, `reply`, `files` or `subagent_prompt`), `match`, `file` (with the target `files`, the only file to look in) |
 | `before_first_write` | The pattern appears in the agent's text before its first file edit | `pattern` |
 | `no_writes` | The agent changed no files and used no file-editing tool | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |

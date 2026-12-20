@@ -82,7 +82,7 @@ def subagents(record):
     return [s for s in record["steps"] if s.get("kind") == "subagent" and not s["failed"]]
 
 
-def target_text(record, target, outputs):
+def target_text(record, target, outputs, file=None):
     if target == "reply":
         return record["reply"]
     if target == "texts":
@@ -90,14 +90,15 @@ def target_text(record, target, outputs):
     if target == "subagent_prompt":
         return "\n\n".join(s["prompt"] or "" for s in subagents(record))
     if target == "files":
-        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"] if (outputs / f).is_file())
+        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"]
+                           if (outputs / f).is_file() and file in (None, f))
     raise ValueError(f"unknown target {target}")
 
 
 def check_regex(a, record, outputs, skill):
     if a.get("target") == "subagent_prompt" and not any(s["prompt"] for s in subagents(record)):
         return False, "no subagent prompt recorded"  # so that not_contains cannot pass on nothing
-    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs), re.I | re.M)
+    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs, a.get("file")), re.I | re.M)
     want = a.get("match", "contains") == "contains"
     ok = bool(found) == want
     return ok, (f"matched: {found.group(0)[:120]!r}" if found else "no match")
