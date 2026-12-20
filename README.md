@@ -70,7 +70,7 @@ pi install npm:@mattobee/slow-design
 
 Or from GitHub: `pi install git:github.com/mattobee/slow-down-design`.
 
-### Cursor, VS Code, Kiro and other Agent Plugins clients
+### Other Agent Plugins clients (Cursor, VS Code, Kiro and more)
 
 Any [compatible client](https://agent-plugins.org/compatible-clients) can install this repo from `https://github.com/mattobee/slow-down-design`. Setup docs: [Cursor](https://cursor.com/docs/plugins), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Kiro](https://kiro.dev/docs/powers/).
 

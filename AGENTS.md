@@ -34,7 +34,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - Every skill in `skills/` must be listed in the top-level `README.md`, with a link to its directory. Add, rename or remove the entry in the same commit as the skill.
 - Keep each skill entry to one short sentence. Link to the skill's directory for details instead of listing its steps or angles.
 - Describe shared behaviour (such as `/slow-design wait`) once in its own section, then note client differences briefly rather than repeating it under each install heading.
-- Keep `Install` client-neutral: named clients in alphabetical order, install commands up front, and any client-specific optional config tucked into a `<details>` block.
+- Keep `Install` client-neutral: individual client sections in alphabetical order before the catch-all sections, install commands up front, and any client-specific optional config tucked into a `<details>` block.
 
 ## Manifests
 
