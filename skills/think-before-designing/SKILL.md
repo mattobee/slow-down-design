@@ -25,7 +25,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 1. Read and search the project first if you need to.
 2. Go down the table and decide which angles apply. If unsure, skip the angle. Do not mention skipped angles.
 3. Read the file for every angle that applies. It says what to do and what to write.
-4. Write the blocks for those angles as text, in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
+4. Write the blocks for those angles as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
 5. Carry on with the work, or stop here if you need to wait for the user.
 6. If you created or edited anything, start your final reply with the blocks, above anything else. If you wrote them earlier, repeat them in full and change only what turned out differently. The user cannot see your thinking.
 

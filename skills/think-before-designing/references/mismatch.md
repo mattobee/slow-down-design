@@ -11,7 +11,5 @@
 
 Write:
 
-```text
-Who it leaves out:
-- <who>: cannot <what>. <what you did about it>
-```
+**Who it leaves out:**
+- Who: cannot what. What you did about it

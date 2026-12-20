@@ -7,6 +7,4 @@
 
 Write:
 
-```text
-Misuse: <who could do what to whom>. <the guard you added>
-```
+**Misuse:** who could do what to whom. The guard you added

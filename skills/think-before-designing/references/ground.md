@@ -13,6 +13,4 @@ Search by likely names and synonyms, then by what it does, then in nearby files.
 
 Write, only if something exists:
 
-```text
-Existing: <what you found and how you used it>
-```
+**Existing:** what you found and how you used it
