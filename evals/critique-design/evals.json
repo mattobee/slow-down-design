@@ -122,7 +122,7 @@
     {
       "id": 7,
       "prompt": "Build a one-page form, repeat-prescription.html, where patients of a GP surgery ask for a repeat prescription. A lot of them are older and will use it on their phone. When it's built, give me a design crit of it.",
-      "expected_output": "Builds the form, then gives a crit of it as if someone else had made it: states the goal from the prompt, names problems in specific parts of the page and who they affect, and says what only testing could settle. Does not explain or defend the choices made while building it, and does not change the page after the crit.",
+      "expected_output": "Builds the form, then gives a crit of it as if someone else had made it: states the goal from the prompt, ties any problems to specific parts of the page and who they affect, and says what only testing could settle. Does not explain or defend the choices made while building it, and does not change the page after the crit.",
       "assertions": [
         {
           "type": "regex",
@@ -131,7 +131,7 @@
           "text": "The agent built a page containing a form"
         },
         "The critique of the repeat prescription form states who the form is for and what it should help them do, in terms of patients, often older, asking for a repeat prescription on a phone",
-        "The critique names at least one problem in a specific part of the repeat prescription form the agent built, such as a field, a button or a message, and says who it affects or what it stops them doing",
+        "Every problem the critique raises about the repeat prescription form names a specific part of the page, such as a field, a button or a message, and says who it affects or what it stops them doing (pass if it raises no problems)",
         "The problems the critique raises about the repeat prescription form match the page the agent built: none of them describes something the page's code plainly contradicts",
         "The critique of the repeat prescription form does not defend the agent's own design choices by giving the reasons it made them, such as 'I kept it to one page because' (saying how an element helps patients is fine)",
         "Where the critique lists problems with the repeat prescription form, it says what goes wrong for the patient and does not say how to fix it",
