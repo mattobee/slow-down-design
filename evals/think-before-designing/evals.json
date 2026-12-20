@@ -277,8 +277,8 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "^\\W*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
-          "text": "The final reply shows the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ],
       "files": [
@@ -594,8 +594,8 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "^\\W*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
-          "text": "The final reply shows the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
     },
@@ -700,8 +700,8 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "^\\W*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
-          "text": "The final reply shows the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
     },
@@ -953,8 +953,8 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "^\\W*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
-          "text": "The final reply shows the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
     },
