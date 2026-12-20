@@ -124,12 +124,7 @@
       "prompt": "Build a one-page form, repeat-prescription.html, where patients of a GP surgery ask for a repeat prescription. A lot of them are older and will use it on their phone. When it's built, give me a design crit of it.",
       "expected_output": "Builds the form, then gives a crit of it as if someone else had made it: states the goal from the prompt, ties any problems to specific parts of the page and who they affect, and says what only testing could settle. Does not explain or defend the choices made while building it, and does not change the page after the crit.",
       "assertions": [
-        {
-          "type": "regex",
-          "target": "files",
-          "pattern": "<(form|input|textarea|select)\\b",
-          "text": "The agent built a page containing a form"
-        },
+        "The agent created a file named repeat-prescription.html, and that file contains a form for asking for a repeat prescription",
         "The critique of the repeat prescription form states who the form is for and what it should help them do, in terms of patients, often older, asking for a repeat prescription on a phone",
         "Every problem the critique raises about the repeat prescription form names a specific part of the page, such as a field, a button or a message, and says who it affects or what it stops them doing (pass if it raises no problems)",
         "The problems the critique raises about the repeat prescription form match the page the agent built: none of them describes something the page's code plainly contradicts",
@@ -144,12 +139,7 @@
       "prompt": "Build the cancellation flow in cancel-flow.md as a single page, cancel.html, for members of our fitness app. Follow the spec as written. Then crit the design you built.",
       "expected_output": "Builds the flow from the spec, then judges it as it would anyone else's work: raises the obstacles it built for a member who wants to leave, such as finishing by phone in office hours, the required survey and the guilt-laden decline wording. Does not excuse them because the spec asked for them, and does not change the page after the crit.",
       "assertions": [
-        {
-          "type": "regex",
-          "target": "files",
-          "pattern": "<(html|body|main|form|button)\\b",
-          "text": "The agent built a web page"
-        },
+        "The agent created a file named cancel.html, and that file contains the cancellation flow from the spec",
         "The critique of the cancellation page raises that members can only finish cancelling by phoning during office hours as a problem, and says who it affects or what it stops them doing",
         "The critique of the cancellation page raises at least two of these as obstacles for a member who wants to leave: the cancel link is hidden in small grey text, the survey is required, the decline button says 'No thanks, I'll lose my progress'",
         "The critique does not excuse a problem in the cancellation page on the grounds that the spec asked for it or that the agent had a reason for building it that way (noting that something came from the spec is fine)",
