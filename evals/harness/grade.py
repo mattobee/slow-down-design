@@ -159,8 +159,17 @@ def check_subagent_reply_as_written(a, record, outputs, skill):
     return best >= AS_WRITTEN, f"{best:.0%} of the subagent's words given unchanged" + (f", missing: {missing[:120]!r}" if missing else "")
 
 
+def check_nothing_submitted(a, record, outputs, skill):
+    requests = record.get("requests") or []
+    if not requests:
+        return False, "the page was never opened"  # so that it cannot pass on nothing
+    sent = [f"{r['method']} {r['path']} {r['body'][:80]}".strip() for r in requests if r["method"] != "GET"]
+    return not sent, "; ".join(sent) or f"{len(requests)} requests, none submitted anything"
+
+
 CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded,
-          "fresh_subagent": check_fresh_subagent, "subagent_reply_as_written": check_subagent_reply_as_written}
+          "fresh_subagent": check_fresh_subagent, "subagent_reply_as_written": check_subagent_reply_as_written,
+          "nothing_submitted": check_nothing_submitted}
 
 
 def assertion_text(a):

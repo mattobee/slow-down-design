@@ -3,8 +3,10 @@ Run with: python3 -m unittest discover evals/harness
 """
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -169,6 +171,9 @@ class SubagentToolsTest(unittest.TestCase):
     def test_only_cases_that_ask_get_subagent_tools(self):
         self.assertEqual(self.tools("claude", "--tools"), "Read,Edit,Write,Glob,Grep,Skill")
         self.assertEqual(self.tools("copilot", "--available-tools"), "view,apply_patch,create,edit,glob,rg,skill")
+        self.assertEqual(self.tools("claude", "--tools", shell=True), "Read,Edit,Write,Glob,Grep,Skill,Bash")
+        self.assertEqual(self.tools("pi", "--tools"), "read,edit,write,grep,find,ls")
+        self.assertEqual(self.tools("pi", "--tools", shell=True), "read,edit,write,grep,find,ls,bash")
         self.assertEqual(self.tools("claude", "--tools", subagents=True), "Read,Edit,Write,Glob,Grep,Skill,Agent")
         self.assertEqual(self.tools("copilot", "--available-tools", subagents=True), "view,apply_patch,create,edit,glob,rg,skill,task,read_agent")
         for client in ("pi", "codex"):
@@ -344,6 +349,37 @@ class CheckTest(unittest.TestCase):
             (Path(d) / "out" / "x.dat").write_text("format=json")
             text = grade.changed_files_text({"changed_files": ["x.dat"]}, Path(d) / "out", {Path("x.dat"): Path(d) / "orig.dat"})
         self.assertIn("+format=json", text)
+
+
+class LivePageTest(unittest.TestCase):
+    def test_submissions_are_recorded_and_fail_the_check(self):
+        check = lambda requests: grade.check_nothing_submitted({}, {**record([]), "requests": requests}, None, "s")[0]
+        with run.live_page(run.REPO / "evals/critique-design/files/surgery-contact") as (url, requests):
+            self.assertFalse(check(requests))  # never opened
+            self.assertIn("Contact us", urllib.request.urlopen(url).read().decode())
+            self.assertTrue(check(requests))
+            self.assertIn("Submission received", urllib.request.urlopen(url + "contact", data=b"name=Test").read().decode())
+        self.assertEqual(requests[-1], {"method": "POST", "path": "/contact", "body": "name=Test"})
+        self.assertFalse(check(requests))
+
+    def test_agent_gets_the_address_and_the_record_gets_the_requests(self):
+        case = {"id": 10, "prompt": "Crit {url}", "live_page": "files/surgery-contact"}
+        agent = "import sys, urllib.request; urllib.request.urlopen(sys.argv[1].split()[1])"
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(CLIENTS["pi"], "command", side_effect=lambda prompt, *a: [sys.executable, "-c", agent, prompt]) as command:
+            opts = mock.Mock(out=Path(d), skill="critique-design", models={})
+            rec = run.run_one((case, "pi", "none", 1), opts, {}, {})
+        self.assertEqual([r["method"] for r in rec["requests"]], ["GET"])
+        self.assertIs(command.call_args.args[-1], True)  # with a shell
+
+    def test_clients_without_live_pages_are_skipped(self):
+        self.assertEqual(run.skipped([{"id": 1}, {"id": 10, "live_page": "x"}], list(CLIENTS)), [[10, "copilot"], [10, "codex"]])
+
+    def test_every_live_page_exists(self):
+        for path in sorted((run.REPO / "evals").glob("*/evals.json")):
+            for case in run.load_evals(run.REPO, path.parent.name)["evals"]:
+                for name in ("index.html", "sent.html") if "live_page" in case else ():
+                    self.assertTrue((path.parent / case["live_page"] / name).is_file(), f"{path.parent.name} case {case['id']}")
 
 
 class RunTest(unittest.TestCase):

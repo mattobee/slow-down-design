@@ -50,9 +50,11 @@ class Client:
     name = ""
     default_model = ""
     supports_subagents = False  # can start one, and its event stream says what it was told and sent back
+    supports_live_pages = False  # can be given a shell that reaches a page served on this computer
 
-    def command(self, prompt, model, bundle, skills, subagents=False):
-        """Return the argv. bundle is the plugin folder for this arm, or None. subagents adds the tools that start them."""
+    def command(self, prompt, model, bundle, skills, subagents=False, shell=False):
+        """Return the argv. bundle is the plugin folder for this arm, or None. subagents adds the tools that start them,
+        and shell the tool that runs commands."""
         raise NotImplementedError
 
     def environment(self, home, bundle, skills, subagents=False):
@@ -70,14 +72,19 @@ class ClaudeCode(Client):
     name = "claude"
     default_model = "claude-sonnet-5-5"
     supports_subagents = True
+    supports_live_pages = True
     KINDS = {"Read": "read", "Write": "write", "Edit": "write", "MultiEdit": "write", "Glob": "search", "Grep": "search", "Skill": "skill", "Bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills, subagents=False):
+    def command(self, prompt, model, bundle, skills, subagents=False, shell=False):
         cmd = ["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
-               "--tools", "Read,Edit,Write,Glob,Grep,Skill" + (",Agent" if subagents else ""), "--permission-mode", "acceptEdits",
+               "--tools", "Read,Edit,Write,Glob,Grep,Skill" + (",Agent" if subagents else "") + (",Bash" if shell else ""), "--permission-mode", "acceptEdits",
                "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
+        allowed = ["Bash"] if shell else []
         if bundle:
-            cmd += ["--plugin-dir", str(bundle), f"--allowedTools=Read(/{bundle}/**)"]
+            cmd += ["--plugin-dir", str(bundle)]
+            allowed.append(f"Read(/{bundle}/**)")
+        if allowed:
+            cmd.append("--allowedTools=" + ",".join(allowed))
         return cmd + ["--", prompt]
 
     def environment(self, home, bundle, skills, subagents=False):
@@ -126,11 +133,12 @@ class ClaudeCode(Client):
 class Pi(Client):
     name = "pi"
     default_model = "github-copilot/gpt-6.2-sol"
+    supports_live_pages = True
     KINDS = {"read": "read", "write": "write", "edit": "write", "grep": "search", "find": "search", "ls": "search", "bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills, subagents=False):
+    def command(self, prompt, model, bundle, skills, subagents=False, shell=False):
         cmd = ["pi", "-p", "--model", model, "--no-skills", "--no-context-files", "--no-extensions", "--no-mcp",
-               "--no-session", "--no-approve", "--tools", "read,edit,write,grep,find,ls", "--mode", "json"]
+               "--no-session", "--no-approve", "--tools", "read,edit,write,grep,find,ls" + (",bash" if shell else ""), "--mode", "json"]
         for skill in (skills if bundle else []):
             cmd += ["--skill", str(bundle / "skills" / skill)]
         return cmd + ["--", prompt]
@@ -140,7 +148,7 @@ class Pi(Client):
         for event in map(json.loads, lines):
             if event["type"] == "tool_execution_start":
                 args = event.get("args") or {}
-                steps.append(tool_step(self.KINDS.get(event["toolName"], "other"), event["toolName"], resolve(args.get("path"), cwd), args.get("pattern")))
+                steps.append(tool_step(self.KINDS.get(event["toolName"], "other"), event["toolName"], resolve(args.get("path"), cwd), args.get("pattern") or args.get("command")))
             elif event["type"] == "message_end" and event["message"].get("role") == "assistant":
                 message = event["message"]
                 model = message.get("model", model)
@@ -162,7 +170,7 @@ class Copilot(Client):
     supports_subagents = True
     KINDS = {"view": "read", "apply_patch": "write", "create": "write", "edit": "write", "glob": "search", "rg": "search", "skill": "skill", "bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills, subagents=False):
+    def command(self, prompt, model, bundle, skills, subagents=False, shell=False):
         cmd = ["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
                "--disable-builtin-mcps", "--no-auto-update", "--allow-tool", "write",
                "--available-tools", "view,apply_patch,create,edit,glob,rg,skill" + (",task,read_agent" if subagents else "")]
@@ -230,7 +238,7 @@ class Codex(Client):
     name = "codex"
     default_model = "default"  # Codex's own default; its event stream does not name the model
 
-    def command(self, prompt, model, bundle, skills, subagents=False):
+    def command(self, prompt, model, bundle, skills, subagents=False, shell=False):
         cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-c", 'approval_policy="never"']
         return cmd + (["--model", model] if model != "default" else []) + [prompt]
 

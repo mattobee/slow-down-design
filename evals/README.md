@@ -55,6 +55,12 @@ In `record.json`, starting a subagent is a step with the kind `subagent`. It hol
 
 Codex can start subagents in every case, because they are on by default and the harness does not turn them off. So in a case without `"subagents": true`, a Codex agent may still hand work over. The record shows that it did.
 
+### Live pages
+
+A case that crits a running page sets `"live_page"` in `evals.json` to a folder with an `index.html` and a `sent.html`. The harness serves the folder on this computer for the length of the run, and puts its address where the prompt says `{url}`. The page goes nowhere: anything submitted to it is recorded and answered with `sent.html`. Every request is in `record.json`, under `requests`.
+
+These cases give the agent a shell, so it can open the page. That makes them less isolated than other cases: the shell can read files elsewhere on the computer and reach the internet. Only Claude Code and Pi run them. The harness skips them on the other clients and says so.
+
 ## Assertions
 
 An assertion is a plain string or an object with a `type`:
@@ -69,6 +75,7 @@ An assertion is a plain string or an object with a `type`:
 | `no_writes` | The agent changed no files and used no file-editing tool | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |
 | `fresh_subagent` | The agent started a subagent, and none started with the conversation | |
+| `nothing_submitted` | The agent opened the case's live page and every request it made was a plain page view | |
 | `subagent_reply_as_written` | At least 90% of the words in a subagent's reply reach the user unchanged and in order, ignoring Markdown | |
 
 Give each object a `text` that says what it checks in plain words, for example:

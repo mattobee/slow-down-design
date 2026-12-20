@@ -28,7 +28,7 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - Output-quality evals live in `evals/<skill-name>/evals.json`, with any input files under `evals/<skill-name>/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 - Write each assertion so it makes sense without the others or the skill. Name what it refers to ("The line naming the design system component also says why it was picked", not "The same line says why"), and describe the skill's sections in plain words rather than by their headings.
 - Run output-quality evals with the harness in `evals/`, which covers Claude Code, Pi, GitHub Copilot CLI and Codex. See `evals/README.md`. Prefer a scripted assertion (an object with a `type`) to a string whenever the property can be checked mechanically.
-- `evals.json` may add three fields to the agentskills.io format: a top-level `control_instruction`, the one-line instruction for the control arm, a per-case `checks` (think-before-designing) listing which design checks apply, and a per-case `subagents`, set to `true` when the agent needs to be able to start subagents.
+- `evals.json` may add four fields to the agentskills.io format: a top-level `control_instruction`, the one-line instruction for the control arm, a per-case `checks` (think-before-designing) listing which design checks apply, a per-case `subagents`, set to `true` when the agent needs to be able to start subagents, and a per-case `live_page`, the folder of a page to serve during the run.
 
 ## Manifests
 

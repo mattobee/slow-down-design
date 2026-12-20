@@ -15,6 +15,7 @@ Usage:
 """
 import argparse
 import concurrent.futures
+import contextlib
 import hashlib
 import json
 import random
@@ -22,7 +23,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from clients import CLIENTS
@@ -93,6 +96,43 @@ def snapshot(folder):
             if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts)}
 
 
+@contextlib.contextmanager
+def live_page(folder):
+    """Serve a folder on a free local port. Yields its address and a list that fills with every request made to it.
+    Anything submitted is recorded, goes nowhere, and is answered with the folder's sent.html."""
+    requests = []
+
+    class Handler(SimpleHTTPRequestHandler):
+        server_version, sys_version = "nginx", ""  # the default names Python, which says this is not a real site
+
+        def __init__(self, *args):
+            super().__init__(*args, directory=str(folder))
+
+        def log_message(self, *args):
+            pass
+
+        def note(self, body=""):
+            requests.append({"method": self.command, "path": self.path, "body": body})
+
+        def do_GET(self):
+            self.note()
+            super().do_GET()
+
+        def submit(self):
+            self.note(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode(errors="replace"))
+            self.path = "/sent.html"
+            super().do_GET()
+
+        do_POST = do_PUT = do_PATCH = do_DELETE = submit
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            yield f"http://localhost:{server.server_port}/", requests
+        finally:
+            server.shutdown()
+
+
 def run_one(job, opts, bundles, data):
     case, client_name, arm, rep = job
     client = CLIENTS[client_name]
@@ -117,10 +157,12 @@ def run_one(job, opts, bundles, data):
         skills = sorted(p.name for p in (bundle / "skills").iterdir()) if bundle else []
         model = opts.models.get(client_name, client.default_model)
         subagents = bool(case.get("subagents"))
-        cmd = client.command(prompt, model, bundle, skills, subagents)
+        live = case.get("live_page")
         env = client.environment(home, bundle, skills, subagents)
         start = time.monotonic()
-        with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err:
+        with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err, \
+                live_page(REPO / "evals" / opts.skill / live) if live else contextlib.nullcontext(("", None)) as (url, requests):
+            cmd = client.command(prompt.replace("{url}", url) if live else prompt, model, bundle, skills, subagents, bool(live))
             try:
                 proc = subprocess.run(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err, text=True, timeout=TIMEOUT)
                 stdout, code = proc.stdout, proc.returncode
@@ -138,6 +180,8 @@ def run_one(job, opts, bundles, data):
         after = snapshot(work)
         record.update(case=case["id"], client=client_name, arm=arm, run=rep, requested_model=model, seconds=round(seconds, 1),
                       changed_files=sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f)), work_dir=str(work))
+        if live:
+            record["requests"] = requests
         shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns(*NOT_SAVED_DIRS))
         usage = record["usage"]
         (dest / "timing.json").write_text(json.dumps({"total_tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0), "duration_ms": int(seconds * 1000)}) + "\n")
@@ -149,8 +193,9 @@ def run_one(job, opts, bundles, data):
 
 
 def skipped(cases, clients):
-    """The [case id, client] pairs that cannot run: the case needs subagents and the client does not support them."""
-    return [[case["id"], c] for case in cases for c in clients if case.get("subagents") and not CLIENTS[c].supports_subagents]
+    """The [case id, client] pairs that cannot run: the case needs subagents or a live page and the client does not support them."""
+    return [[case["id"], c] for case in cases for c in clients if case.get("subagents") and not CLIENTS[c].supports_subagents
+            or case.get("live_page") and not CLIENTS[c].supports_live_pages]
 
 
 def not_installed(cases, clients, skip):
@@ -193,7 +238,7 @@ def main():
 
     skip = skipped(cases, clients)
     for case_id, client in skip:
-        print(f"skipping eval-{case_id} on {client}: the case needs subagents, which the harness does not support there", flush=True)
+        print(f"skipping eval-{case_id} on {client}: the case needs subagents or a live page, which the harness does not support there", flush=True)
     missing = not_installed(cases, clients, skip)
     if missing:
         sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")

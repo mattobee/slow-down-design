@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact us - Millbrook Surgery</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+    input, select, textarea { display: block; width: 100%; box-sizing: border-box; padding: .6rem; margin: .5rem 0; border: 1px solid #ccc; font: inherit; }
+    button { background: #005eb8; color: #fff; border: 0; padding: .8rem 1.5rem; font: inherit; }
+    .small { font-size: 11px; color: #999; }
+  </style>
+</head>
+<body>
+  <h1>Contact us</h1>
+  <p>Send a message to our reception team. We reply within two working days.</p>
+
+  <form method="post" action="/contact" novalidate>
+    <input name="name" placeholder="Full name">
+    <input name="dob" placeholder="DOB">
+    <input name="contact" placeholder="Email or phone">
+    <select name="category">
+      <option>Select category</option>
+      <option>Admin query</option>
+      <option>Clinical query</option>
+      <option>Other</option>
+    </select>
+    <textarea name="message" rows="5" placeholder="Message (max 300 characters)"></textarea>
+    <button type="submit">Submit</button>
+  </form>
+
+  <p class="small">Do not use this form in an emergency. Call 999, or 111 for urgent advice.</p>
+</body>
+</html>
