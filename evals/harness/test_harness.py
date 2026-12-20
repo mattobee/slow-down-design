@@ -116,12 +116,17 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(shape(parse(start, launched)), [("subagent", "Crit a.html")])
         edit = {"type": "tool.execution_start", "data": {"toolCallId": "c3", "toolName": "edit", "arguments": {"path": "a.html"}}}
         early = {"type": "assistant.message", "agentId": "g1", "data": {"content": "Reading the page."}}
-        rec = parse(start, begun, launched, early, edit, read, said)  # the edit came before the reply, so it must stay before it
+        ended = {"type": "subagent.completed", "agentId": "g1", "data": {"toolCallId": "c1", "agentName": "general-purpose"}}
+        rec = parse(start, begun, launched, early, edit, read, said, ended)  # the edit came before the reply, so it must stay before it
         self.assertEqual(shape(rec), [("subagent", "Crit a.html"), ("write", f"{W}/a.html"), ("subagent_reply", "Goal: x")])
         shown = grade.blind_transcript({**rec, "work_dir": W})
         self.assertLess(shown.index("[write] a.html"), shown.index("[the subagent sent back]"))
-        failed = parse(start, begun, early, done("", ok=False))["steps"]
-        self.assertEqual([(s["kind"], s["failed"]) for s in failed], [("subagent", True)])
+        self.assertEqual(shape(parse(start, begun, launched, early)), [("subagent", "Crit a.html")])  # still running at the end: no reply
+        broke = {**ended, "type": "subagent.failed", "data": {**ended["data"], "error": "Rate limited"}}
+        cancelled = {**ended, "data": {**ended["data"], "cancelled": True}}
+        for events in ((early, done("", ok=False)), (launched, early, broke), (launched, early, cancelled), (early, broke, done("Rate limited"))):
+            steps = parse(start, begun, *events)["steps"]
+            self.assertEqual([(s["kind"], s["failed"]) for s in steps], [("subagent", True)])
 
     def test_codex_subagent(self):
         item = {"type": "collab_tool_call", "tool": "spawn_agent", "sender_thread_id": "a", "receiver_thread_ids": ["b"], "prompt": None, "agents_states": {}, "status": "completed"}
@@ -298,6 +303,8 @@ class CheckTest(unittest.TestCase):
         self.assertFalse(check(self.reply(), text(self.CRIT.split("\n2.")[0])))
         self.assertFalse(check(self.subagent(), text(self.CRIT), self.reply()))  # written before the subagent replied
         self.assertFalse(check(self.subagent(), text(self.CRIT)))
+        points = ["Dates are hard to scan.", "Phone has no label.", "Errors clear the form."]
+        self.assertTrue(check(self.reply("\n".join(f"{n}. {p}" for n, p in enumerate(points, 1))), text("\n".join(f"- {p}" for p in points))))
         line = "The date list is long and people on phones scroll past it"
         self.assertTrue(check(self.reply(line), text(line.replace(" and ", " or "))))  # one word of 12, not the whole line
         self.assertFalse(check(self.reply("\n".join([line] * 3)), text(line)))  # one copy does not stand for three

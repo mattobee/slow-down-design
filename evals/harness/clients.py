@@ -177,14 +177,20 @@ class Copilot(Client):
 
     def parse(self, lines, cwd):
         steps, model, result, error = [], None, {}, None
-        started, agents, replies = {}, {}, {}  # launch steps by tool call id, call ids by agent id, reply steps by call id
+        started, agents, said, replies = {}, {}, {}, {}  # launch steps by tool call id, call ids by agent id, last messages and reply steps by call id
         for event in map(json.loads, lines):
             data = event.get("data") or {}
             if event["type"] == "subagent.started" and data.get("toolCallId") in started:
                 agents[event.get("agentId")] = data["toolCallId"]
-            elif event.get("agentId"):  # a subagent's own events. Its last message is its report, which a background launch does not return
+            elif event["type"] in ("subagent.completed", "subagent.failed") and data.get("toolCallId") in started:
+                # its last message is its report, which a background launch does not return. A cancelled subagent also "completes"
+                call = data["toolCallId"]
+                if event["type"] == "subagent.failed" or data.get("cancelled"):
+                    started[call]["failed"] = True
+                set_reply(steps, replies, call, None if started[call]["failed"] else said.get(call))
+            elif event.get("agentId"):  # a subagent's own events
                 if event["agentId"] in agents and event["type"] == "assistant.message" and data.get("content", "").strip():
-                    set_reply(steps, replies, agents[event["agentId"]], data["content"])
+                    said[agents[event["agentId"]]] = data["content"]
             elif event["type"] == "session.start":
                 model = data.get("selectedModel")
             elif event["type"] == "assistant.message" and data.get("content", "").strip():
@@ -204,8 +210,9 @@ class Copilot(Client):
                 steps.append(tool_step(self.KINDS.get(name, "other"), name, resolve(path, cwd), detail))
             elif event["type"] == "tool.execution_complete" and data.get("toolCallId") in started:
                 content = (data.get("result") or {}).get("content") or ""
-                started[data["toolCallId"]]["failed"] = not data["success"]
-                if not data["success"]:
+                step = started[data["toolCallId"]]
+                step["failed"] = step["failed"] or not data["success"]
+                if step["failed"]:
                     set_reply(steps, replies, data["toolCallId"], None)
                 elif not content.startswith("Agent started in background"):
                     set_reply(steps, replies, data["toolCallId"], content)

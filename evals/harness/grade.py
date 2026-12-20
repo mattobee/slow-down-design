@@ -140,7 +140,8 @@ AS_WRITTEN = 0.9  # share of the subagent's words that must reach the user, so a
 
 
 def check_subagent_reply_as_written(a, record, outputs, skill):
-    words = lambda t: re.sub(r"[*_`#>|-]+", " ", t).split()  # markdown and line breaks may differ, words may not
+    # markdown, list numbers and line breaks may differ, words may not
+    words = lambda t: re.sub(r"^\s*\d+[.)]\s", " ", re.sub(r"[*_`#>|-]+", " ", t), flags=re.M).split()
     best, missing = None, ""
     for i, step in enumerate(record["steps"]):
         sent = words(step["result"]) if step.get("kind") == "subagent_reply" else []
