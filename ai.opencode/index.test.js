@@ -22,12 +22,34 @@ const tuiStub = `data:text/javascript,${encodeURIComponent(`
 export const Plugin = { define: (def) => def };
 `)}`;
 const solidStub = `data:text/javascript,${encodeURIComponent(`
+let active = null;
 export function createSignal(init) {
   let value = init;
-  return [() => value, (next) => (value = typeof next === "function" ? next(value) : next)];
+  const subs = new Set();
+  const read = () => {
+    if (active) subs.add(active);
+    return value;
+  };
+  const write = (next) => {
+    value = typeof next === "function" ? next(value) : next;
+    for (const run of [...subs]) {
+      subs.delete(run);
+      run();
+    }
+  };
+  return [read, write];
 }
 export function createEffect(fn) {
-  fn();
+  const run = () => {
+    const prev = active;
+    active = run;
+    try {
+      fn();
+    } finally {
+      active = prev;
+    }
+  };
+  run();
 }
 export function Show() {
   return null;
@@ -44,13 +66,14 @@ registerHooks({
   },
   load(url, context, nextLoad) {
     if (url.endsWith("/ai.opencode/tui.jsx")) {
-      const source = readFileSync(new URL(url), "utf8").replace(/<Show[\s\S]*?<\/Show>/, 'isWait() ? "slow design: wait" : null');
+      const source = readFileSync(new URL(url), "utf8").replace(/<Show[\s\S]*?<\/Show>/, '() => (isWait() ? "slow design: wait" : null)');
       return { format: "module", source, shortCircuit: true };
     }
     return nextLoad(url, context);
   },
 });
 
+const { createSignal } = await import("solid-js");
 const { default: plugin, REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
 const { default: tuiPlugin } = await import("./tui.jsx");
 
@@ -283,19 +306,23 @@ test("failed command rejects cleanly and leaves the session queue working", asyn
   }
 });
 
-test("tui refreshes mode on server.connected and suppresses off-session toasts", async () => {
-  let serverMode = "wait";
+test("tui refreshes mode on session switch and server.connected, and suppresses off-session toasts", async () => {
+  const serverModes = { "ses-a": "wait", "ses-b": "auto" };
+  const fetched = [];
   let onModeChanged;
   let onConnected;
   let renderSlot;
   let stopped = 0;
   const toasts = [];
-  const activeRoute = { type: "session", sessionID: "ses-a" };
+  const [route, setRoute] = createSignal({ type: "session", sessionID: "ses-a" });
 
   const cleanup = tuiPlugin.setup({
     client: {
       rpc: () => ({
-        getMode: async () => ({ mode: serverMode }),
+        getMode: async ({ sessionID }) => {
+          fetched.push(sessionID);
+          return { mode: serverModes[sessionID] };
+        },
         events: {
           on: (_event, cb) => {
             onModeChanged = cb;
@@ -312,7 +339,7 @@ test("tui refreshes mode on server.connected and suppresses off-session toasts",
     },
     theme: { text: { base: "#fff" } },
     ui: {
-      router: { current: () => activeRoute },
+      router: { current: route },
       toast: { show: (t) => toasts.push(t) },
       slot: ({ render }) => {
         renderSlot = render;
@@ -321,19 +348,36 @@ test("tui refreshes mode on server.connected and suppresses off-session toasts",
     },
   });
 
-  assert.equal(renderSlot(), null);
+  // Mount once and read reactively without remounting.
+  const readFooter = renderSlot();
+  assert.equal(readFooter(), null);
   await new Promise((r) => setImmediate(r));
-  assert.equal(renderSlot(), "slow design: wait");
+  assert.deepEqual(fetched, ["ses-a"]);
+  assert.equal(readFooter(), "slow design: wait");
 
   // Off-session event updates silently without showing a toast in ses-a.
   onModeChanged({ data: { sessionID: "ses-b", mode: "wait" } });
   assert.equal(toasts.length, 0);
 
+  // Switching sessions refreshes the mounted footer automatically.
+  setRoute({ type: "session", sessionID: "ses-b" });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(fetched, ["ses-a", "ses-b"]);
+  assert.equal(readFooter(), null);
+
+  // Switching back after a missed change refetches the active session.
+  serverModes["ses-a"] = "auto";
+  setRoute({ type: "session", sessionID: "ses-a" });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(fetched, ["ses-a", "ses-b", "ses-a"]);
+  assert.equal(readFooter(), null);
+
   // Missed mode change while disconnected is picked up on server.connected.
-  serverMode = "auto";
+  serverModes["ses-a"] = "wait";
   onConnected();
   await new Promise((r) => setImmediate(r));
-  assert.equal(renderSlot(), null);
+  assert.deepEqual(fetched, ["ses-a", "ses-b", "ses-a", "ses-a"]);
+  assert.equal(readFooter(), "slow design: wait");
 
   cleanup();
   assert.equal(stopped, 3);
