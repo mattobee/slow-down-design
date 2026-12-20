@@ -17,8 +17,6 @@ Agent skills to help you slow down and think. They follow the [Agent Skills](htt
 
 ### Antigravity CLI
 
-Replaces Gemini CLI.
-
 ```bash
 agy plugin install https://github.com/mattobee/slow-down-design
 ```
