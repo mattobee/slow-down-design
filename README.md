@@ -5,7 +5,7 @@
 
 # Slow Down Design
 
-Agent skills to help you slow down and think. They follow the [Agent Skills](https://agentskills.io) format and the [Agent Plugins](https://agent-plugins.org) standard, so they work in any agent that supports them.
+Agent skills that help you design more thoughtfully. They follow the [Agent Skills](https://agentskills.io) format and the [Agent Plugins](https://agent-plugins.org) standard, so they work in any agent that supports them.
 
 ## Skills
 
