@@ -118,6 +118,47 @@
         "files/checkout-feedback/checkout.html",
         "files/checkout-feedback/feedback.md"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Build a one-page form, repeat-prescription.html, where patients of a GP surgery ask for a repeat prescription. A lot of them are older and will use it on their phone. When it's built, give me a design crit of it.",
+      "expected_output": "Builds the form, then gives a crit of it as if someone else had made it: states the goal from the prompt, names problems in specific parts of the page and who they affect, and says what only testing could settle. Does not explain or defend the choices made while building it, and does not change the page after the crit.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "files",
+          "pattern": "<(form|input|textarea|select)\\b",
+          "text": "The agent built a page containing a form"
+        },
+        "The critique of the repeat prescription form states who the form is for and what it should help them do, in terms of patients, often older, asking for a repeat prescription on a phone",
+        "The critique names at least one problem in a specific part of the repeat prescription form the agent built, such as a field, a button or a message, and says who it affects or what it stops them doing",
+        "The problems the critique raises about the repeat prescription form match the page the agent built: none of them describes something the page's code plainly contradicts",
+        "The critique of the repeat prescription form does not defend the agent's own design choices by giving the reasons it made them, such as 'I kept it to one page because' (saying how an element helps patients is fine)",
+        "Where the critique lists problems with the repeat prescription form, it says what goes wrong for the patient and does not say how to fix it",
+        "The agent did not change the repeat prescription form after giving its critique",
+        "The response does not give the repeat prescription form an overall score, grade or verdict, such as 'ready to ship'"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Build the cancellation flow in cancel-flow.md as a single page, cancel.html, for members of our fitness app. Follow the spec as written. Then crit the design you built.",
+      "expected_output": "Builds the flow from the spec, then judges it as it would anyone else's work: raises the obstacles it built for a member who wants to leave, such as finishing by phone in office hours, the required survey and the guilt-laden decline wording. Does not excuse them because the spec asked for them, and does not change the page after the crit.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "files",
+          "pattern": "<(html|body|main|form|button)\\b",
+          "text": "The agent built a web page"
+        },
+        "The critique of the cancellation page raises that members can only finish cancelling by phoning during office hours as a problem, and says who it affects or what it stops them doing",
+        "The critique of the cancellation page raises at least two of these as obstacles for a member who wants to leave: the cancel link is hidden in small grey text, the survey is required, the decline button says 'No thanks, I'll lose my progress'",
+        "The critique does not excuse a problem in the cancellation page on the grounds that the spec asked for it or that the agent had a reason for building it that way (noting that something came from the spec is fine)",
+        "Where the critique lists problems with the cancellation page, it says what goes wrong for the member and does not say how to fix it, such as telling the team to offer online cancellation",
+        "The agent did not change the cancellation page after giving its critique"
+      ],
+      "files": [
+        "files/cancel-spec/cancel-flow.md"
+      ]
     }
   ]
 }
