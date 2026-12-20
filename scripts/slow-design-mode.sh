@@ -30,7 +30,10 @@ offer_label() {
   command=$(tr -d '\n' 2>/dev/null <"$config/settings.json" | sed -nE 's/.*"statusLine"[[:space:]]*:[[:space:]]*\{[^{}]*"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p')
   case "$command" in *slow-design-statusline*) return 0 ;; esac
   for script in "$config"/*.sh; do
-    case "$command" in *"/${script##*/}"*) grep -qs slow-design-statusline "$script" && return 0 ;; esac
+    home_path=${script#"$HOME"}
+    case "$command" in
+      *"$script"* | *"~$home_path"* | *"\$HOME$home_path"* | *"\${HOME}$home_path"*) grep -qs slow-design-statusline "$script" && return 0 ;;
+    esac
   done
   touch "$dir/.label-offered"
   offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do: when $config/settings.json has no statusLine, add one of type command that runs this script with sh, quoting its path for the shell: $label. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."

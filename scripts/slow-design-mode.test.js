@@ -73,12 +73,14 @@ test("does not offer the label when it is already set up or not installed", (t) 
   statusLine('sh "${HOME}/slow-design-statusline.sh"');
   assert.equal(prompt("/slow-design wait"), "");
   writeFileSync(join(config, "mine.sh"), "sh slow-design-statusline.sh");
-  statusLine('bash "$HOME/.claude/mine.sh"');
-  assert.equal(prompt("/slow-design wait"), "");
+  for (const path of ["~/mine.sh", "$HOME/mine.sh", "${HOME}/mine.sh", join(config, "mine.sh")]) {
+    statusLine(`bash "${path}"`);
+    assert.equal(prompt("/slow-design wait"), "", path);
+  }
 });
 
 test("a script the status line does not run does not stop the offer", (t) => {
-  for (const settings of [undefined, { statusLine: { type: "command", command: "sh ~/.claude/other.sh" } }, { permissions: { allow: ["Bash(slow-design-statusline.sh)"] } }]) {
+  for (const settings of [undefined, { statusLine: { type: "command", command: "sh ~/.claude/other.sh" } }, { statusLine: { type: "command", command: "sh ~/.local/bin/unused.sh" } }, { permissions: { allow: ["Bash(slow-design-statusline.sh)"] } }]) {
     const { prompt, installLabel, config } = setUp(t);
     installLabel();
     writeFileSync(join(config, "unused.sh"), "# slow-design-statusline.sh");
