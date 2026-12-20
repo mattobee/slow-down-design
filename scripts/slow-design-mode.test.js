@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const script = (name) => fileURLToPath(new URL(name, import.meta.url));
 
-function setUp(t) {
-  const config = mkdtempSync(join(tmpdir(), "slow design-"));
+function setUp(t, name = "slow design-") {
+  const config = mkdtempSync(join(tmpdir(), name));
   t.after(() => rmSync(config, { recursive: true, force: true }));
   const env = { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "plugins/data/slow-design-slow-down-design") };
   const run = (name, input) => execFileSync("sh", [script(name)], { env, input, encoding: "utf8" });
@@ -71,4 +71,11 @@ test("does not offer the label when it is already set up or not installed", (t) 
   installLabel();
   writeFileSync(join(config, "settings.json"), '{"statusLine":{"command":"sh slow-design-statusline.sh"}}');
   assert.equal(prompt("/slow-design wait"), "");
+});
+
+test("the offer is valid JSON when the config folder has a quote or backslash in its name", (t) => {
+  const { prompt, installLabel, config } = setUp(t, 'a"b\\c-');
+  installLabel();
+  const { additionalContext } = JSON.parse(prompt("/slow-design wait")).hookSpecificOutput;
+  assert.ok(additionalContext.includes(join(config, "plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh")));
 });

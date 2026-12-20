@@ -15,7 +15,8 @@ dir="${PLUGIN_DATA:-${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}}/slow-design"
 flag="$dir/$session"
 
 say() {
-  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "${event:-UserPromptSubmit}" "$1"
+  text=$(printf '%s' "$1" | tr '[:cntrl:]' ' ' | sed 's/[\\"]/\\&/g') # a path in it may hold a quote or backslash
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "${event:-UserPromptSubmit}" "$text"
 }
 
 # Once per person, the first time they set wait in Claude Code: have Claude offer the status line label.
@@ -27,7 +28,7 @@ offer_label() {
   [ -n "$CLAUDE_PLUGIN_DATA" ] && [ -f "$label" ] && [ ! -f "$dir/.label-offered" ] || return 0
   grep -qs slow-design-statusline "$config/settings.json" "$config"/*.sh && return 0
   touch "$dir/.label-offered"
-  offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do: when $config/settings.json has no statusLine, add one of type command that runs sh '$label'. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."
+  offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do: when $config/settings.json has no statusLine, add one of type command that runs this script with sh, quoting its path for the shell: $label. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."
 }
 
 # "on" and "off" are the names from before the rename
