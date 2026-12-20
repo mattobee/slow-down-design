@@ -78,17 +78,25 @@ def first_write_index(record):
     return next((i for i, s in enumerate(record["steps"]) if s["type"] == "tool" and s["kind"] == "write"), len(record["steps"]))
 
 
+def subagents(record):
+    return [s for s in record["steps"] if s.get("kind") == "subagent" and not s["failed"]]
+
+
 def target_text(record, target, outputs):
     if target == "reply":
         return record["reply"]
     if target == "texts":
         return "\n\n".join(record["texts"])
+    if target == "subagent_prompt":
+        return "\n\n".join(s["prompt"] or "" for s in subagents(record))
     if target == "files":
         return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"] if (outputs / f).is_file())
     raise ValueError(f"unknown target {target}")
 
 
 def check_regex(a, record, outputs, skill):
+    if a.get("target") == "subagent_prompt" and not any(s["prompt"] for s in subagents(record)):
+        return False, "no subagent prompt recorded"  # so that not_contains cannot pass on nothing
     found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs), re.I | re.M)
     want = a.get("match", "contains") == "contains"
     ok = bool(found) == want
@@ -120,7 +128,36 @@ def check_skill_loaded(a, record, outputs, skill):
     return ok, "loaded" if ok else "not loaded"
 
 
-CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded}
+def check_fresh_subagent(a, record, outputs, skill):
+    forked = [s["forked"] for s in subagents(record)]
+    if not forked:
+        return False, "no subagent started"
+    return not any(f is not False for f in forked), f"{len(forked)} started, {sum(f is not False for f in forked)} with the conversation or not known"
+
+
+AS_WRITTEN = 0.9  # share of the subagent's words that must reach the user, so a dropped greeting or sign-off still passes
+
+
+def check_subagent_reply_as_written(a, record, outputs, skill):
+    plain = lambda t: " ".join(re.sub(r"[*_`#>|-]+", " ", t).split())  # markdown and line breaks may differ, words may not
+    best, missing = None, ""
+    for i, step in enumerate(record["steps"]):
+        if step not in subagents(record) or not (step["result"] or "").strip():
+            continue
+        given = plain("\n".join(s["text"] for s in record["steps"][i:] if s["type"] == "text") + "\n" + record["reply"])
+        parts = [p for p in map(plain, step["result"].splitlines()) if p]
+        words = sum(len(p.split()) for p in parts)
+        lost = [p for p in parts if p not in given]
+        share = 1 - sum(len(p.split()) for p in lost) / words if words else 0
+        if best is None or share > best:
+            best, missing = share, lost[0] if lost else ""
+    if best is None:
+        return False, "no subagent reply recorded"
+    return best >= AS_WRITTEN, f"{best:.0%} of the subagent's words given unchanged" + (f", missing: {missing[:120]!r}" if missing else "")
+
+
+CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded,
+          "fresh_subagent": check_fresh_subagent, "subagent_reply_as_written": check_subagent_reply_as_written}
 
 
 def assertion_text(a):
@@ -140,6 +177,10 @@ def blind_steps(record):
     for step in record["steps"]:
         if step["type"] == "text":
             out.append(("text", SKILL_NAMES.sub("the guideline", step["text"])))
+        elif step["kind"] == "subagent":
+            hide = lambda t: SKILL_NAMES.sub("the guideline", re.sub(r"[^\s`'\"]*(?:eval-home-|eval-bundles-|/skills/)[^\s`'\"]*", "(a guideline file)", t or "(not recorded)"))
+            out.append(("tool", f"[started a subagent{' that failed' if step['failed'] else ''} and told it]\n{hide(step['prompt'])}"))
+            out.append(("tool", f"[the subagent sent back]\n{hide(step['result'])}"))
         elif step["kind"] in ("read", "write", "search", "shell"):
             path = step.get("path") or ""
             if path and not path.startswith(work):

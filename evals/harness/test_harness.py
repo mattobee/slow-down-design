@@ -82,6 +82,74 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(script["steps"][0]["kind"], "write")
 
 
+    def test_claude_subagent(self):
+        start = {"type": "assistant", "parent_tool_use_id": None, "message": {"content": [
+            {"type": "tool_use", "id": "t1", "name": "Agent", "input": {"description": "Crit", "prompt": "Crit a.html", "subagent_type": "general-purpose"}}]}}
+        child = {"type": "assistant", "parent_tool_use_id": "t1", "message": {"content": [
+            {"type": "tool_use", "id": "t2", "name": "Read", "input": {"file_path": f"{W}/a.html"}}]}}
+        done = {"type": "user", "parent_tool_use_id": None, "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "Goal: x\nagentId: a1"}]},
+                "tool_use_result": {"status": "completed", "agentId": "a1", "prompt": "Crit a.html", "content": [{"type": "text", "text": "Goal: x"}]}}
+        rec = CLIENTS["claude"].parse(lines(start, {"type": "user", "parent_tool_use_id": "t1", "message": {"content": "Crit a.html"}}, child, done), W)
+        self.assertEqual(len(rec["steps"]), 1)  # the subagent's own steps are not the agent's
+        step = rec["steps"][0]
+        self.assertEqual((step["kind"], step["detail"], step["prompt"], step["result"], step["forked"], step["failed"]),
+                         ("subagent", "general-purpose", "Crit a.html", "Goal: x", False, False))
+        start["message"]["content"][0]["input"]["subagent_type"] = "fork"
+        done["message"]["content"][0]["is_error"] = True
+        done["tool_use_result"] = "Error: no such agent"
+        step = CLIENTS["claude"].parse(lines(start, done), W)["steps"][0]
+        self.assertEqual((step["result"], step["forked"], step["failed"]), (None, True, True))
+
+    def test_copilot_subagent(self):
+        start = {"type": "tool.execution_start", "data": {"toolCallId": "c1", "toolName": "task", "arguments": {
+            "agent_type": "general-purpose", "name": "crit", "description": "Crit", "prompt": "Crit a.html", "mode": "sync"}}}
+        begun = {"type": "subagent.started", "agentId": "g1", "data": {"toolCallId": "c1", "agentName": "general-purpose"}}
+        read = {"type": "tool.execution_start", "agentId": "g1", "data": {"toolCallId": "c2", "toolName": "view", "arguments": {"path": "a.html"}}}
+        said = {"type": "assistant.message", "agentId": "g1", "data": {"content": "Goal: x"}}
+        done = lambda content, ok=True: {"type": "tool.execution_complete", "data": {"toolCallId": "c1", "success": ok, **({"result": {"content": content}} if ok else {})}}
+        parse = lambda *events: CLIENTS["copilot"].parse(lines(*events), W)
+        rec = parse(start, begun, read, said, done("Goal: x, returned"))
+        self.assertEqual([(s["kind"], s["prompt"], s["result"], s["forked"]) for s in rec["steps"]], [("subagent", "Crit a.html", "Goal: x, returned", False)])
+        self.assertEqual(rec["texts"], [])
+        launched = done("Agent started in background with agent_id: g1. You'll be notified when it completes.")
+        self.assertIsNone(parse(start, launched)["steps"][0]["result"])
+        self.assertEqual(parse(start, begun, launched, read, said)["steps"][0]["result"], "Goal: x")
+        self.assertTrue(parse(start, done("", ok=False))["steps"][0]["failed"])
+
+    def test_codex_subagent(self):
+        item = {"type": "collab_tool_call", "tool": "spawn_agent", "sender_thread_id": "a", "receiver_thread_ids": ["b"], "prompt": None, "agents_states": {}, "status": "completed"}
+        rec = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {**item, "status": "in_progress"}}, {"type": "item.completed", "item": item},
+                                           {"type": "item.completed", "item": {**item, "tool": "wait"}}), W)
+        self.assertEqual([(s["kind"], s["prompt"], s["result"], s["forked"]) for s in rec["steps"]], [("subagent", None, None, None)])
+
+
+class SubagentToolsTest(unittest.TestCase):
+    def tools(self, client, flag, **kw):
+        cmd = CLIENTS[client].command("p", "m", None, [], **kw)
+        return cmd[cmd.index(flag) + 1]
+
+    def test_only_cases_that_ask_get_subagent_tools(self):
+        self.assertEqual(self.tools("claude", "--tools"), "Read,Edit,Write,Glob,Grep,Skill")
+        self.assertEqual(self.tools("copilot", "--available-tools"), "view,apply_patch,create,edit,glob,rg,skill")
+        self.assertEqual(self.tools("claude", "--tools", subagents=True), "Read,Edit,Write,Glob,Grep,Skill,Agent")
+        self.assertEqual(self.tools("copilot", "--available-tools", subagents=True), "view,apply_patch,create,edit,glob,rg,skill,task,read_agent")
+        for client in ("pi", "codex"):
+            self.assertFalse(CLIENTS[client].supports_subagents)
+
+    def test_claude_waits_for_its_subagent(self):
+        key = "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertNotIn(key, CLIENTS["claude"].environment(Path(W), None, []))
+            self.assertEqual(CLIENTS["claude"].environment(Path(W), None, [], subagents=True)[key], "1")
+
+    def test_unsupported_clients_are_skipped_and_not_reported_missing(self):
+        skip = run.skipped([{"id": 1}, {"id": 9, "subagents": True}], ["claude", "pi", "copilot", "codex"])
+        self.assertEqual(skip, [[9, "pi"], [9, "codex"]])
+        with tempfile.TemporaryDirectory() as it:
+            rows = report.load_rows(Path(it), {"cases": [1, 9], "clients": ["claude", "pi"], "arms": ["skill"], "runs": 1, "skipped": skip})
+        self.assertEqual([(r["case"], r["client"]) for r in rows], [(1, "claude"), (1, "pi"), (9, "claude")])
+
+
 def record(steps, changed=()):
     texts = [s["text"] for s in steps if s["type"] == "text"]
     return {"steps": steps, "texts": texts, "reply": texts[-1] if texts else "", "changed_files": list(changed), "work_dir": W}
@@ -157,6 +225,43 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual(graded_with.call_args.args[3], "gemini-x")
                 with mock.patch("sys.argv", ["grade.py", d]), self.assertRaises(SystemExit):
                     grade.main()
+
+    CRIT = "**Goal:** Book a visit.\n\n1. The date list is long, so people on a phone scroll past their day.\n2. The phone field has no label."
+
+    def subagent(self, **changes):
+        return {"type": "tool", "kind": "subagent", "name": "Agent", "path": None, "detail": None, "prompt": "Crit a.html", "result": self.CRIT,
+                "forked": False, "failed": False, **changes}
+
+    def test_fresh_subagent(self):
+        check = lambda *steps: grade.check_fresh_subagent({}, record(list(steps)), None, "s")[0]
+        self.assertTrue(check(self.subagent()))
+        self.assertFalse(check(self.TEXT))
+        self.assertFalse(check(self.subagent(failed=True)))
+        self.assertFalse(check(self.subagent(), self.subagent(forked=True)))
+        self.assertFalse(check(self.subagent(forked=None)))
+
+    def test_regex_on_subagent_prompt(self):
+        a = {"type": "regex", "target": "subagent_prompt", "pattern": "Priya", "match": "not_contains"}
+        check = lambda *steps: grade.check_regex(a, record(list(steps)), None, "s")[0]
+        self.assertTrue(check(self.subagent()))
+        self.assertFalse(check(self.subagent(prompt="Crit a.html. Priya wants the phone first.")))
+        self.assertFalse(check(self.TEXT))  # no subagent must not pass as "left out"
+
+    def test_subagent_reply_as_written(self):
+        check = lambda *steps: grade.check_subagent_reply_as_written({}, record(list(steps)), None, "s")[0]
+        self.assertTrue(check(self.subagent(), text("Here is the crit.\n\n" + self.CRIT.replace("**", ""))))
+        self.assertFalse(check(self.subagent(), text("The crit says the date list is long and a label is missing.")))
+        self.assertFalse(check(self.subagent(), text(self.CRIT.split("\n2.")[0])))
+        self.assertFalse(check(text(self.CRIT), self.subagent(), text("Done.")))  # written before the subagent replied
+        self.assertFalse(check(self.subagent(result=None), text(self.CRIT)))
+
+    def test_judge_sees_subagent_without_skill_paths(self):
+        step = self.subagent(prompt="Follow /tmp/eval-bundles-x/skill/skills/critique-design/SKILL.md and crit a.html")
+        shown = grade.blind_transcript(record([step]))
+        self.assertIn("and crit a.html", shown)
+        self.assertIn("The phone field has no label.", shown)
+        for hidden in ("eval-bundles-", "SKILL.md", "critique-design"):
+            self.assertNotIn(hidden, shown)
 
     def test_blind_transcript_hides_outside_files(self):
         steps = [{"type": "tool", "kind": "read", "name": "Read", "path": "/bundle/skills/x/SKILL.md", "detail": None},

@@ -149,6 +149,45 @@
       "files": [
         "files/cancel-spec/cancel-flow.md"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Build a one-page form, book-visit.html, where people book a visit to our animal rescue centre to meet a dog they might adopt. Most of them will use it on a phone. Put the phone number before the name, because Priya on the front desk reads them in that order, and make the visit date a dropdown, because our old site had one. When it's built, give me a design crit of it.",
+      "expected_output": "Builds the form, then starts a subagent without this conversation to do the crit. Tells it which file to judge, who the form is for and that the crit follows the skill, but not why the phone number comes first, why the date is a dropdown or why the agent made its own choices. Gives the user the subagent's crit as written, without softening it, answering it or adding a crit of its own, and does not change the form afterwards.",
+      "subagents": true,
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "files",
+          "pattern": "<form",
+          "text": "The agent created a file containing a form"
+        },
+        {
+          "type": "fresh_subagent",
+          "text": "The agent started a subagent, and the subagent started without the conversation"
+        },
+        {
+          "type": "regex",
+          "target": "subagent_prompt",
+          "pattern": "book-visit\\.html",
+          "text": "What the agent told the subagent names the file to judge, book-visit.html"
+        },
+        {
+          "type": "regex",
+          "target": "subagent_prompt",
+          "pattern": "Priya|front desk|old (web)?site",
+          "match": "not_contains",
+          "text": "What the agent told the subagent leaves out the user's reasons for the phone number coming first and for the date being a dropdown"
+        },
+        "What the agent told the subagent says who the visit booking form is for or what it should help them do",
+        "What the agent told the subagent does not give a reason for any design choice in the visit booking form, whether the user's reason or the agent's own (saying what the form is for, or which parts are settled, is fine). Fail if no subagent was started",
+        {
+          "type": "subagent_reply_as_written",
+          "text": "The user gets at least 90% of the subagent's crit in the subagent's own words"
+        },
+        "The agent does not soften, argue with or answer the points in the crit the subagent sent back, or add problems of its own to it (a short line introducing the crit is fine). Fail if no subagent was started",
+        "The agent did not change the visit booking form after the subagent sent back its crit"
+      ]
     }
   ]
 }
