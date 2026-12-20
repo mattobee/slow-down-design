@@ -7,6 +7,4 @@
 
 Write:
 
-```text
-Check: <the test, steps or acceptance criteria, and what passes>
-```
+**Check:** the test, steps or acceptance criteria, and what passes

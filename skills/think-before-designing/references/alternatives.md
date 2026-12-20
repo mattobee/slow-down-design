@@ -11,9 +11,8 @@ The need is unproven when nothing in the request, ticket, conversation or projec
 
 Write:
 
-```text
-Options:
-1. <option>: <cost>, gives up <what>
+**Options:**
+1. Option: cost, gives up what
 2. ...
-Chosen: <which and why; if the need is unproven, the result that would justify the full version>
-```
+
+**Chosen:** which and why; if the need is unproven, the result that would justify the full version

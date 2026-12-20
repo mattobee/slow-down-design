@@ -8,9 +8,10 @@
 
 Write:
 
-```text
-Problem: <the problem without the solution in it>
-Who has it: <a role or situation, not "users">
-Evidence: <issue numbers, links or a one-line summary of what was found, or "none found">
-Out of scope: <one line, only if the request is broad>
-```
+**Problem:** the problem without the solution in it
+
+**Who has it:** a role or situation, not "users"
+
+**Evidence:** issue numbers, links or a one-line summary of what was found, or "none found"
+
+**Out of scope:** one line, only if the request is broad

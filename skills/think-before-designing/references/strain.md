@@ -11,7 +11,5 @@ Handle only what can happen here.
 
 Write:
 
-```text
-Failure states:
-- <state>: <behaviour>
-```
+**Failure states:**
+- State: behaviour
