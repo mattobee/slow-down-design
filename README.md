@@ -9,9 +9,9 @@ Agent skills to help you slow down and think. They follow the [Agent Skills](htt
 
 ## Skills
 
-- [think-before-designing](skills/think-before-designing): before designing something new (in a plan, spec or code), picks which of seven angles apply: the problem and who has it, what already exists, other ways to solve it, how it fails, who can't use it, how it could be misused, and what success looks like.
+- [think-before-designing](skills/think-before-designing): before making something new, checks the angles that apply: the problem, what exists, alternatives, failure, accessibility, misuse and success.
 - [report-silent-decisions](skills/report-silent-decisions): lists the decisions the agent made without asking you, ranked by what they'll cost to change later.
-- [critique-design](skills/critique-design): on request, crits a design, screen, flow or spec against who it's for and what it should help them do: what works, what gets in the way, and what only testing could tell you. Changes nothing.
+- [critique-design](skills/critique-design): on request, crits a design, flow or spec against who it's for and what they're trying to do. Changes nothing.
 
 ## Install
 
