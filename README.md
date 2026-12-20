@@ -62,6 +62,14 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
+### OpenCode
+
+```bash
+opencode plugin add github:mattobee/slow-down-design#main
+```
+
+Requires OpenCode V2.
+
 ### Pi
 
 ```bash
@@ -74,7 +82,7 @@ Or from GitHub: `pi install git:github.com/mattobee/slow-down-design`.
 
 Any [compatible client](https://agent-plugins.org/compatible-clients) can install this repo from `https://github.com/mattobee/slow-down-design`. Setup docs: [Cursor](https://cursor.com/docs/plugins), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Kiro](https://kiro.dev/docs/powers/).
 
-### Other agents (OpenCode, Windsurf and more)
+### Other agents (Windsurf and more)
 
 Use the [skills CLI](https://skills.sh) to install the skills only:
 
@@ -92,6 +100,6 @@ Run `/slow-design wait` to make the agent wait every time. Before designing some
 
 Support varies by client:
 
-- Pi and Claude Code remind the agent on every prompt. Pi shows wait mode in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
+- OpenCode, Pi and Claude Code remind the agent on every prompt. OpenCode shows wait mode in its footer and Pi in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
 - GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
 - Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.
