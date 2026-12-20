@@ -22,7 +22,7 @@
     "skills/*/references/*.md"
   ],
   "scripts": {
-    "test": "node --test dev.pi/extension.test.js"
+    "test": "node --test dev.pi/extension.test.js scripts/slow-design-mode.test.js"
   },
   "pi": {
     "extensions": [

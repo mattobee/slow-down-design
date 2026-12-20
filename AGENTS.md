@@ -14,7 +14,8 @@ Slow Down Design is a collection of agent skills, packaged as a plugin that inst
 - `dev.pi/`: the Pi extension for `/slow-design wait|auto`, with its tests. Run them with `npm test`.
 - `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
 - `evals/`: each skill's evals in `evals/<skill-name>/`, kept out of `skills/` so they are not installed with the skills, and the harness that runs them against several agent clients. See `evals/README.md`.
-- `scripts/slow-design-mode.sh`: the `/slow-design wait|auto` hook, shared by Claude Code and Codex.
+- `scripts/slow-design-mode.sh`: the `/slow-design wait|auto` hook, shared by Claude Code and Codex. `npm test` covers it too.
+- `scripts/slow-design-statusline.sh`: prints `[SLOW DESIGN]` for Claude Code's status line while the session is set to wait.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
 
 ## Skills
@@ -67,8 +68,8 @@ curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-
 # Every manifest has the release version
 python3 scripts/check-versions.py
 
-# The Pi extension tests pass
-npm test --silent >/dev/null 2>&1 || echo "Pi extension tests failed"
+# The Pi extension and slow design script tests pass
+npm test --silent >/dev/null 2>&1 || echo "Pi extension or slow design script tests failed"
 
 # The eval harness tests pass
 python3 -m unittest discover evals/harness >/dev/null 2>&1 || echo "eval harness tests failed"
