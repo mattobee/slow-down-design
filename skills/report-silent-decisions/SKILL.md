@@ -33,7 +33,11 @@ Always list a choice that removed a keyboard path, an error announcement, a labe
 
 ## Output
 
-Write one list, highest cost first, not grouped by theme. Give each choice one line with the choice, the alternative, and what reversing it would touch later. For example: "Anyone with the link can open a report, instead of only the team. Restricting it later breaks links people have already shared."
+Write one list, highest cost first, not grouped by theme. Give each choice one line in this structure:
+
+`Chose [decision] over [alternative] because [assumption, source, or that nothing specified it]. Reversing it later [what or who it affects].`
+
+For example: "Chose link-based access for reports over team-only access because nothing said reports are private. Reversing it later breaks links people have already shared."
 
 Put related items in one line, such as several things left out of the same flow. Omissions go in the list, not in a separate note. Report only: change nothing.
 
