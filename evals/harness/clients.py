@@ -269,9 +269,110 @@ class Codex(Client):
         return finish(steps, None, usage, error)  # the stream does not name the model, so reports use the requested one
 
 
+class Goose(Client):
+    name = "goose"
+    default_model = "default"  # Goose's configured model; its event stream records the model used
+    KINDS = {"write": "write", "edit": "write", "tree": "search", "load_skill": "skill"}
+
+    def command(self, prompt, model, bundle, skills, subagents=False):
+        cmd = ["goose", "run", "--no-session", "--no-profile", "--output-format", "stream-json",
+               "--with-builtin", "developer,summon" if subagents else "developer"]
+        if model != "default":
+            cmd += ["--model", model]
+        return cmd + [f"--text={prompt}"]
+
+    def environment(self, home, bundle, skills, subagents=False):
+        env = super().environment(home, bundle, skills)
+        src = (Path(os.environ["GOOSE_PATH_ROOT"]) / "config" if os.environ.get("GOOSE_PATH_ROOT")
+               else Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "goose")
+        cfg = home / "config"
+        cfg.mkdir(parents=True, exist_ok=True)
+        # Goose reads its provider config and file-backed secrets from GOOSE_PATH_ROOT/config; run.py deletes home afterwards
+        for name in ("config.yaml", "secrets.yaml"):
+            if (src / name).is_file():
+                shutil.copyfile(src / name, cfg / name)
+        if bundle:
+            shutil.copytree(bundle, home / ".agents" / "plugins" / "slow-design")
+        env.update(HOME=str(home), GOOSE_PATH_ROOT=str(home), GOOSE_MODE="auto",
+                   GOOSE_DISABLE_SESSION_NAMING="1", GOOSE_TELEMETRY_ENABLED="false")
+        return env
+
+    def parse(self, lines, cwd):
+        steps, model, complete, error, started = [], None, {}, None, {}
+        buf, text_msg = [], None
+
+        def flush():
+            nonlocal text_msg
+            joined = "".join(buf)
+            buf.clear()
+            text_msg = None
+            if joined.strip():
+                steps.append(text_step(joined))
+
+        for event in map(json.loads, lines):
+            etype = event.get("type")
+            if etype == "message":
+                msg = event.get("message") or {}
+                role = msg.get("role")
+                msg_id = msg.get("id")
+                inference = (msg.get("metadata") or {}).get("inference") or {}
+                if inference.get("requestedModel"):
+                    model = inference["requestedModel"]
+                if role != "assistant" or (buf and msg_id != text_msg):
+                    flush()
+                for block in msg.get("content") or []:
+                    btype = block.get("type")
+                    if role == "assistant" and btype == "text":
+                        buf.append(block.get("text") or "")
+                        text_msg = msg_id
+                    elif role == "assistant" and btype == "toolRequest":
+                        flush()
+                        val = (block.get("toolCall") or {}).get("value") or {}
+                        name = val.get("name")
+                        if not name:
+                            continue
+                        args = val.get("arguments") or {}
+                        if name == "delegate":
+                            # Goose can start subagents, but its stream-json output omits what the subagent sent back
+                            step = subagent_step(name, args.get("source"), args.get("instructions"), bool(args.get("resume")))
+                            started[block.get("id")] = step
+                            steps.append(step)
+                        elif name == "shell":
+                            command = args.get("command") or ""
+                            paths = re.findall(r"[\w./~-]+\.\w+", command)
+                            kind = "write" if SHELL_WRITE.search(command) else "read" if paths else "shell"
+                            steps.append(tool_step(kind, "shell", resolve(paths[-1], cwd) if paths else None, command))
+                        elif name == "read_image":
+                            src = args.get("source")
+                            path = None if (src and src.startswith(("http://", "https://"))) else resolve(src, cwd)
+                            steps.append(tool_step("read", name, path, src if path is None else None))
+                        else:
+                            detail = args.get("name") if name == "load_skill" else None
+                            steps.append(tool_step(self.KINDS.get(name, "other"), name, resolve(args.get("path"), cwd), detail))
+                    elif role == "assistant" and btype == "error":
+                        error = error or block.get("message") or "error"
+                    elif role == "user" and btype == "toolResponse":
+                        step = started.get(block.get("id"))
+                        if step:
+                            tr = block.get("toolResult") or {}
+                            if tr.get("status") == "error" or (tr.get("value") or {}).get("isError"):
+                                step["failed"] = True
+            elif etype == "error":
+                flush()
+                error = event.get("error") or event.get("message") or json.dumps(event)[:300]
+            elif etype == "complete":
+                flush()
+                complete = event
+        flush()
+        usage = {"tokens_in": complete.get("input_tokens") or 0, "tokens_out": complete.get("output_tokens") or 0, "cost_usd": complete.get("cost_usd")}
+        if not complete and not error:
+            error = "no complete event"
+        return finish(steps, model, usage, error)
+
+
 def finish(steps, model, usage, error, reply=None):
     texts = [s["text"] for s in steps if s["type"] == "text"]
     return {"model": model, "steps": steps, "reply": reply if reply is not None else (texts[-1] if texts else ""), "texts": texts, "usage": usage, "error": error}
 
 
-CLIENTS = {c.name: c() for c in (ClaudeCode, Pi, Copilot, Codex)}
+CLIENTS = {c.name: c() for c in (ClaudeCode, Pi, Copilot, Codex, Goose)}

@@ -167,7 +167,7 @@ def next_iteration(root):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("skill")
-    ap.add_argument("--clients", default="claude,pi,copilot,codex")
+    ap.add_argument("--clients", default="claude,pi,copilot,codex,goose")
     ap.add_argument("--arms", default="none,skill")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--cases", help="comma-separated eval ids (default: all)")
