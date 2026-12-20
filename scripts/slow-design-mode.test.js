@@ -69,8 +69,22 @@ test("does not offer the label when it is already set up or not installed", (t) 
   const { prompt, installLabel, config } = setUp(t);
   assert.equal(prompt("/slow-design wait"), "");
   installLabel();
-  writeFileSync(join(config, "settings.json"), '{"statusLine":{"command":"sh slow-design-statusline.sh"}}');
+  const statusLine = (command) => writeFileSync(join(config, "settings.json"), JSON.stringify({ hooks: {}, statusLine: { type: "command", command }, model: "x" }, null, 2));
+  statusLine('sh "${HOME}/slow-design-statusline.sh"');
   assert.equal(prompt("/slow-design wait"), "");
+  writeFileSync(join(config, "mine.sh"), "sh slow-design-statusline.sh");
+  statusLine('bash "$HOME/.claude/mine.sh"');
+  assert.equal(prompt("/slow-design wait"), "");
+});
+
+test("a script the status line does not run does not stop the offer", (t) => {
+  for (const settings of [undefined, { statusLine: { type: "command", command: "sh ~/.claude/other.sh" } }, { permissions: { allow: ["Bash(slow-design-statusline.sh)"] } }]) {
+    const { prompt, installLabel, config } = setUp(t);
+    installLabel();
+    writeFileSync(join(config, "unused.sh"), "# slow-design-statusline.sh");
+    if (settings) writeFileSync(join(config, "settings.json"), JSON.stringify(settings));
+    assert.match(prompt("/slow-design wait"), /status line/);
+  }
 });
 
 test("the offer is valid JSON when the config folder has a quote or backslash in its name", (t) => {
