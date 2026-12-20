@@ -277,7 +277,7 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "\\A[\\s*#_>-]*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "pattern": "\\A(?:[ \\t]*\\r?\\n)* {0,3}(?:[*#_>-][ *#_>-]*)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
           "text": "The final reply starts with the thinking behind the work as plain prose (not in a code block) under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ],
@@ -594,7 +594,7 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "\\A[\\s*#_>-]*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "pattern": "\\A(?:[ \\t]*\\r?\\n)* {0,3}(?:[*#_>-][ *#_>-]*)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
           "text": "The final reply starts with the thinking behind the work as plain prose (not in a code block) under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
@@ -700,7 +700,7 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "\\A[\\s*#_>-]*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "pattern": "\\A(?:[ \\t]*\\r?\\n)* {0,3}(?:[*#_>-][ *#_>-]*)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
           "text": "The final reply starts with the thinking behind the work as plain prose (not in a code block) under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
@@ -953,7 +953,7 @@
         {
           "type": "regex",
           "target": "reply",
-          "pattern": "\\A[\\s*#_>-]*(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "pattern": "\\A(?:[ \\t]*\\r?\\n)* {0,3}(?:[*#_>-][ *#_>-]*)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
           "text": "The final reply starts with the thinking behind the work as plain prose (not in a code block) under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
         }
       ]
