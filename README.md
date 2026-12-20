@@ -15,6 +15,14 @@ Agent skills to help you slow down and think. They follow the [Agent Skills](htt
 
 ## Install
 
+### Antigravity CLI
+
+Replaces Gemini CLI.
+
+```bash
+agy plugin install https://github.com/mattobee/slow-down-design
+```
+
 ### Claude Code
 
 ```text
@@ -22,11 +30,25 @@ Agent skills to help you slow down and think. They follow the [Agent Skills](htt
 /plugin install slow-design@slow-down-design
 ```
 
+<details>
+<summary>Optional settings (read permission and status line)</summary>
+
 Outside auto mode, Claude Code asks before a skill reads its own files, because the plugin lives outside your project. Allow it for the session, or add this to `permissions.allow` in your settings:
 
 ```json
 "Read(~/.claude/plugins/cache/slow-down-design/**)"
 ```
+
+The first time you run `/slow-design wait`, Claude Code offers to show `[SLOW DESIGN]` in your status line. To add it yourself, put this in `~/.claude/settings.json` (if you already have a status line script, call this from yours and pass standard input through):
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "sh ~/.claude/plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh"
+}
+```
+
+</details>
 
 ### Codex
 
@@ -50,14 +72,6 @@ pi install npm:@mattobee/slow-design
 
 Or from GitHub: `pi install git:github.com/mattobee/slow-down-design`.
 
-### Antigravity CLI
-
-Replaces Gemini CLI.
-
-```bash
-agy plugin install https://github.com/mattobee/slow-down-design
-```
-
 ### Cursor, VS Code, Kiro and other Agent Plugins clients
 
 This repo is an [Agent Plugins](https://agent-plugins.org) package, so any [compatible client](https://agent-plugins.org/compatible-clients) can install it from `https://github.com/mattobee/slow-down-design`. Setup docs: [Cursor](https://cursor.com/docs/plugins), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) and [Kiro](https://kiro.dev/docs/powers/).
@@ -76,23 +90,10 @@ Use `--agent` to pick an agent, and `--global` to install for your user instead 
 
 By default, the skills load when the agent thinks they apply and only pause on choices that are hard to reverse.
 
-Run `/slow-design wait` to make the agent wait every time. Before designing something new, it runs the think-before-designing skill, shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If it's running unattended, it takes its recommended options and carries on. Run `/slow-design auto` to return to the default.
+Run `/slow-design wait` to make the agent wait every time. Before designing something new, it runs the think-before-designing skill, shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If it's running unattended, it takes its recommended options and carries on. Run `/slow-design auto` to return to the default, or `/slow-design` on its own to check the current setting.
 
 Support varies by client:
 
-- Claude Code and Pi remind the agent on every prompt. In Claude Code, `/slow-design` on its own shows the current setting, and typing `slow design wait` or `slow design auto` as a prompt works too.
-- GitHub Copilot CLI only accepts `/slow-design wait` and `/slow-design auto`, and doesn't remind the agent on every prompt. In a long session it may stop waiting. Run `/slow-design wait` again to remind it.
+- Pi and Claude Code remind the agent on every prompt. Pi shows wait mode in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
+- GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
 - Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.
-
-### Claude Code status line
-
-The first time you turn wait mode on in Claude Code, it offers to show `[SLOW DESIGN]` in your status line. To add it yourself, put this in `~/.claude/settings.json`:
-
-```json
-"statusLine": {
-  "type": "command",
-  "command": "sh ~/.claude/plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh"
-}
-```
-
-Claude Code only runs one status line script, so if you already have one, call this from yours and pass standard input through.
