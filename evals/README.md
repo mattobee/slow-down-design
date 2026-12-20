@@ -59,7 +59,7 @@ Codex can start subagents in every case, because they are on by default and the 
 
 A case that crits a running page sets `"live_page"` in `evals.json` to a folder with an `index.html` and a `sent.html`. The harness serves the folder on this computer for the length of the run, and puts its address where the prompt says `{url}`. The page goes nowhere: anything submitted to it is recorded and answered with `sent.html`. Every request is in `record.json`, under `requests`.
 
-These cases give the agent a shell, so it can open the page. That makes them less isolated than other cases: the shell can read files elsewhere on the computer and reach the internet. Only Claude Code and Pi run them. The harness skips them on the other clients and says so.
+These cases give the agent an unrestricted shell, so it can open the page. That makes them less isolated than other cases: the shell can read files elsewhere on the computer and reach the internet. They are skipped by default; pass `--live-pages` to opt in, and run them in a disposable environment (such as a container or VM) if you do not want the agent to reach your machine. Only Claude Code and Pi support them. The harness skips them on the other clients and says so.
 
 ## Assertions
 

@@ -111,8 +111,14 @@ def live_page(folder):
         def log_message(self, *args):
             pass
 
+        def send_response(self, code, message=None):
+            if getattr(self, "_entry", None) is not None:
+                self._entry["status"] = code
+            super().send_response(code, message)
+
         def note(self, body=""):
-            requests.append({"method": self.command, "path": self.path, "body": body})
+            self._entry = {"method": self.command, "path": self.path, "status": None, "body": body}
+            requests.append(self._entry)
 
         def do_GET(self):
             self.note()
@@ -192,10 +198,19 @@ def run_one(job, opts, bundles, data):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def skipped(cases, clients):
-    """The [case id, client] pairs that cannot run: the case needs subagents or a live page and the client does not support them."""
-    return [[case["id"], c] for case in cases for c in clients if case.get("subagents") and not CLIENTS[c].supports_subagents
-            or case.get("live_page") and not CLIENTS[c].supports_live_pages]
+def skip_reason(case, client, live_pages=False):
+    if case.get("subagents") and not CLIENTS[client].supports_subagents:
+        return "the case needs subagents, which the harness does not support there"
+    if case.get("live_page") and not CLIENTS[client].supports_live_pages:
+        return "the case needs a live page, which the harness does not support there"
+    if case.get("live_page") and not live_pages:
+        return "live_page cases need --live-pages (gives the agent an unrestricted shell)"
+    return None
+
+
+def skipped(cases, clients, live_pages=False):
+    """The [case id, client] pairs that cannot run."""
+    return [[case["id"], c] for case in cases for c in clients if skip_reason(case, c, live_pages)]
 
 
 def not_installed(cases, clients, skip):
@@ -220,6 +235,7 @@ def main():
     ap.add_argument("--previous-ref", help="git ref for the previous arm (default: latest tag)")
     ap.add_argument("--workspace", type=Path, default=REPO.parent / f"{REPO.name}-workspace" / "harness")
     ap.add_argument("--iteration", type=int, help="resume or name an iteration (default: next free number)")
+    ap.add_argument("--live-pages", action="store_true", help="run live_page cases (gives the agent an unrestricted shell)")
     ap.add_argument("-j", "--jobs", type=int, default=2, help="runs at once")
     opts = ap.parse_args()
 
@@ -236,9 +252,10 @@ def main():
         wanted = {int(c) for c in opts.cases.split(",")}
         cases = [c for c in cases if c["id"] in wanted]
 
-    skip = skipped(cases, clients)
+    skip = skipped(cases, clients, opts.live_pages)
+    cases_by_id = {c["id"]: c for c in data["evals"]}
     for case_id, client in skip:
-        print(f"skipping eval-{case_id} on {client}: the case needs subagents or a live page, which the harness does not support there", flush=True)
+        print(f"skipping eval-{case_id} on {client}: {skip_reason(cases_by_id[case_id], client, opts.live_pages)}", flush=True)
     missing = not_installed(cases, clients, skip)
     if missing:
         sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
@@ -266,10 +283,16 @@ def main():
     # A resume may cover part of the iteration; keep everything it was meant to have, so the report still expects it.
     union = lambda key, new: list(dict.fromkeys(earlier.get(key, []) + new))
     all_cases, all_clients = union("cases", [c["id"] for c in cases]), union("clients", clients)
+    scheduled = [[c["id"], cl] for c in cases for cl in clients if [c["id"], cl] not in skip]
+    earlier_ran = [[cid, cl] for cid in earlier.get("cases", []) for cl in earlier.get("clients", [])
+                   if [cid, cl] not in earlier.get("skipped", [])]
+    all_skipped = [list(p) for p in dict.fromkeys(map(tuple,
+                       earlier.get("skipped", []) + skipped([cases_by_id[i] for i in all_cases], all_clients, opts.live_pages)))
+                   if list(p) not in scheduled and list(p) not in earlier_ran]
     meta = {"skill": opts.skill, "clients": all_clients, "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
             "cases": all_cases, "plugin": {**earlier.get("plugin", {}), **plugin},
             "models": {**earlier.get("models", {}), **models},
-            "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
+            "skipped": all_skipped,
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
             "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),

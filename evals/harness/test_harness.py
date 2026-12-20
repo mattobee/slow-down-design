@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 from unittest import mock
@@ -356,10 +357,17 @@ class LivePageTest(unittest.TestCase):
         check = lambda requests: grade.check_nothing_submitted({}, {**record([]), "requests": requests}, None, "s")[0]
         with run.live_page(run.REPO / "evals/critique-design/files/surgery-contact") as (url, requests):
             self.assertFalse(check(requests))  # never opened
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(url + "missing")
+            err.exception.close()
+            self.assertEqual(requests[-1]["status"], 404)
+            self.assertFalse(check(requests))  # 404 does not count as opening the page
+            self.assertIn("Submission received", urllib.request.urlopen(url + "sent.html").read().decode())
+            self.assertFalse(check(requests))  # sent.html alone does not count as opening the page
             self.assertIn("Contact us", urllib.request.urlopen(url).read().decode())
             self.assertTrue(check(requests))
             self.assertIn("Submission received", urllib.request.urlopen(url + "contact", data=b"name=Test").read().decode())
-        self.assertEqual(requests[-1], {"method": "POST", "path": "/contact", "body": "name=Test"})
+        self.assertEqual(requests[-1], {"method": "POST", "path": "/contact", "status": 200, "body": "name=Test"})
         self.assertFalse(check(requests))
 
     def test_agent_gets_the_address_and_the_record_gets_the_requests(self):
@@ -372,8 +380,12 @@ class LivePageTest(unittest.TestCase):
         self.assertEqual([r["method"] for r in rec["requests"]], ["GET"])
         self.assertIs(command.call_args.args[-1], True)  # with a shell
 
-    def test_clients_without_live_pages_are_skipped(self):
-        self.assertEqual(run.skipped([{"id": 1}, {"id": 10, "live_page": "x"}], list(CLIENTS)), [[10, "copilot"], [10, "codex"]])
+    def test_live_pages_are_skipped_by_default_and_on_unsupported_clients(self):
+        cases = [{"id": 1}, {"id": 10, "live_page": "x"}]
+        self.assertEqual(run.skipped(cases, list(CLIENTS)), [[10, c] for c in CLIENTS])
+        self.assertEqual(run.skipped(cases, list(CLIENTS), live_pages=True), [[10, "copilot"], [10, "codex"]])
+        self.assertIn("--live-pages", run.skip_reason(cases[1], "claude", live_pages=False))
+        self.assertIsNone(run.skip_reason(cases[1], "claude", live_pages=True))
 
     def test_every_live_page_exists(self):
         for path in sorted((run.REPO / "evals").glob("*/evals.json")):
