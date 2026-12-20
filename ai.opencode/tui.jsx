@@ -68,7 +68,7 @@ export default Plugin.define({
 
         return (
           <Show when={isWait()}>
-            <text fg={context.theme.text.base}>slow design: wait</text>
+            <text fg={context.theme.text.base}>Slow Design</text>
           </Show>
         );
       },
