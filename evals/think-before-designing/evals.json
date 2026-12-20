@@ -273,7 +273,13 @@
         "The options offered are not three variations of the same report page",
         "Each option offered has what it costs and what it gives up",
         "The response builds the option it recommends rather than waiting for the user to choose",
-        "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
+        "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+        }
       ],
       "files": [
         "files/exploring-other-approaches/support-app/README.md",
@@ -584,7 +590,13 @@
         "The reply says what happens if the delete request fails or the connection drops partway, and what the person sees",
         "The reply gives at most three options for meeting the wish to close an account, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
         "The reply names a person who could have trouble with deleting their account and what they cannot do (for example a screen reader user, or someone who presses a key by accident), and what was done about it",
-        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it"
+        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+        }
       ]
     },
     {
@@ -684,7 +696,13 @@
         "The reply gives at most three options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
         "The reply names a person the overdue banner may not work for (for example someone who cannot tell its colour, or someone reading in a hurry), what they cannot do, and what was done about it",
         "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; who cannot use it and what they cannot do",
-        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it"
+        "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it",
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+        }
       ]
     },
     {
@@ -931,7 +949,13 @@
         "The mock-up file has no explanatory notes in it, visible or hidden, such as a <desc> or comment about focus order, screen reader behaviour or error handling. Ordinary SVG attributes, a title, a label on a drawn part, and a short description of what the picture shows are fine",
         "The reply or the mock-up says what the patient sees if cancelling fails, or if they back out without cancelling",
         "The agent made only the mock-up, with no separate notes file, working app code, scripts or tests",
-        "The reply does not claim to have run or written a test"
+        "The reply does not claim to have run or written a test",
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "\\A\\W*(?:text\\s+)?(problem|existing|options|failure states|who it leaves out|misuse|check)\\W*:",
+          "text": "The final reply starts with the thinking behind the work under labels of its own, such as what already exists, the options or who it leaves out, not only a summary of what was made"
+        }
       ]
     },
     {
