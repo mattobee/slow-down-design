@@ -24,7 +24,18 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 /plugin install slow-design@slow-down-design
 ```
 
-By default the skills load on their own when the agent judges them useful, and only wait for you on choices that are hard to reverse. In Claude Code you can make the agent wait for you every time with `/slow-design wait`. Every prompt then reminds the agent to use the think-before-designing skill when designing something new, show you what it wrote for each angle, and wait for you to agree or change something before it makes anything. If the agent is running without you, it takes its recommended options and carries on instead. Go back to the default with `/slow-design auto`. Typing `slow design wait` or `slow design auto` as a prompt works too.
+By default the skills load on their own when the agent judges them useful, and only wait for you on choices that are hard to reverse. In Claude Code you can make the agent wait for you every time with `/slow-design wait`. Every prompt then reminds the agent to use the think-before-designing skill when designing something new, show you what it wrote for each angle, and wait for you to agree or change something before it makes anything. If the agent is running without you, it takes its recommended options and carries on instead. Go back to the default with `/slow-design auto`. Typing `slow design wait` or `slow design auto` as a prompt works too. Type `/slow-design` on its own to see the current setting.
+
+The first time you set it to wait, Claude offers to show `[SLOW DESIGN]` in your status line whenever it's on. To add it yourself, put this in `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "sh ~/.claude/plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh"
+}
+```
+
+Claude Code has one status line, so if you already have a script for it, call this one from your script and pass on its standard input.
 
 Unless you use auto mode, Claude Code asks before the skill reads its own files, because the plugin is installed outside your project. Choose to allow reading from that folder for the session, or add this to the `permissions.allow` list in your settings so it doesn't ask again:
 

@@ -18,14 +18,30 @@ say() {
   printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "${event:-UserPromptSubmit}" "$1"
 }
 
+# Once per person, the first time they set wait in Claude Code: have Claude offer the status line label.
+# A plugin cannot set a status line itself. The marketplace folder keeps its path when the plugin updates.
+offer=""
+offer_label() {
+  config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  label="$config/plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh"
+  [ -n "$CLAUDE_PLUGIN_DATA" ] && [ -f "$label" ] && [ ! -f "$dir/.label-offered" ] || return 0
+  grep -qs slow-design-statusline "$config/settings.json" "$config"/*.sh && return 0
+  touch "$dir/.label-offered"
+  offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do: when $config/settings.json has no statusLine, add one of type command that runs sh '$label'. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."
+}
+
 # "on" and "off" are the names from before the rename
 case "$prompt" in
   "/slow-design wait" | "/slow-design:slow-design wait" | "/slow-design on" | "/slow-design:slow-design on")
-    mkdir -p "$dir" && touch "$flag"; exit 0 ;;
+    mkdir -p "$dir" && touch "$flag" && offer_label
+    [ -n "$offer" ] && say "$offer"; exit 0 ;;
   "/slow-design auto" | "/slow-design:slow-design auto" | "/slow-design off" | "/slow-design:slow-design off")
     rm -f "$flag"; exit 0 ;;
-  "slow design wait" | "slow design on") mkdir -p "$dir" && touch "$flag"
-    say "The user set slow design to wait. Confirm it in one line and do nothing else."; exit 0 ;;
+  "/slow-design" | "/slow-design:slow-design")
+    mode=auto; [ -f "$flag" ] && mode=wait
+    say "Slow design is currently set to $mode."; exit 0 ;;
+  "slow design wait" | "slow design on") mkdir -p "$dir" && touch "$flag" && offer_label
+    say "The user set slow design to wait. Confirm it in one line and do nothing else.${offer:+ $offer}"; exit 0 ;;
   "slow design auto" | "slow design off") rm -f "$flag"
     say "The user set slow design to auto. Confirm it in one line and do nothing else."; exit 0 ;;
 esac
