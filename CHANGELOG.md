@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.5.0](https://github.com/mattobee/slow-down-design/compare/v0.4.0...v0.5.0) (2026-12-20)
+
+
+### Features
+
+* cover mock-ups and design tools ([#78](https://github.com/mattobee/slow-down-design/issues/78)) ([1a84f48](https://github.com/mattobee/slow-down-design/commit/1a84f48784fd02cbd47603c8bcde2673fb678527))
+* **think-before-designing:** suggest a cheap test first ([#37](https://github.com/mattobee/slow-down-design/issues/37)) ([354e63c](https://github.com/mattobee/slow-down-design/commit/354e63c20fb448dfc73f8ce4f9f0701f01a0ce26))
+
+
+### Bug Fixes
+
+* **think-before-designing:** load after reading files ([#68](https://github.com/mattobee/slow-down-design/issues/68)) ([05f5438](https://github.com/mattobee/slow-down-design/commit/05f5438b1dfd41781633d18eabc33a4c338df14a))
+
+
+### Refinements
+
+* **critique-design:** shorten the skill ([#70](https://github.com/mattobee/slow-down-design/issues/70)) ([7e76a0c](https://github.com/mattobee/slow-down-design/commit/7e76a0c24d44921dfffae5ef0059223f9718687e))
+* **report-silent-decisions:** reword description ([#73](https://github.com/mattobee/slow-down-design/issues/73)) ([e5e6124](https://github.com/mattobee/slow-down-design/commit/e5e6124f775787cd1d16701e4fff44a3f2a3153c))
+* **report-silent-decisions:** shorten it ([#72](https://github.com/mattobee/slow-down-design/issues/72)) ([cdc4693](https://github.com/mattobee/slow-down-design/commit/cdc4693c16a52156afd46a01d1d6f6aaf63e1eab))
+* **think-before-designing:** rename two checks ([#63](https://github.com/mattobee/slow-down-design/issues/63)) ([853fc0d](https://github.com/mattobee/slow-down-design/commit/853fc0d8ae5410d0ba0b4b9e82366dbc77d43c68))
+* **think-before-designing:** shorten it and call the checks angles ([#75](https://github.com/mattobee/slow-down-design/issues/75)) ([d2a3476](https://github.com/mattobee/slow-down-design/commit/d2a3476354daaf1d080b3eae58dd9532fd366f82))
+
 ## [0.4.0](https://github.com/mattobee/slow-down-design/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
