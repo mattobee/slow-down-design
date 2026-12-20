@@ -60,7 +60,9 @@ test("offers the status line label once, the first time slow design is set to wa
     const { prompt, installLabel } = setUp(t);
     installLabel();
     assert.doesNotMatch(prompt("/slow-design auto"), /status line/);
-    assert.match(JSON.parse(prompt(command)).hookSpecificOutput.additionalContext, /status line/);
+    const { additionalContext } = JSON.parse(prompt(command)).hookSpecificOutput;
+    assert.match(additionalContext, /status line/);
+    assert.match(additionalContext, /this project's \.claude\/settings\.local\.json/);
     assert.doesNotMatch(prompt(command, "b-2"), /status line/);
   }
 });

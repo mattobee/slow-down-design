@@ -36,7 +36,7 @@ offer_label() {
     esac
   done
   touch "$dir/.label-offered"
-  offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do: when $config/settings.json has no statusLine, add one of type command that runs this script with sh, quoting its path for the shell: $label. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."
+  offer="After confirming, ask the user one question: would they like [SLOW DESIGN] in their status line while slow design is set to wait? Change nothing unless they say yes. If they do, first look for a statusLine in this project's .claude/settings.local.json and .claude/settings.json (not counting $config/settings.json). If there is one, it takes priority over the user's own: change nothing, and tell them which file sets it and that the label would not show in this project. Otherwise, when $config/settings.json has no statusLine, add one of type command that runs this script with sh, quoting its path for the shell: $label. When it has one, keep what it shows and add the label: call that script from the existing one, or from a small wrapper script, and give every script that reads standard input the same input. Change no other settings."
 }
 
 # "on" and "off" are the names from before the rename
