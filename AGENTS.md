@@ -48,7 +48,7 @@ The version follows [Semantic Versioning](https://semver.org) and is set by the 
 - `feat` bumps the minor version (0.1.0 to 0.2.0).
 - `fix` bumps the patch version (0.1.0 to 0.1.1).
 - A breaking change bumps the major version, or the minor version while the version is below 1.0.0.
-- `skill` bumps the patch version and is listed under "Skills" in the changelog.
+- `refine` bumps the patch version and is listed under "Refinements" in the changelog.
 - Other types do not change the version.
 
 [release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version, the changelog and the version in every manifest. Merging it tags the release and publishes it on GitHub.
@@ -87,8 +87,8 @@ Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 <optional body>
 ```
 
-- Types: `feat`, `fix`, `skill`, `docs`, `refactor`, `test`, `ci`, `chore`.
-- Use `skill` when you change the wording of a skill or its description without adding a feature or fixing a bug, for example `skill(skill-name): shorten it`. Do not use `refactor` or `docs` for this, because they are left out of the changelog.
+- Types: `feat`, `fix`, `refine`, `docs`, `refactor`, `test`, `ci`, `chore`.
+- Use `refine` when you improve the wording or structure of a skill or its description without adding a feature or fixing a bug, for example `refine(skill-name): shorten it`. Do not use `refactor` or `docs` for this, because they are left out of the changelog.
 - Use the skill name as the scope when a change touches one skill, for example `feat(skill-name): add references`.
 - Write the summary in the imperative mood, in lower case, with no full stop, and keep it under about 50 characters.
 - Add a body only when the reason for the change is not obvious from the diff.
