@@ -31,7 +31,7 @@ export function isOn(entries) {
 export default function slowDesign(pi) {
   let on = false;
 
-  const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "slow design: wait" : undefined);
+  const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "Slow Design" : undefined);
   const restore = (ctx) => {
     const sessions = ctx?.sessionManager;
     on = isOn(sessions?.getBranch?.() || sessions?.getEntries?.());

@@ -55,6 +55,20 @@ test("adds the reminder only while set to wait", async () => {
   assert.equal(await pi.handlers.before_agent_start({ systemPrompt: "base" }), undefined);
 });
 
+test("shows the status label only while set to wait", async () => {
+  const pi = fakePi();
+  const calls = [];
+  const ctx = { ui: { setStatus: (key, text) => calls.push([key, text]) } };
+
+  await pi.commands["slow-design"].handler("wait", ctx);
+  await pi.commands["slow-design"].handler("auto", ctx);
+
+  assert.deepEqual(calls, [
+    ["slow-design", "Slow Design"],
+    ["slow-design", undefined],
+  ]);
+});
+
 test("an unknown argument changes nothing", async () => {
   const pi = fakePi();
   await pi.commands["slow-design"].handler("once", {});

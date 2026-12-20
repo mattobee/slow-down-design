@@ -382,7 +382,7 @@ test("tui tracks slot input.sessionID across switches and server.connected, and 
   assert.equal(readFooter(), null);
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a"]);
-  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "slow design: wait" });
+  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "Slow Design" });
 
   // Off-route event updates silently; active-route event shows a toast.
   onModeChanged({ data: { sessionID: "ses-a", mode: "auto" } });
@@ -404,7 +404,7 @@ test("tui tracks slot input.sessionID across switches and server.connected, and 
   setPromptSession("ses-a");
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(fetched, ["ses-a", "ses-b", "ses-a"]);
-  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "slow design: wait" });
+  assert.deepEqual(readFooter(), { tag: "text", fg: "#fff", text: "Slow Design" });
 
   // Missed mode change while disconnected is picked up on server.connected.
   serverModes["ses-a"] = "auto";
