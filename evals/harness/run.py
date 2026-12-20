@@ -111,8 +111,16 @@ def live_page(folder):
         def log_message(self, *args):
             pass
 
+        def handle_one_request(self):
+            self._entry = None
+            super().handle_one_request()
+
         def send_response(self, code, message=None):
-            if getattr(self, "_entry", None) is not None:
+            if getattr(self, "_entry", None) is None:
+                if getattr(self, "command", None):
+                    self._entry = {"method": self.command, "path": getattr(self, "path", ""), "status": code, "body": ""}
+                    requests.append(self._entry)
+            else:
                 self._entry["status"] = code
             super().send_response(code, message)
 
@@ -262,6 +270,11 @@ def main():
 
     root = opts.workspace / opts.skill
     opts.out = root / f"iteration-{opts.iteration or next_iteration(root)}"
+    old = opts.out / "run_meta.json"
+    earlier = json.loads(old.read_text()) if old.exists() else {}
+    missing_cases = [str(cid) for cid in earlier.get("cases", []) if cid not in cases_by_id]
+    if missing_cases:
+        sys.exit(f"{opts.out.name} includes case(s) no longer in evals.json: {', '.join(missing_cases)}. Start a new iteration instead.")
     opts.out.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="eval-bundles-"))
     bundles = {}
@@ -273,8 +286,6 @@ def main():
     # Resuming with a changed plugin would mix two versions in one result.
     plugin = {arm: hashlib.sha256(json.dumps(snapshot(b), sort_keys=True).encode()).hexdigest()[:16] for arm, b in bundles.items()}
     models = {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients}
-    old = opts.out / "run_meta.json"
-    earlier = json.loads(old.read_text()) if old.exists() else {}
     clash = [f"{arm} arm plugin" for arm in plugin if earlier.get("plugin", {}).get(arm, plugin[arm]) != plugin[arm]]
     clash += [f"{c} model" for c in models if earlier.get("models", {}).get(c, models[c]) != models[c]]
     if clash:

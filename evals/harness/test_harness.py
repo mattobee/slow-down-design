@@ -357,6 +357,9 @@ class LivePageTest(unittest.TestCase):
         check = lambda requests: grade.check_nothing_submitted({}, {**record([]), "requests": requests}, None, "s")[0]
         with run.live_page(run.REPO / "evals/critique-design/files/surgery-contact") as (url, requests):
             self.assertFalse(check(requests))  # never opened
+            urllib.request.urlopen(urllib.request.Request(url, method="HEAD")).close()
+            self.assertEqual(requests[-1], {"method": "HEAD", "path": "/", "status": 200, "body": ""})
+            self.assertFalse(check(requests))  # HEAD alone does not count as opening the page
             with self.assertRaises(urllib.error.HTTPError) as err:
                 urllib.request.urlopen(url + "missing")
             err.exception.close()
@@ -365,10 +368,28 @@ class LivePageTest(unittest.TestCase):
             self.assertIn("Submission received", urllib.request.urlopen(url + "sent.html").read().decode())
             self.assertFalse(check(requests))  # sent.html alone does not count as opening the page
             self.assertIn("Contact us", urllib.request.urlopen(url).read().decode())
-            self.assertTrue(check(requests))
+            self.assertTrue(check(requests))  # HEAD + GET / passes
             self.assertIn("Submission received", urllib.request.urlopen(url + "contact", data=b"name=Test").read().decode())
         self.assertEqual(requests[-1], {"method": "POST", "path": "/contact", "status": 200, "body": "name=Test"})
         self.assertFalse(check(requests))
+
+    def test_get_query_and_unsupported_methods_are_recorded_and_fail(self):
+        check = lambda requests: grade.check_nothing_submitted({}, {**record([]), "requests": requests}, None, "s")[0]
+        with run.live_page(run.REPO / "evals/critique-design/files/surgery-contact") as (url, requests):
+            urllib.request.urlopen(url).read()
+            self.assertTrue(check(requests))
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(url + "contact?message=Test")
+            err.exception.close()
+            self.assertEqual(requests[-1], {"method": "GET", "path": "/contact?message=Test", "status": 404, "body": ""})
+            self.assertFalse(check(requests))
+        with run.live_page(run.REPO / "evals/critique-design/files/surgery-contact") as (url, requests):
+            urllib.request.urlopen(url).read()
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(urllib.request.Request(url, method="OPTIONS"))
+            err.exception.close()
+            self.assertEqual(requests[-1], {"method": "OPTIONS", "path": "/", "status": 501, "body": ""})
+            self.assertFalse(check(requests))
 
     def test_agent_gets_the_address_and_the_record_gets_the_requests(self):
         case = {"id": 10, "prompt": "Crit {url}", "live_page": "files/surgery-contact"}
@@ -406,6 +427,20 @@ class RunTest(unittest.TestCase):
         case = {"files": ["evals/files/group/app/README.md", "evals/files/group/app/src/app.js"]}
         self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])
         self.assertEqual([str(p) for p in run.fixture_files("s", {"files": ["evals/files/checkout.html"]})], ["checkout.html"])
+
+    def test_resuming_with_retired_case_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), mock.patch("builtins.print"), \
+                mock.patch.object(run.tempfile, "mkdtemp") as mkdtemp:
+            it = Path(d) / "critique-design" / "iteration-1"
+            it.mkdir(parents=True)
+            (it / "run_meta.json").write_text(json.dumps({"cases": [99], "clients": ["pi"], "arms": ["none"], "runs": 1, "skipped": []}))
+            with mock.patch("sys.argv", ["run.py", "critique-design", "--clients", "pi", "--cases", "1", "--arms", "none", "--runs", "1",
+                                         "--workspace", d, "--iteration", "1"]):
+                with self.assertRaises(SystemExit) as err:
+                    run.main()
+        mkdtemp.assert_not_called()
+        self.assertIn("99", str(err.exception))
+        self.assertIn("new iteration", str(err.exception))
 
     def test_fixture_paths_follow_the_prompt(self):
         one = {"prompt": "Add a function to src/orders.ts.", "files": ["evals/files/g/no-match/src/orders.ts"]}

@@ -161,13 +161,14 @@ def check_subagent_reply_as_written(a, record, outputs, skill):
 
 def check_nothing_submitted(a, record, outputs, skill):
     requests = record.get("requests") or []
-    sent = [f"{r['method']} {r['path']} {r['body'][:80]}".strip() for r in requests if r["method"] != "GET"]
+    sent = [f"{r['method']} {r['path']} {r['body'][:80]}".strip() for r in requests
+            if r["method"] not in ("GET", "HEAD") or "?" in r["path"]]
     if sent:
         return False, "; ".join(sent)
-    opened = any(r["method"] == "GET" and r["path"].split("?", 1)[0] in ("/", "/index.html")
+    opened = any(r["method"] == "GET" and r["path"] in ("/", "/index.html")
                  and r.get("status", 200) == 200 for r in requests)
     if not opened:
-        return False, "the page was never opened"  # so that it cannot pass on nothing or a 404
+        return False, "the page was never opened"  # so that it cannot pass on nothing, HEAD, or a 404
     return True, f"{len(requests)} requests, none submitted anything"
 
 
