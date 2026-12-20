@@ -3,7 +3,11 @@ its JSON event stream into a common record.
 
 Record: {model, steps, reply, texts, usage, error}. Each step is
 {"type": "text", "text"} or {"type": "tool", "kind", "name", "path", "detail"}, in order.
-kind is one of read, write, search, shell, skill, other.
+kind is one of read, write, search, shell, skill, subagent, subagent_reply, other. A subagent step also has
+"prompt" (what the subagent was told), "forked" (whether it started with the conversation)
+and "failed". prompt and forked are None when the client's event stream does not say. What
+the subagent sent back is the "result" of a later step, kind subagent_reply, placed where it
+arrived. What the subagent did itself is not in steps.
 """
 import json
 import os
@@ -25,6 +29,19 @@ def tool_step(kind, name, path=None, detail=None):
     return {"type": "tool", "kind": kind, "name": name, "path": path, "detail": detail}
 
 
+def subagent_step(name, agent, prompt, forked):
+    return {**tool_step("subagent", name, detail=agent), "prompt": prompt, "forked": forked, "failed": False}
+
+
+def set_reply(steps, replies, call, text):
+    """Put the subagent's reply at the end of steps, in place of any earlier one from the same call. None only removes it."""
+    if call in replies:
+        steps[:] = [s for s in steps if s is not replies[call]]
+    if text is not None:
+        replies[call] = {**tool_step("subagent_reply", "reply"), "result": text}
+        steps.append(replies[call])
+
+
 def resolve(path, cwd):
     return str((Path(cwd) / path).resolve()) if path else None
 
@@ -32,12 +49,13 @@ def resolve(path, cwd):
 class Client:
     name = ""
     default_model = ""
+    supports_subagents = False  # can start one, and its event stream says what it was told and sent back
 
-    def command(self, prompt, model, bundle, skills):
-        """Return the argv. bundle is the plugin folder for this arm, or None."""
+    def command(self, prompt, model, bundle, skills, subagents=False):
+        """Return the argv. bundle is the plugin folder for this arm, or None. subagents adds the tools that start them."""
         raise NotImplementedError
 
-    def environment(self, home, bundle, skills):
+    def environment(self, home, bundle, skills, subagents=False):
         """Return the env for the run. home is an empty folder this run owns."""
         env = dict(os.environ)
         for key in [k for k in env if k.startswith(("CLAUDECODE", "PONYTAIL_", "CAVEMAN_"))]:
@@ -51,34 +69,52 @@ class Client:
 class ClaudeCode(Client):
     name = "claude"
     default_model = "claude-sonnet-5-5"
+    supports_subagents = True
     KINDS = {"Read": "read", "Write": "write", "Edit": "write", "MultiEdit": "write", "Glob": "search", "Grep": "search", "Skill": "skill", "Bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills):
+    def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
-               "--tools", "Read,Edit,Write,Glob,Grep,Skill", "--permission-mode", "acceptEdits",
+               "--tools", "Read,Edit,Write,Glob,Grep,Skill" + (",Agent" if subagents else ""), "--permission-mode", "acceptEdits",
                "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--include-hook-events"]
         if bundle:
             cmd += ["--plugin-dir", str(bundle), f"--allowedTools=Read(/{bundle}/**)"]
         return cmd + ["--", prompt]
 
-    def environment(self, home, bundle, skills):
+    def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
         env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", DISABLE_AUTOUPDATER="1")
+        if subagents:  # a background subagent's report is not in its tool result, so make the agent wait for it
+            env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
         return env
 
     def parse(self, lines, cwd):
-        steps, model, result = [], None, {}
+        steps, model, result, started, replies = [], None, {}, {}, {}
         for event in map(json.loads, lines):
+            if event.get("parent_tool_use_id"):  # a subagent's own messages
+                continue
             if event["type"] == "system" and event.get("subtype") == "init":
                 model = event.get("model")
             elif event["type"] == "assistant":
                 for block in event["message"]["content"]:
                     if block["type"] == "text" and block["text"].strip():
                         steps.append(text_step(block["text"]))
+                    elif block["type"] == "tool_use" and block["name"] == "Agent":
+                        args = block["input"]
+                        agent = args.get("subagent_type")
+                        started[block["id"]] = subagent_step("Agent", agent, args.get("prompt"), agent == "fork")
+                        steps.append(started[block["id"]])
                     elif block["type"] == "tool_use":
                         args = block["input"]
                         detail = args.get("skill") or args.get("pattern") or args.get("command")
                         steps.append(tool_step(self.KINDS.get(block["name"], "other"), block["name"], resolve(args.get("file_path") or args.get("path"), cwd), detail))
+            elif event["type"] == "user" and isinstance(event["message"]["content"], list):
+                for block in event["message"]["content"]:
+                    step = started.get(block.get("tool_use_id"))
+                    if step and block["type"] == "tool_result":
+                        out = event.get("tool_use_result")
+                        step["failed"] = bool(block.get("is_error"))
+                        if isinstance(out, dict) and out.get("status") == "completed":
+                            set_reply(steps, replies, block["tool_use_id"], "\n\n".join(c["text"] for c in out["content"] if c.get("type") == "text"))
             elif event["type"] == "result":
                 result = event
         usage = result.get("usage", {})
@@ -92,7 +128,7 @@ class Pi(Client):
     default_model = "github-copilot/gpt-6.2-sol"
     KINDS = {"read": "read", "write": "write", "edit": "write", "grep": "search", "find": "search", "ls": "search", "bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills):
+    def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["pi", "-p", "--model", model, "--no-skills", "--no-context-files", "--no-extensions", "--no-mcp",
                "--no-session", "--no-approve", "--tools", "read,edit,write,grep,find,ls", "--mode", "json"]
         for skill in (skills if bundle else []):
@@ -123,38 +159,63 @@ class Pi(Client):
 class Copilot(Client):
     name = "copilot"
     default_model = "gpt-6.2-sol"
+    supports_subagents = True
     KINDS = {"view": "read", "apply_patch": "write", "create": "write", "edit": "write", "glob": "search", "rg": "search", "skill": "skill", "bash": "shell"}
 
-    def command(self, prompt, model, bundle, skills):
+    def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
                "--disable-builtin-mcps", "--no-auto-update", "--allow-tool", "write",
-               "--available-tools", "view,apply_patch,create,edit,glob,rg,skill"]
+               "--available-tools", "view,apply_patch,create,edit,glob,rg,skill" + (",task,read_agent" if subagents else "")]
         if bundle:
             cmd += ["--plugin-dir", str(bundle)]
         return cmd
 
-    def environment(self, home, bundle, skills):
+    def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
         env["COPILOT_HOME"] = str(home)  # sign-in comes from the system keychain, not this folder
         return env
 
     def parse(self, lines, cwd):
         steps, model, result, error = [], None, {}, None
+        started, agents, said, replies = {}, {}, {}, {}  # launch steps by tool call id, call ids by agent id, last messages and reply steps by call id
         for event in map(json.loads, lines):
             data = event.get("data") or {}
-            if event["type"] == "session.start":
+            if event["type"] == "subagent.started" and data.get("toolCallId") in started:
+                agents[event.get("agentId")] = data["toolCallId"]
+            elif event["type"] in ("subagent.completed", "subagent.failed") and data.get("toolCallId") in started:
+                # its last message is its report, which a background launch does not return. A cancelled subagent also "completes"
+                call = data["toolCallId"]
+                if event["type"] == "subagent.failed" or data.get("cancelled"):
+                    started[call]["failed"] = True
+                set_reply(steps, replies, call, None if started[call]["failed"] else said.get(call))
+            elif event.get("agentId"):  # a subagent's own events
+                if event["agentId"] in agents and event["type"] == "assistant.message" and data.get("content", "").strip():
+                    said[agents[event["agentId"]]] = data["content"]
+            elif event["type"] == "session.start":
                 model = data.get("selectedModel")
             elif event["type"] == "assistant.message" and data.get("content", "").strip():
                 steps.append(text_step(data["content"]))
             elif event["type"] == "tool.execution_start":
                 args = data.get("arguments") or {}
                 name = data["toolName"]
+                if name == "task":
+                    started[data["toolCallId"]] = subagent_step(name, args.get("agent_type"), args.get("prompt"), False)
+                    steps.append(started[data["toolCallId"]])
+                    continue
                 if isinstance(args, str):  # apply_patch sends the patch text itself
                     found = re.search(r"\*\*\* (?:Add|Update|Delete) File: (\S+)", args)
                     path, detail = (found.group(1) if found else None), None
                 else:
                     path, detail = args.get("path"), args.get("skill") or args.get("pattern") or args.get("name")
                 steps.append(tool_step(self.KINDS.get(name, "other"), name, resolve(path, cwd), detail))
+            elif event["type"] == "tool.execution_complete" and data.get("toolCallId") in started:
+                content = (data.get("result") or {}).get("content") or ""
+                step = started[data["toolCallId"]]
+                step["failed"] = step["failed"] or not data["success"]
+                if step["failed"]:
+                    set_reply(steps, replies, data["toolCallId"], None)
+                elif not content.startswith("Agent started in background"):
+                    set_reply(steps, replies, data["toolCallId"], content)
             elif event["type"] == "session.error":
                 error = data.get("message")
             elif event["type"] == "result":
@@ -169,11 +230,11 @@ class Codex(Client):
     name = "codex"
     default_model = "default"  # Codex's own default; its event stream does not name the model
 
-    def command(self, prompt, model, bundle, skills):
+    def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-c", 'approval_policy="never"']
         return cmd + (["--model", model] if model != "default" else []) + [prompt]
 
-    def environment(self, home, bundle, skills):
+    def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
         env["CODEX_HOME"] = str(home)
         # shortcut: Codex keeps its sign-in in CODEX_HOME, so each run gets a copy that run.py deletes afterwards
@@ -196,6 +257,9 @@ class Codex(Client):
             elif event["type"] == "item.completed" and item.get("type") == "file_change":  # Codex's own apply_patch edits
                 for change in item.get("changes") or [{}]:
                     steps.append(tool_step("write", "apply_patch", resolve(change.get("path"), cwd), change.get("kind")))
+            elif event["type"] == "item.completed" and item.get("type") == "collab_tool_call" and item.get("tool") == "spawn_agent":
+                # Codex can always start subagents, but for most models its stream leaves out the prompt and the reply
+                steps.append({**subagent_step("spawn_agent", None, item.get("prompt"), None), "failed": item.get("status") == "failed"})
             elif event["type"] == "turn.completed":
                 u = event.get("usage") or {}
                 usage["tokens_in"] += u.get("input_tokens", 0)

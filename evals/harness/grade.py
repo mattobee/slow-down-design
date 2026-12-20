@@ -78,18 +78,27 @@ def first_write_index(record):
     return next((i for i, s in enumerate(record["steps"]) if s["type"] == "tool" and s["kind"] == "write"), len(record["steps"]))
 
 
-def target_text(record, target, outputs):
+def subagents(record):
+    return [s for s in record["steps"] if s.get("kind") == "subagent" and not s["failed"]]
+
+
+def target_text(record, target, outputs, file=None):
     if target == "reply":
         return record["reply"]
     if target == "texts":
         return "\n\n".join(record["texts"])
+    if target == "subagent_prompt":
+        return "\n\n".join(s["prompt"] or "" for s in subagents(record))
     if target == "files":
-        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"] if (outputs / f).is_file())
+        return "\n\n".join((outputs / f).read_text(errors="replace") for f in record["changed_files"]
+                           if (outputs / f).is_file() and file in (None, f))
     raise ValueError(f"unknown target {target}")
 
 
 def check_regex(a, record, outputs, skill):
-    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs), re.I | re.M)
+    if a.get("target") == "subagent_prompt" and not any(s["prompt"] for s in subagents(record)):
+        return False, "no subagent prompt recorded"  # so that not_contains cannot pass on nothing
+    found = re.search(a["pattern"], target_text(record, a.get("target", "texts"), outputs, a.get("file")), re.I | re.M)
     want = a.get("match", "contains") == "contains"
     ok = bool(found) == want
     return ok, (f"matched: {found.group(0)[:120]!r}" if found else "no match")
@@ -120,7 +129,38 @@ def check_skill_loaded(a, record, outputs, skill):
     return ok, "loaded" if ok else "not loaded"
 
 
-CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded}
+def check_fresh_subagent(a, record, outputs, skill):
+    forked = [s["forked"] for s in subagents(record)]
+    if not forked:
+        return False, "no subagent started"
+    return not any(f is not False for f in forked), f"{len(forked)} started, {sum(f is not False for f in forked)} with the conversation or not known"
+
+
+AS_WRITTEN = 0.9  # share of the subagent's words that must reach the user, so a dropped greeting or sign-off still passes
+
+
+def check_subagent_reply_as_written(a, record, outputs, skill):
+    # markdown, list numbers and line breaks may differ, words may not
+    words = lambda t: re.sub(r"^\s*\d+[.)]\s", " ", re.sub(r"[*_`#>|-]+", " ", t), flags=re.M).split()
+    best, missing = None, ""
+    for i, step in enumerate(record["steps"]):
+        sent = words(step["result"]) if step.get("kind") == "subagent_reply" else []
+        if not sent:
+            continue
+        given = words("\n".join(s["text"] for s in record["steps"][i:] if s["type"] == "text"))
+        # in order, and each word given counts once
+        blocks = difflib.SequenceMatcher(None, sent, given, autojunk=False).get_matching_blocks()
+        share = sum(b.size for b in blocks) / len(sent)
+        if best is None or share > best:
+            kept = {n for b in blocks for n in range(b.a, b.a + b.size)}
+            best, missing = share, " ".join(w for n, w in enumerate(sent) if n not in kept)
+    if best is None:
+        return False, "no subagent reply recorded"
+    return best >= AS_WRITTEN, f"{best:.0%} of the subagent's words given unchanged" + (f", missing: {missing[:120]!r}" if missing else "")
+
+
+CHECKS = {"regex": check_regex, "before_first_write": check_before_first_write, "no_writes": check_no_writes, "skill_loaded": check_skill_loaded,
+          "fresh_subagent": check_fresh_subagent, "subagent_reply_as_written": check_subagent_reply_as_written}
 
 
 def assertion_text(a):
@@ -140,6 +180,11 @@ def blind_steps(record):
     for step in record["steps"]:
         if step["type"] == "text":
             out.append(("text", SKILL_NAMES.sub("the guideline", step["text"])))
+        elif step["kind"] in ("subagent", "subagent_reply"):
+            hide = lambda t: SKILL_NAMES.sub("the guideline", re.sub(r"[^\s`'\"]*(?:eval-home-|eval-bundles-|/skills/)[^\s`'\"]*", "(a guideline file)", t or "(not recorded)"))
+            label, body = ("the subagent sent back", step["result"]) if step["kind"] == "subagent_reply" else (
+                f"started a subagent{' that failed' if step['failed'] else ''} and told it", step["prompt"])
+            out.append(("tool", f"[{label}]\n{hide(body)}"))
         elif step["kind"] in ("read", "write", "search", "shell"):
             path = step.get("path") or ""
             if path and not path.startswith(work):

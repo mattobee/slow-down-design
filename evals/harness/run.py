@@ -116,8 +116,9 @@ def run_one(job, opts, bundles, data):
         bundle = bundles.get(arm)
         skills = sorted(p.name for p in (bundle / "skills").iterdir()) if bundle else []
         model = opts.models.get(client_name, client.default_model)
-        cmd = client.command(prompt, model, bundle, skills)
-        env = client.environment(home, bundle, skills)
+        subagents = bool(case.get("subagents"))
+        cmd = client.command(prompt, model, bundle, skills, subagents)
+        env = client.environment(home, bundle, skills, subagents)
         start = time.monotonic()
         with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err:
             try:
@@ -147,6 +148,17 @@ def run_one(job, opts, bundles, data):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def skipped(cases, clients):
+    """The [case id, client] pairs that cannot run: the case needs subagents and the client does not support them."""
+    return [[case["id"], c] for case in cases for c in clients if case.get("subagents") and not CLIENTS[c].supports_subagents]
+
+
+def not_installed(cases, clients, skip):
+    """The clients that have at least one case to run but whose program is not on PATH."""
+    return [c for c in clients if any([case["id"], c] not in skip for case in cases)
+            and not shutil.which(CLIENTS[c].command("", "m", None, [])[0])]
+
+
 def next_iteration(root):
     taken = [int(p.name.split("-")[1]) for p in root.glob("iteration-*") if p.name.split("-")[1].isdigit()]
     return max(taken, default=0) + 1
@@ -170,9 +182,6 @@ def main():
     unknown = [c for c in clients if c not in CLIENTS] + [a for a in arms if a not in ("none", "skill", "control", "previous")]
     if unknown:
         sys.exit(f"unknown client or arm: {', '.join(unknown)}")
-    missing = [c for c in clients if not shutil.which(CLIENTS[c].command("", "m", None, [])[0])]
-    if missing:
-        sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
     opts.models = dict(m.split("=", 1) for m in opts.model)
     data = load_evals(REPO, opts.skill)
     if "control" in arms and not data.get("control_instruction"):
@@ -181,6 +190,13 @@ def main():
     if opts.cases:
         wanted = {int(c) for c in opts.cases.split(",")}
         cases = [c for c in cases if c["id"] in wanted]
+
+    skip = skipped(cases, clients)
+    for case_id, client in skip:
+        print(f"skipping eval-{case_id} on {client}: the case needs subagents, which the harness does not support there", flush=True)
+    missing = not_installed(cases, clients, skip)
+    if missing:
+        sys.exit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
 
     root = opts.workspace / opts.skill
     opts.out = root / f"iteration-{opts.iteration or next_iteration(root)}"
@@ -204,9 +220,11 @@ def main():
         sys.exit(f"{opts.out.name} was run with a different {', '.join(clash)}. Start a new iteration instead.")
     # A resume may cover part of the iteration; keep everything it was meant to have, so the report still expects it.
     union = lambda key, new: list(dict.fromkeys(earlier.get(key, []) + new))
-    meta = {"skill": opts.skill, "clients": union("clients", clients), "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
-            "cases": union("cases", [c["id"] for c in cases]), "plugin": {**earlier.get("plugin", {}), **plugin},
+    all_cases, all_clients = union("cases", [c["id"] for c in cases]), union("clients", clients)
+    meta = {"skill": opts.skill, "clients": all_clients, "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
+            "cases": all_cases, "plugin": {**earlier.get("plugin", {}), **plugin},
             "models": {**earlier.get("models", {}), **models},
+            "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
             "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),
@@ -219,7 +237,7 @@ def main():
     jobs = []
     for rep in range(1, opts.runs + 1):
         for case in cases:
-            group = [(case, c, a, rep) for c in clients for a in arms]
+            group = [(case, c, a, rep) for c in clients if [case["id"], c] not in skip for a in arms]
             rng.shuffle(group)
             jobs += group
     print(f"{len(jobs)} runs -> {opts.out}", flush=True)

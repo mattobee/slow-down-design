@@ -40,6 +40,21 @@ Each run starts in a new folder outside any git repository, with only the case's
 
 Codex is the least isolated: its shell can still read files elsewhere on the computer.
 
+### Subagents
+
+A case that needs subagents sets `"subagents": true` in `evals.json`. Other cases keep the same tools as before. Only Claude Code and GitHub Copilot CLI run these cases. The harness skips them on the other clients and says so.
+
+| Client | Cases with `"subagents": true` |
+| --- | --- |
+| Claude Code | Run with the `Agent` tool added. The agent waits for its subagent, so the reply is in the record |
+| GitHub Copilot CLI | Run with the `task` and `read_agent` tools added. The subagent may use a different model from the agent |
+| Pi | Skipped: Pi has no built-in way to start a subagent |
+| Codex | Skipped: for most models its event stream leaves out what the subagent was told and what it sent back |
+
+In `record.json`, starting a subagent is a step with the kind `subagent`. It holds what the subagent was told (`prompt`), whether it started with the conversation (`forked`) and whether it `failed` to start or finish. What it sent back is the `result` of a later step with the kind `subagent_reply`, placed where the reply arrived. What the subagent did itself is only in `transcript.jsonl`.
+
+Codex can start subagents in every case, because they are on by default and the harness does not turn them off. So in a case without `"subagents": true`, a Codex agent may still hand work over. The record shows that it did.
+
 ## Assertions
 
 An assertion is a plain string or an object with a `type`:
@@ -49,10 +64,12 @@ An assertion is a plain string or an object with a `type`:
 
 | `type` | Passes when | Fields |
 | --- | --- | --- |
-| `regex` | The pattern is found, or with `"match": "not_contains"`, not found | `pattern`, `target` (`texts`, `reply` or `files`), `match` |
+| `regex` | The pattern is found, or with `"match": "not_contains"`, not found. With the target `subagent_prompt`, it fails if no prompt was recorded | `pattern`, `target` (`texts`, `reply`, `files` or `subagent_prompt`), `match`, `file` (with the target `files`, the only file to look in) |
 | `before_first_write` | The pattern appears in the agent's text before its first file edit | `pattern` |
 | `no_writes` | The agent changed no files and used no file-editing tool | |
 | `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |
+| `fresh_subagent` | The agent started a subagent, and none started with the conversation | |
+| `subagent_reply_as_written` | At least 90% of the words in a subagent's reply reach the user unchanged and in order, ignoring Markdown | |
 
 Give each object a `text` that says what it checks in plain words, for example:
 

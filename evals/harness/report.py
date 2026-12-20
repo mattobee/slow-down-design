@@ -31,6 +31,8 @@ def load_rows(iteration, meta):
     rows = []
     for case in meta["cases"]:
         for client in meta["clients"]:
+            if [case, client] in meta.get("skipped", []):  # the client cannot run this case
+                continue
             for arm in meta["arms"]:
                 for run in range(1, meta["runs"] + 1):
                     d = iteration / f"eval-{case}" / client / arm / f"run-{run}"
