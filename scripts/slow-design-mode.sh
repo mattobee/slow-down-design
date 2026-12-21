@@ -8,7 +8,7 @@
 
 REMINDER="Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead."
 WRITE_GATE_REASON="Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything."
-SILENT_DECISIONS_REMINDER="Files were changed in this session. Before committing or opening a pull request, use the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. Skip it silently if only internal engineering changed or every choice was specified."
+SILENT_DECISIONS_REMINDER="Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified."
 
 # Parse JSON stdin into 11 newline-separated fields (parser + 10 values) so nested tool_input
 # content cannot spoof top-level keys like session_id, tool_name, agent_id or permission_mode.
@@ -162,6 +162,7 @@ parse_json | {
   gate="$dir/$session.gate"
   approved="$dir/$session.approved"
   dirty="$dir/$session.dirty"
+  notified="$dir/$session.dirty-notified"
 
   escape_json() {
     printf '%s' "$1" | tr '[:cntrl:]' ' ' | sed 's/[\\"]/\\&/g'
@@ -236,7 +237,7 @@ parse_json | {
             skill_lc=$(printf '%s' "$skill" | tr 'A-Z' 'a-z')
             case "$skill_lc" in
               report-silent-decisions | *:report-silent-decisions | */report-silent-decisions)
-                rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
+                rm -f "$dirty" "$notified" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
             esac
           fi
           ;;
@@ -245,18 +246,27 @@ parse_json | {
             norm_path=$(printf '%s' "$file_path" | tr '\\' '/' | tr 'A-Z' 'a-z')
             case "$norm_path" in
               skills/report-silent-decisions/skill.md | */skills/report-silent-decisions/skill.md)
-                rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
+                rm -f "$dirty" "$notified" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
             esac
           fi
           ;;
         write | edit | multiedit | notebookedit)
-          was_dirty=0
-          [ -f "$dirty" ] && was_dirty=1
           if (mkdir -p "$dir" && touch "$dirty") 2>/dev/null; then
-            [ "$was_dirty" = "0" ] && [ -z "$agent_id" ] && say "$SILENT_DECISIONS_REMINDER"
+            if [ -z "$agent_id" ] && [ ! -f "$notified" ]; then
+              touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
+              say "$SILENT_DECISIONS_REMINDER"
+            fi
           else
             printf 'slow-design: could not mark dirty (%s)\n' "$dirty" >&2
           fi
+          ;;
+      esac
+    fi
+    if [ -z "$agent_id" ] && [ -f "$dirty" ] && [ ! -f "$notified" ]; then
+      case "$tool_lc" in
+        agent | task)
+          touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
+          say "$SILENT_DECISIONS_REMINDER"
           ;;
       esac
     fi
@@ -340,8 +350,8 @@ parse_json | {
       esac
       ;;
   esac
-  if [ "$is_direct_decisions" = "1" ] && [ -e "$dirty" ]; then
-    rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2
+  if [ "$is_direct_decisions" = "1" ] && { [ -e "$dirty" ] || [ -e "$notified" ]; }; then
+    rm -f "$dirty" "$notified" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2
   fi
   if [ "$is_direct_skill" = "1" ] && [ -f "$flag" ] && [ -z "$agent_id" ] && [ "$perm" != "dontAsk" ]; then
     (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2
@@ -351,6 +361,7 @@ parse_json | {
   notes=""
   [ -f "$flag" ] && notes="$REMINDER"
   if [ -f "$dirty" ] && [ -z "$agent_id" ]; then
+    touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
     notes="${notes:+$notes }$SILENT_DECISIONS_REMINDER"
   fi
   [ -n "$notes" ] && say "$notes"

@@ -11,7 +11,7 @@ export const REMINDER =
 export const WRITE_GATE_REASON =
   "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
 export const SILENT_DECISIONS_REMINDER =
-  "Files were changed in this session. Before committing or opening a pull request, use the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. Skip it silently if only internal engineering changed or every choice was specified.";
+  "Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified.";
 
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
@@ -135,6 +135,10 @@ function storageKey(sessionID) {
   return `session:${sessionID}`;
 }
 
+function dirtyStorageKey(sessionID) {
+  return `dirty:${sessionID}`;
+}
+
 export default Plugin.define({
   id: "slow-design",
   async setup(ctx) {
@@ -151,11 +155,20 @@ export default Plugin.define({
       else await ctx.storage.remove(storageKey(sessionID));
     };
 
+    const isDirty = async (sessionID) => {
+      if (!sessionID) return false;
+      return (await ctx.storage.get(dirtyStorageKey(sessionID))) === true;
+    };
+
+    const setDirty = async (sessionID, next) => {
+      if (!sessionID) return;
+      if (next) await ctx.storage.set(dirtyStorageKey(sessionID), true);
+      else await ctx.storage.remove(dirtyStorageKey(sessionID));
+    };
+
     const queues = new Map();
     const armed = new Set();
     const approved = new Set();
-    // shortcut: dirty state is in memory and resets on server restart
-    const dirty = new Set();
     const parents = new Map();
     const pendingPrompts = new Map();
     const clearPendingDesign = (sessionID) => {
@@ -280,13 +293,13 @@ export default Plugin.define({
             approved.delete(event.sessionID);
             if (mode === "wait" && deliveredDesignSkill) armed.add(event.sessionID);
             else armed.delete(event.sessionID);
-            if (deliveredDecisionsSkill) dirty.delete(event.sessionID);
+            if (deliveredDecisionsSkill) await setDirty(event.sessionID, false);
           }
         }
         if (mode === "wait") {
           event.system.push({ type: "text", text: REMINDER });
         }
-        if (dirty.has(event.sessionID)) {
+        if (await isDirty(event.sessionID)) {
           event.system.push({ type: "text", text: SILENT_DECISIONS_REMINDER });
         }
       }),
@@ -337,9 +350,9 @@ export default Plugin.define({
         const toolName = String(event.tool || "").toLowerCase();
         if (event.status === "completed") {
           if (isDecisionsSkillCall(event.tool, event.input)) {
-            dirty.delete(event.sessionID);
+            await setDirty(event.sessionID, false);
           } else if (WRITE_TOOLS.has(toolName)) {
-            dirty.add(await ownerSessionID(event.sessionID));
+            await setDirty(await ownerSessionID(event.sessionID), true);
           }
         }
         if (!armed.has(event.sessionID) || toolName !== "question") return;
@@ -353,7 +366,6 @@ export default Plugin.define({
     return async () => {
       armed.clear();
       approved.clear();
-      dirty.clear();
       parents.clear();
       pendingPrompts.clear();
       for (const reg of registrations.reverse()) {

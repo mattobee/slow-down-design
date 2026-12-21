@@ -5,7 +5,7 @@ export const REMINDER =
 export const WRITE_GATE_REASON =
   "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
 export const SILENT_DECISIONS_REMINDER =
-  "Files were changed in this session. Before committing or opening a pull request, use the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. Skip it silently if only internal engineering changed or every choice was specified.";
+  "Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified.";
 const ENTRY = "slow-design-mode";
 const DIRTY_ENTRY = "slow-design-dirty";
 const VALUES = ["wait", "auto"];

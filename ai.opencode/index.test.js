@@ -84,8 +84,7 @@ const { createSignal } = await import("solid-js");
 const { default: plugin, REMINDER, WRITE_GATE_REASON, SILENT_DECISIONS_REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
 const { default: tuiPlugin } = await import("./tui.jsx");
 
-function makeCtx() {
-  const store = new Map();
+function makeCtx(store = new Map()) {
   const skills = new Map();
   const commands = {};
   const hooks = {};
@@ -623,4 +622,11 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   // A child loading report-silent-decisions does not clear the parent's dirty flag.
   await after("skill", { id: "report-silent-decisions" }, "completed", "ses-child");
   assert.deepEqual(await getSystem("ses-a"), [SILENT_DECISIONS_REMINDER]);
+
+  // Dirty state survives a plugin/server restart via ctx.storage.
+  const reloaded = makeCtx(env.store);
+  await plugin.setup(reloaded.ctx);
+  const reloadedSystem = [];
+  await reloaded.hooks.context({ sessionID: "ses-a", system: reloadedSystem, messages: [] });
+  assert.deepEqual(reloadedSystem.map((p) => p.text), [SILENT_DECISIONS_REMINDER]);
 });

@@ -429,11 +429,28 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   assert.match(afterSlash, /Slow design is set to wait/);
   assert.doesNotMatch(afterSlash, /Files were changed in this session/);
 
-  // Subagent edits mark the owning session quietly (no reminder to the subagent) and subagent skill loads don't clear it.
+  // Subagent edits mark the owning session quietly (no reminder to the subagent),
+  // subagent skill loads don't clear it, and delegation completion notifies the parent once.
   prompt("/slow-design auto");
   assert.equal(postTool("Write", {}, { agent_id: "sub-1", tool_input: { file_path: "src/child.tsx" } }), "");
   assert.equal(postTool("Skill", {}, { agent_id: "sub-1", tool_input: { skill: "report-silent-decisions" } }), "");
+  const onAgentDone = JSON.parse(postTool("Agent", {}, { tool_input: { prompt: "Edit UI" } })).hookSpecificOutput;
+  assert.equal(onAgentDone.hookEventName, "PostToolUse");
+  assert.match(onAgentDone.additionalContext, /report-silent-decisions/);
+  // A second parent edit or delegation completion does not repeat the same-turn notification.
+  assert.equal(postTool("Edit", {}, { tool_input: { file_path: "src/parent.tsx" } }), "");
+  assert.equal(postTool("Task", {}, { tool_input: { prompt: "More edits" } }), "");
   assert.match(JSON.parse(prompt("Commit")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
+  assert.equal(prompt("Commit"), "");
+
+  // If a parent edits after a subagent edit before delegation notification fired, the parent still gets notified once.
+  assert.equal(postTool("Write", {}, { agent_id: "sub-2", tool_input: { file_path: "src/child2.tsx" } }), "");
+  assert.match(
+    JSON.parse(postTool("Edit", {}, { tool_input: { file_path: "src/parent2.tsx" } })).hookSpecificOutput.additionalContext,
+    /report-silent-decisions/,
+  );
+  assert.equal(postTool("Agent", {}, { tool_input: { prompt: "Done" } }), "");
   assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
   assert.equal(prompt("Commit"), "");
 
