@@ -1,7 +1,7 @@
 {
   "name": "@mattobee/slow-design",
   "version": "0.7.1",
-  "description": "Agent skills to think through a design before building, critique existing work, and list decisions made without asking.",
+  "description": "Agent skills for more thoughtful design: question the idea before building, critique the result, and check what the agent decided.",
   "keywords": [
     "pi-package",
     "opencode-plugin",
