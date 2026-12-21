@@ -16,3 +16,12 @@ Write:
 2. ...
 
 **Chosen:** which and why; if the need is unproven, the result that would justify the full version
+
+## Sketching two options in worktrees
+
+Only create worktrees when the user picks that choice while waiting or explicitly asks to build or sketch two options to try side by side. If the user asked you to wait after the angles, still wait before creating them. Never spin up worktrees unasked or when running unattended; if an unattended run asks only for worktree sketches, stop after the angle blocks and say why instead of editing the main checkout.
+
+- Leave the main checkout untouched. Create two fresh temporary worktrees and branches from `HEAD` (uncommitted changes in the main checkout are not included), using your client's worktree tool or `git worktree add`. If this folder is not a Git repository or creating either worktree fails, remove any empty worktree you just created and say so in one line instead of editing the main checkout.
+- Keep each sketch rough enough to compare the experience (for instance, a wording or default change alongside a new control or screen), and never cut accessibility, security, validation at trust boundaries or error handling that prevents data loss on what gets kept.
+- Tell the user where each sketch lives and how to run or open both side by side (using separate ports if both run a local server), then wait for them to choose.
+- Once they choose, apply or finish the chosen option on their working branch if they want it there, then remove the temporary worktrees and branches that are no longer needed (`git worktree remove` and `git branch -d`, using `-D` only for the discarded sketch or once the chosen one is transferred). Never force-remove a worktree with modified or untracked files, or delete a branch with unmerged work the user did not ask to discard, without asking first.
