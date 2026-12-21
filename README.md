@@ -65,10 +65,10 @@ copilot plugin install slow-design@slow-down-design
 ### OpenCode
 
 ```bash
-opencode plugin add github:mattobee/slow-down-design#main
+opencode plugin add @mattobee/slow-design
 ```
 
-Requires OpenCode V2.
+Requires OpenCode V2. Or from GitHub: `opencode plugin add github:mattobee/slow-down-design#main`.
 
 ### Pi
 
