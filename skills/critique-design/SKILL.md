@@ -31,12 +31,12 @@ A crit judges a design against its goal, so its owner can decide what to change.
 
 ## Output
 
-Write these parts in this order. Use plain prose lines except for Unknowns. Leave out any part except the goal if it would be empty.
+Write these parts in this order: Goal as one plain line, and Strengths, Problems, Unknowns and Questions each as a flat Markdown bullet list (one item per bullet, no code blocks). Leave out any part except the goal if it would be empty. Name elements by what someone sees on screen (visible label, heading or position, not HTML tags, CSS selectors, file names or API routes), even when reading source files.
 
 1. **Goal:** One line: who it is for and what it should help them do. Say whether this came from the user, a named source, or was inferred.
 2. **Strengths:** Up to three things to keep. Name each element and why it serves the goal.
-3. **Problems:** At most about five, and fewer is fine. Put what gets in the person's way most first, and related problems in one line. Each line names the exact element (a field, a button, a step, a line of the spec), the problem, who it affects, what it stops them doing, and briefly how it was found (tried, seen, or read from the source or spec). Do not include the fix, even as a hint: not "use a date picker" but "typing a date into three boxes is slow on a phone".
-4. **Unknowns:** Use a bulleted list, one unknown per bullet. Say what only testing with people, real data or states not shown could settle, and the quickest way to find out.
+3. **Problems:** At most about five, and fewer is fine. Put what gets in the person's way most first, and related problems in one bullet. Each bullet names the element (a field, a button, a step, a line of the spec), the problem, who it affects, what it stops them doing, and briefly how it was found (tried, seen, or read from the source or spec). Do not include the fix, even as a hint: not "use a date picker" but "typing a date into three boxes is slow on a phone".
+4. **Unknowns:** What only testing with people, real data or states not shown could settle, and the quickest way to find out.
 5. **Questions:** Only those whose answer would change the crit.
 
 Always list a missing label, keyboard path, error announcement, validation or way out under "Problems", even if it ranks low. If the design cannot show whether it is there, such as a screenshot or a spec that does not say, put it under "Unknowns".
