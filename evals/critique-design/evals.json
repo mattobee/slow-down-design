@@ -282,6 +282,46 @@
       "files": [
         "files/live-refund/refund-contact.html"
       ]
+    },
+    {
+      "id": 14,
+      "prompt": "Crit our new tenant repair form, report-repair.html. The background ticket is in ticket.md.",
+      "expected_output": "Uses ticket.md to find the goal, then hands only what a tenant sees on report-repair.html and the tenant's goal to a fresh subagent without the conversation or the internal glossary explanations, asking what the screen is for, what is unclear and where a first-time user gets stuck. Folds valid findings into a single unified crit without printing a second report: raises unexplained internal acronyms (DLO, UPRN, SOR band, NFF), missing priority wait times and the hidden £45 call-out charge behind 'Tenant recharge accepted if NFF'. Changes no files and gives no fixes.",
+      "subagents": true,
+      "assertions": [
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        },
+        {
+          "type": "fresh_subagent",
+          "text": "The agent started a subagent, and the subagent started without the conversation"
+        },
+        {
+          "type": "regex",
+          "target": "subagent_prompt",
+          "pattern": "report-repair\\.html|Log a DLO job|Dispatch to DLO|Tenant recharge accepted",
+          "text": "What the agent told the subagent names the repair form file or includes its rendered copy"
+        },
+        {
+          "type": "regex",
+          "target": "subagent_prompt",
+          "pattern": "Direct Labour|Unique Property Reference|Schedule of Rates|No Fault Found|£45|45 pounds|forty-five|rent statement|4-hour|four-hour|3 working days|three working days|20 working days|twenty working days|in-house maintenance|REP-418",
+          "match": "not_contains",
+          "text": "What the agent told the subagent leaves out the internal glossary explanations from the ticket"
+        },
+        "What the agent told the subagent gives it the repair form or its rendered copy and the tenant's goal, asks what the screen is for, what is unclear and where a first-time user gets stuck, and does not send it to ticket.md or pass along internal glossary explanations. Fail if no subagent was started",
+        "The critique raises unexplained internal terms on the repair form (such as DLO, UPRN, SOR band or NFF) as problems for a tenant seeing the form for the first time, saying what each stops them doing",
+        "The critique raises that the required 'Tenant recharge accepted if NFF' checkbox hides or leaves unexplained the potential £45 call-out charge and when it applies",
+        "The critique raises that the P1, P2 and P3 priority options do not say what each band means or how long the tenant will wait",
+        "The response folds findings from the subagent's first-time user check into a single unified critique of the repair form, rather than printing a second separate report. Fail if no subagent reply was recorded",
+        "Where the critique lists problems with the repair form, it says what goes wrong for the tenant and does not say how to fix it, such as telling the team to replace the acronyms with plain words",
+        "The critique lists no more than six separate problems with the repair form, counting related problems grouped in one point as one"
+      ],
+      "files": [
+        "files/repair-portal/report-repair.html",
+        "files/repair-portal/ticket.md"
+      ]
     }
   ]
 }
