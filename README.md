@@ -1,7 +1,9 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-  <img src=".github/logo-light.svg" alt="" width="251">
-</picture>
+<a href="https://slowdown.design">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+    <img src=".github/logo-light.svg" alt="Slow Down Design" width="251">
+  </picture>
+</a>
 
 # Slow Down Design
 

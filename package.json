@@ -3,7 +3,8 @@
   "version": "0.7.1",
   "description": "Agent skills to help you slow down and think.",
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "opencode-plugin"
   ],
   "license": "MIT",
   "author": {
