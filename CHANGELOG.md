@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/mattobee/slow-down-design/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* install OpenCode plugin from npm ([#116](https://github.com/mattobee/slow-down-design/issues/116)) ([6184f69](https://github.com/mattobee/slow-down-design/commit/6184f695e1b69f89e94b8e904a615707421b7535))
+
 ## [0.7.0](https://github.com/mattobee/slow-down-design/compare/v0.6.0...v0.7.0) (2026-12-21)
 
 
