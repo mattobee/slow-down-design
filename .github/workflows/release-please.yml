@@ -35,14 +35,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
       - run: npm test
-      # Trusted publishing can only be set up for a package that already exists, so the first version is published by hand.
-      - run: |
-          if out=$(npm view "$(node -p 'require("./package.json").name')" name 2>&1); then
-            npm publish --access public
-          elif printf '%s' "$out" | grep -q E404; then
-            echo "::warning::Not on npm yet. Publish the first version by hand, then set up trusted publishing."
-          else
-            printf '%s\n' "$out"
-            exit 1
-          fi
+      - run: npm publish --access public
