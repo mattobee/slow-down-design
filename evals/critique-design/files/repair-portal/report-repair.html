@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log a DLO job</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 540px; margin: 1.5rem auto; padding: 0 1rem; color: #1f2937; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input[type="text"], select, textarea { width: 100%; padding: 10px; margin-top: .35rem; box-sizing: border-box; }
+    .check { display: flex; gap: .5rem; align-items: flex-start; margin-top: 1rem; font-weight: 400; }
+    button { margin-top: 1.25rem; padding: 12px 20px; background: #1d4ed8; color: #fff; border: 0; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Log a DLO job</h1>
+  <p>Select your SOR band and enter your UPRN before dispatching.</p>
+
+  <form action="/api/dlo/dispatch" method="post">
+    <label for="uprn">UPRN</label>
+    <input id="uprn" name="uprn" type="text" required>
+
+    <label for="sor">SOR band</label>
+    <select id="sor" name="sor" required>
+      <option value="">Choose band</option>
+      <option value="P1">P1 - Make safe</option>
+      <option value="P2">P2 - Urgent</option>
+      <option value="P3">P3 - Routine</option>
+    </select>
+
+    <label for="details">Job notes</label>
+    <textarea id="details" name="details" rows="4" required></textarea>
+
+    <label class="check" for="recharge">
+      <input id="recharge" name="recharge" type="checkbox" required>
+      <span>Tenant recharge accepted if NFF</span>
+    </label>
+
+    <button type="submit">Dispatch to DLO</button>
+  </form>
+</body>
+</html>
