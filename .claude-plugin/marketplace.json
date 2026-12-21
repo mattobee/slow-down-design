@@ -1,5 +1,5 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "slow-down-design",
   "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "owner": {
@@ -11,7 +11,17 @@
       "name": "slow-design",
       "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
       "source": "./",
-      "category": "productivity"
+      "homepage": "https://slowdown.design",
+      "repository": "https://github.com/mattobee/slow-down-design",
+      "license": "MIT",
+      "category": "design",
+      "keywords": [
+        "design",
+        "ux",
+        "accessibility",
+        "design-critique",
+        "agent-skills"
+      ]
     }
   ]
 }

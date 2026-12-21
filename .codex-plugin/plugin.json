@@ -6,15 +6,23 @@
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
   },
-  "homepage": "https://github.com/mattobee/slow-down-design",
+  "homepage": "https://slowdown.design",
   "repository": "https://github.com/mattobee/slow-down-design",
   "license": "MIT",
+  "keywords": [
+    "design",
+    "ux",
+    "accessibility",
+    "design-critique",
+    "agent-skills"
+  ],
   "skills": "./skills/",
   "hooks": "./com.openai.codex/hooks/hooks.json",
   "interface": {
     "displayName": "Slow Down Design",
     "shortDescription": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided",
     "developerName": "Matt Obee",
-    "category": "Productivity"
+    "category": "Creativity",
+    "websiteURL": "https://slowdown.design"
   }
 }
