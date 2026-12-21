@@ -23,7 +23,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "AskUserQuestion",
+        "matcher": "AskUserQuestion|Write|Edit|MultiEdit|NotebookEdit|Skill|Read|Agent|Task",
         "hooks": [
           {
             "type": "command",

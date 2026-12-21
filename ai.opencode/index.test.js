@@ -81,11 +81,10 @@ registerHooks({
 });
 
 const { createSignal } = await import("solid-js");
-const { default: plugin, REMINDER, WRITE_GATE_REASON, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
+const { default: plugin, REMINDER, WRITE_GATE_REASON, SILENT_DECISIONS_REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
 const { default: tuiPlugin } = await import("./tui.jsx");
 
-function makeCtx() {
-  const store = new Map();
+function makeCtx(store = new Map()) {
   const skills = new Map();
   const commands = {};
   const hooks = {};
@@ -550,4 +549,84 @@ test("sends the same reminder and write-gate reason as the Claude Code and Codex
   const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
   assert.ok(hook.includes(REMINDER));
   assert.ok(hook.includes(WRITE_GATE_REASON));
+  assert.ok(hook.includes(SILENT_DECISIONS_REMINDER));
+});
+
+test("reminds about silent decisions after file edits until report-silent-decisions runs, and skips subagents", async () => {
+  const env = makeCtx();
+  const sessions = {
+    "ses-a": { id: "ses-a" },
+    "ses-b": { id: "ses-b" },
+    "ses-child": { id: "ses-child", parentID: "ses-a" },
+  };
+  env.ctx.session.get = async ({ sessionID }) => sessions[sessionID];
+
+  await plugin.setup(env.ctx);
+  const after = (tool, input = {}, status = "completed", sessionID = "ses-a") =>
+    env.toolHooks["execute.after"]({ sessionID, tool, input, status, result: {} });
+  const getSystem = async (sessionID = "ses-a", messages = []) => {
+    const system = [];
+    await env.hooks.context({ sessionID, system, messages });
+    return system.map((p) => p.text);
+  };
+
+  // No edit (or errored edit) -> no reminder.
+  assert.deepEqual(await getSystem(), []);
+  await after("write", { path: "src/app.tsx" }, "error");
+  assert.deepEqual(await getSystem(), []);
+
+  // Completed edit in auto mode -> reminder present for this session only.
+  await after("edit", { path: "src/app.tsx" });
+  assert.deepEqual(await getSystem("ses-a"), [SILENT_DECISIONS_REMINDER]);
+  assert.deepEqual(await getSystem("ses-b"), []);
+
+  // Failed skill load keeps the reminder; completed skill load clears it.
+  await after("skill", { id: "report-silent-decisions" }, "error");
+  assert.deepEqual(await getSystem(), [SILENT_DECISIONS_REMINDER]);
+  await after("skill", { id: "report-silent-decisions" });
+  assert.deepEqual(await getSystem(), []);
+
+  // Another edit re-arms; reading SKILL.md clears it.
+  await after("patch", { patchText: "" });
+  assert.deepEqual(await getSystem(), [SILENT_DECISIONS_REMINDER]);
+  await after("read", { path: "skills/report-silent-decisions/SKILL.md" });
+  assert.deepEqual(await getSystem(), []);
+
+  // Works alongside wait mode, and prompt attachment clears it on delivery.
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  await after("write", { path: "src/modal.tsx" });
+  assert.deepEqual(await getSystem(), [REMINDER, SILENT_DECISIONS_REMINDER]);
+  await env.hooks.prompt({
+    sessionID: "ses-a",
+    messageID: "m-dec",
+    prompt: { text: "Report decisions", skills: [{ id: "report-silent-decisions" }] },
+  });
+  assert.deepEqual(await getSystem("ses-a", [{ id: "m-dec", role: "user" }]), [REMINDER]);
+
+  // Switching wait -> auto -> wait drops stale queued design skill attachments.
+  await env.hooks.prompt({
+    sessionID: "ses-a",
+    messageID: "m-stale",
+    prompt: { text: "Design something", skills: [{ id: "think-before-designing" }] },
+  });
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  await getSystem("ses-a", [{ id: "m-stale", role: "user" }]);
+  await env.toolHooks["execute.before"]({ sessionID: "ses-a", tool: "edit", input: { path: "src/ok.tsx" } });
+
+  // Subagent edits mark the parent session dirty without reminding the child session.
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
+  await after("write", { path: "src/child.tsx" }, "completed", "ses-child");
+  assert.deepEqual(await getSystem("ses-child"), []);
+  assert.deepEqual(await getSystem("ses-a"), [SILENT_DECISIONS_REMINDER]);
+  // A child loading report-silent-decisions does not clear the parent's dirty flag.
+  await after("skill", { id: "report-silent-decisions" }, "completed", "ses-child");
+  assert.deepEqual(await getSystem("ses-a"), [SILENT_DECISIONS_REMINDER]);
+
+  // Dirty state survives a plugin/server restart via ctx.storage.
+  const reloaded = makeCtx(env.store);
+  await plugin.setup(reloaded.ctx);
+  const reloadedSystem = [];
+  await reloaded.hooks.context({ sessionID: "ses-a", system: reloadedSystem, messages: [] });
+  assert.deepEqual(reloadedSystem.map((p) => p.text), [SILENT_DECISIONS_REMINDER]);
 });

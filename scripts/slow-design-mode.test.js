@@ -384,3 +384,80 @@ test("shell metacharacters in prompts are not evaluated", (t) => {
   prompt(`$(touch "${marker}")`);
   assert.throws(() => execFileSync("test", ["-e", marker]));
 });
+
+test("reminds about silent decisions after file edits until report-silent-decisions runs, and skips subagents", (t) => {
+  const { prompt, postTool } = setUp(t);
+
+  // No edit (or errored edit) -> no reminder in auto mode.
+  assert.equal(prompt("Commit these changes"), "");
+  assert.equal(postTool("Write", { isError: true }, { tool_input: { file_path: "src/app.tsx" } }), "");
+  assert.equal(prompt("Commit these changes"), "");
+
+  // Completed edit in auto mode -> immediate same-run PostToolUse reminder (once), plus next prompt reminder.
+  const firstEditOut = JSON.parse(postTool("Edit", {}, { tool_input: { file_path: "src/app.tsx" } })).hookSpecificOutput;
+  assert.equal(firstEditOut.hookEventName, "PostToolUse");
+  assert.match(firstEditOut.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Write", {}, { tool_input: { file_path: "src/app2.tsx" } }), "");
+  const reminded = JSON.parse(prompt("Open a PR")).hookSpecificOutput.additionalContext;
+  assert.match(reminded, /report-silent-decisions/);
+
+  // Failed Skill load keeps reminder; completed Skill load clears it.
+  assert.equal(postTool("Skill", { isError: true }, { tool_input: { skill: "slow-design:report-silent-decisions" } }), "");
+  assert.match(JSON.parse(prompt("Open a PR")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Skill", {}, { tool_input: { skill: "slow-design:report-silent-decisions" } }), "");
+  assert.equal(prompt("Open a PR"), "");
+
+  // Another edit (including NotebookEdit) re-arms with a fresh PostToolUse note; Read of SKILL.md clears it.
+  assert.match(
+    JSON.parse(postTool("NotebookEdit", {}, { tool_input: { notebook_path: "notebooks/demo.ipynb" } })).hookSpecificOutput.additionalContext,
+    /report-silent-decisions/,
+  );
+  assert.match(JSON.parse(prompt("Commit")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Read", {}, { tool_input: { file_path: "/plugins/slow-down-design/skills/report-silent-decisions/SKILL.md" } }), "");
+  assert.equal(prompt("Commit"), "");
+
+  // Direct slash command clears it immediately; wait mode combines both reminders.
+  prompt("/slow-design wait");
+  assert.match(
+    JSON.parse(postTool("Write", {}, { tool_input: { file_path: "src/modal.tsx" } })).hookSpecificOutput.additionalContext,
+    /report-silent-decisions/,
+  );
+  const combined = JSON.parse(prompt("Commit")).hookSpecificOutput.additionalContext;
+  assert.match(combined, /Slow design is set to wait/);
+  assert.match(combined, /report-silent-decisions/);
+  const afterSlash = JSON.parse(prompt("/slow-design:report-silent-decisions")).hookSpecificOutput.additionalContext;
+  assert.match(afterSlash, /Slow design is set to wait/);
+  assert.doesNotMatch(afterSlash, /Files were changed in this session/);
+
+  // Subagent edits mark the owning session quietly (no reminder to the subagent),
+  // subagent skill loads don't clear it, and delegation completion notifies the parent once.
+  prompt("/slow-design auto");
+  assert.equal(postTool("Write", {}, { agent_id: "sub-1", tool_input: { file_path: "src/child.tsx" } }), "");
+  assert.equal(postTool("Skill", {}, { agent_id: "sub-1", tool_input: { skill: "report-silent-decisions" } }), "");
+  const onAgentDone = JSON.parse(postTool("Agent", {}, { tool_input: { prompt: "Edit UI" } })).hookSpecificOutput;
+  assert.equal(onAgentDone.hookEventName, "PostToolUse");
+  assert.match(onAgentDone.additionalContext, /report-silent-decisions/);
+  // A second parent edit or delegation completion does not repeat the same-turn notification.
+  assert.equal(postTool("Edit", {}, { tool_input: { file_path: "src/parent.tsx" } }), "");
+  assert.equal(postTool("Task", {}, { tool_input: { prompt: "More edits" } }), "");
+  assert.match(JSON.parse(prompt("Commit")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
+  assert.equal(prompt("Commit"), "");
+
+  // If a parent edits after a subagent edit before delegation notification fired, the parent still gets notified once.
+  assert.equal(postTool("Write", {}, { agent_id: "sub-2", tool_input: { file_path: "src/child2.tsx" } }), "");
+  assert.match(
+    JSON.parse(postTool("Edit", {}, { tool_input: { file_path: "src/parent2.tsx" } })).hookSpecificOutput.additionalContext,
+    /report-silent-decisions/,
+  );
+  assert.equal(postTool("Agent", {}, { tool_input: { prompt: "Done" } }), "");
+  assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
+  assert.equal(prompt("Commit"), "");
+
+  // Other sessions stay isolated.
+  assert.match(
+    JSON.parse(postTool("Edit", {}, { session_id: "other-1", tool_input: { file_path: "src/other.tsx" } })).hookSpecificOutput.additionalContext,
+    /report-silent-decisions/,
+  );
+  assert.equal(prompt("Commit"), "");
+});

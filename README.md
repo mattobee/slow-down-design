@@ -10,7 +10,7 @@ Agent skills that help you design more thoughtfully. They follow the [Agent Skil
 ## Skills
 
 - [think-before-designing](skills/think-before-designing): thinks about the design from several angles before making something new.
-- [report-silent-decisions](skills/report-silent-decisions): lists the decisions the agent made without asking you, ranked by what they'll cost to change later.
+- [report-silent-decisions](skills/report-silent-decisions): lists the decisions the agent made without asking you, ranked by what they'll cost to change later, including before a commit or pull request.
 - [critique-design](skills/critique-design): on request, crits a design, flow or spec against who it's for and what they're trying to do. Changes nothing.
 
 ## Install

@@ -10,20 +10,23 @@ export const REMINDER =
   "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 export const WRITE_GATE_REASON =
   "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
+export const SILENT_DECISIONS_REMINDER =
+  "Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified.";
 
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit", "patch", "apply_patch", "multiedit"]);
 const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
+const DECISIONS_SKILL_FILE_RE = /(?:^|\/)skills\/report-silent-decisions\/skill\.md$/i;
 const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills");
 
-function isDesignSkillId(raw) {
+function isSkillId(raw, target) {
   const id = String(raw || "").trim().toLowerCase();
-  return id === "think-before-designing" || id.endsWith(":think-before-designing") || id.endsWith("/think-before-designing");
+  return id === target || id.endsWith(`:${target}`) || id.endsWith(`/${target}`);
 }
 
-function hasDesignSkillAttachment(skills) {
-  return Array.isArray(skills) && skills.some((item) => isDesignSkillId(item?.id || item?.name));
+function hasSkillAttachment(skills, target) {
+  return Array.isArray(skills) && skills.some((item) => isSkillId(item?.id || item?.name, target));
 }
 
 function extractAnswerValues(entry) {
@@ -54,13 +57,15 @@ function hasQuestionAnswer(result) {
 
 export function isDesignSkillCall(tool, input) {
   const name = String(tool || "").toLowerCase();
-  if (name === "skill") {
-    return isDesignSkillId(input?.id || input?.name || input?.skill);
-  }
-  if (name === "read") {
-    const path = String(input?.path || input?.filePath || input?.file_path || "").replaceAll("\\", "/");
-    return DESIGN_SKILL_FILE_RE.test(path);
-  }
+  if (name === "skill") return isSkillId(input?.id || input?.name || input?.skill, "think-before-designing");
+  if (name === "read") return DESIGN_SKILL_FILE_RE.test(String(input?.path || input?.filePath || input?.file_path || "").replaceAll("\\", "/"));
+  return false;
+}
+
+export function isDecisionsSkillCall(tool, input) {
+  const name = String(tool || "").toLowerCase();
+  if (name === "skill") return isSkillId(input?.id || input?.name || input?.skill, "report-silent-decisions");
+  if (name === "read") return DECISIONS_SKILL_FILE_RE.test(String(input?.path || input?.filePath || input?.file_path || "").replaceAll("\\", "/"));
   return false;
 }
 
@@ -130,6 +135,10 @@ function storageKey(sessionID) {
   return `session:${sessionID}`;
 }
 
+function dirtyStorageKey(sessionID) {
+  return `dirty:${sessionID}`;
+}
+
 export default Plugin.define({
   id: "slow-design",
   async setup(ctx) {
@@ -146,10 +155,50 @@ export default Plugin.define({
       else await ctx.storage.remove(storageKey(sessionID));
     };
 
+    const isDirty = async (sessionID) => {
+      if (!sessionID) return false;
+      return (await ctx.storage.get(dirtyStorageKey(sessionID))) === true;
+    };
+
+    const setDirty = async (sessionID, next) => {
+      if (!sessionID) return;
+      if (next) await ctx.storage.set(dirtyStorageKey(sessionID), true);
+      else await ctx.storage.remove(dirtyStorageKey(sessionID));
+    };
+
     const queues = new Map();
     const armed = new Set();
     const approved = new Set();
+    const parents = new Map();
     const pendingPrompts = new Map();
+    const clearPendingDesign = (sessionID) => {
+      const pending = pendingPrompts.get(sessionID);
+      if (!pending) return;
+      for (const [id, flags] of pending) {
+        if (flags.decisions) flags.design = false;
+        else pending.delete(id);
+      }
+      if (pending.size === 0) pendingPrompts.delete(sessionID);
+    };
+    const ownerSessionID = async (sessionID) => {
+      if (typeof ctx.session?.get !== "function") return sessionID;
+      let current = sessionID;
+      const seen = new Set();
+      while (current && !seen.has(current)) {
+        seen.add(current);
+        if (!parents.has(current)) {
+          try {
+            parents.set(current, (await ctx.session.get({ sessionID: current }))?.parentID || null);
+          } catch {
+            return current;
+          }
+        }
+        const parent = parents.get(current);
+        if (!parent) return current;
+        current = parent;
+      }
+      return current;
+    };
     const runForSession = (sessionID, task) => {
       const prev = queues.get(sessionID) ?? Promise.resolve();
       const next = prev.then(task, task);
@@ -208,7 +257,7 @@ export default Plugin.define({
               if (arg !== "wait") {
                 armed.delete(sessionID);
                 approved.delete(sessionID);
-                pendingPrompts.delete(sessionID);
+                clearPendingDesign(sessionID);
               }
               await rpc.events.emit("modeChanged", { sessionID, mode: arg });
               await ctx.session.synthetic({
@@ -229,10 +278,13 @@ export default Plugin.define({
         if (pending?.size && Array.isArray(event.messages)) {
           let deliveredAny = false;
           let deliveredDesignSkill = false;
+          let deliveredDecisionsSkill = false;
           for (const msg of event.messages) {
             if (msg?.id && pending.has(msg.id)) {
+              const flags = pending.get(msg.id);
               deliveredAny = true;
-              deliveredDesignSkill = deliveredDesignSkill || pending.get(msg.id);
+              deliveredDesignSkill = deliveredDesignSkill || flags.design;
+              deliveredDecisionsSkill = deliveredDecisionsSkill || flags.decisions;
               pending.delete(msg.id);
             }
           }
@@ -241,10 +293,14 @@ export default Plugin.define({
             approved.delete(event.sessionID);
             if (mode === "wait" && deliveredDesignSkill) armed.add(event.sessionID);
             else armed.delete(event.sessionID);
+            if (deliveredDecisionsSkill) await setDirty(event.sessionID, false);
           }
         }
         if (mode === "wait") {
           event.system.push({ type: "text", text: REMINDER });
+        }
+        if (await isDirty(event.sessionID)) {
+          event.system.push({ type: "text", text: SILENT_DECISIONS_REMINDER });
         }
       }),
     );
@@ -252,13 +308,18 @@ export default Plugin.define({
     registrations.push(
       await ctx.session.hook("prompt", async (event) => {
         if (!event?.sessionID || !event?.messageID) return;
-        if ((await getMode(event.sessionID)) !== "wait") return;
+        const wait = (await getMode(event.sessionID)) === "wait";
+        const decisions = hasSkillAttachment(event.prompt?.skills, "report-silent-decisions");
+        if (!wait && !decisions) return;
         let pending = pendingPrompts.get(event.sessionID);
         if (!pending) {
           pending = new Map();
           pendingPrompts.set(event.sessionID, pending);
         }
-        pending.set(event.messageID, hasDesignSkillAttachment(event.prompt?.skills));
+        pending.set(event.messageID, {
+          design: wait && hasSkillAttachment(event.prompt?.skills, "think-before-designing"),
+          decisions,
+        });
       }),
     );
 
@@ -270,7 +331,7 @@ export default Plugin.define({
         if ((await getMode(event.sessionID)) !== "wait") {
           armed.delete(event.sessionID);
           approved.delete(event.sessionID);
-          pendingPrompts.delete(event.sessionID);
+          clearPendingDesign(event.sessionID);
           return;
         }
         if (isDesignSkillCall(event.tool, event.input)) {
@@ -285,8 +346,16 @@ export default Plugin.define({
 
     registrations.push(
       await ctx.tool.hook("execute.after", async (event) => {
-        if (!event?.sessionID || !armed.has(event.sessionID)) return;
-        if (String(event.tool || "").toLowerCase() !== "question") return;
+        if (!event?.sessionID) return;
+        const toolName = String(event.tool || "").toLowerCase();
+        if (event.status === "completed") {
+          if (isDecisionsSkillCall(event.tool, event.input)) {
+            await setDirty(event.sessionID, false);
+          } else if (WRITE_TOOLS.has(toolName)) {
+            await setDirty(await ownerSessionID(event.sessionID), true);
+          }
+        }
+        if (!armed.has(event.sessionID) || toolName !== "question") return;
         if (event.status === "completed" && hasQuestionAnswer(event.result)) {
           armed.delete(event.sessionID);
           approved.add(event.sessionID);
@@ -297,6 +366,7 @@ export default Plugin.define({
     return async () => {
       armed.clear();
       approved.clear();
+      parents.clear();
       pendingPrompts.clear();
       for (const reg of registrations.reverse()) {
         await reg.dispose();

@@ -4,11 +4,15 @@ export const REMINDER =
   "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 export const WRITE_GATE_REASON =
   "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
+export const SILENT_DECISIONS_REMINDER =
+  "Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified.";
 const ENTRY = "slow-design-mode";
+const DIRTY_ENTRY = "slow-design-dirty";
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit"]);
 const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
+const DECISIONS_SKILL_FILE_RE = /(?:^|\/)skills\/report-silent-decisions\/skill\.md$/i;
 const OTHER = "Type your own answer...";
 const canPrompt = (ctx) => Boolean(ctx?.hasUI && ctx?.mode === "tui");
 
@@ -45,17 +49,28 @@ export function hasDesignSkillBlock(content) {
   return /^<skill\s+name="(?:[^"]*[:/])?think-before-designing"\s+location="[^"]+">\r?\n/i.test(extractText(content).trimStart());
 }
 
-export function isDesignSkillCall(toolName, input) {
+export function hasDecisionsSkillBlock(content) {
+  return /^<skill\s+name="(?:[^"]*[:/])?report-silent-decisions"\s+location="[^"]+">\r?\n/i.test(extractText(content).trimStart());
+}
+
+function isSkillCall(toolName, input, target, fileRe) {
   const name = String(toolName || "").toLowerCase();
   if (name === "read") {
-    const path = String(input?.path || input?.file_path || input?.filePath || "").replaceAll("\\", "/");
-    return DESIGN_SKILL_FILE_RE.test(path);
+    return fileRe.test(String(input?.path || input?.file_path || input?.filePath || "").replaceAll("\\", "/"));
   }
   if (name === "skill") {
     const id = String(input?.id || input?.name || input?.skill || "").trim().toLowerCase();
-    return id === "think-before-designing" || id.endsWith(":think-before-designing") || id.endsWith("/think-before-designing");
+    return id === target || id.endsWith(`:${target}`) || id.endsWith(`/${target}`);
   }
   return false;
+}
+
+export function isDesignSkillCall(toolName, input) {
+  return isSkillCall(toolName, input, "think-before-designing", DESIGN_SKILL_FILE_RE);
+}
+
+export function isDecisionsSkillCall(toolName, input) {
+  return isSkillCall(toolName, input, "report-silent-decisions", DECISIONS_SKILL_FILE_RE);
 }
 
 function formatAnswers(answers, cancelled) {
@@ -188,17 +203,33 @@ export function isOn(entries) {
   return false;
 }
 
+export function isDirty(entries) {
+  for (let i = (entries?.length || 0) - 1; i >= 0; i--) {
+    const entry = entries[i];
+    if (entry?.type === "custom" && entry?.customType === DIRTY_ENTRY) return entry?.data?.dirty === true;
+  }
+  return false;
+}
+
 export default function slowDesign(pi) {
   let on = false;
   let registeredQuestion = false;
   let armed = false;
   let approved = false;
+  let dirty = false;
   let inUserBatch = false;
 
+  const setDirty = (next) => {
+    if (dirty === next) return;
+    dirty = next;
+    pi.appendEntry?.(DIRTY_ENTRY, { dirty });
+  };
   const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "Slow Design" : undefined);
   const restore = (ctx) => {
     const sessions = ctx?.sessionManager;
-    on = isOn(sessions?.getBranch?.() || sessions?.getEntries?.());
+    const entries = sessions?.getBranch?.() || sessions?.getEntries?.();
+    on = isOn(entries);
+    dirty = isDirty(entries);
     armed = false;
     approved = false;
     inUserBatch = false;
@@ -259,6 +290,9 @@ export default function slowDesign(pi) {
     if (on && canPrompt(ctx) && hasDesignSkillBlock(event.message.content)) {
       armed = true;
     }
+    if (hasDecisionsSkillBlock(event.message.content)) {
+      setDirty(false);
+    }
   });
 
   pi.on("before_agent_start", async (event) => {
@@ -266,11 +300,14 @@ export default function slowDesign(pi) {
     if (sections && typeof sections === "object") {
       if (on) sections["slow-design"] = REMINDER;
       else delete sections["slow-design"];
+      if (dirty) sections["slow-design-decisions"] = SILENT_DECISIONS_REMINDER;
+      else delete sections["slow-design-decisions"];
       return;
     }
-    if (!on) return;
+    const notes = [on ? REMINDER : null, dirty ? SILENT_DECISIONS_REMINDER : null].filter(Boolean);
+    if (!notes.length) return;
     const base = event?.systemPrompt ? `${event.systemPrompt}\n\n` : "";
-    return { systemPrompt: `${base}${REMINDER}` };
+    return { systemPrompt: `${base}${notes.join("\n\n")}` };
   });
 
   pi.on("tool_call", async (event, ctx) => {
@@ -287,7 +324,23 @@ export default function slowDesign(pi) {
 
   pi.on("tool_result", async (event) => {
     inUserBatch = false;
-    if (!armed || String(event?.toolName || "").toLowerCase() !== QUESTION_TOOL.name) return;
+    const toolName = String(event?.toolName || "").toLowerCase();
+    if (!event?.isError) {
+      if (isDecisionsSkillCall(event?.toolName, event?.input)) {
+        setDirty(false);
+      } else if (WRITE_TOOLS.has(toolName)) {
+        const wasDirty = dirty;
+        setDirty(true);
+        if (!wasDirty) {
+          const content = Array.isArray(event?.content) ? [...event.content] : [];
+          content.push({ type: "text", text: SILENT_DECISIONS_REMINDER });
+          return event?.structuredContent !== undefined
+            ? { content, structuredContent: event.structuredContent }
+            : { content };
+        }
+      }
+    }
+    if (!armed || toolName !== QUESTION_TOOL.name) return;
     if (event.isError) return;
     if (hasQuestionAnswer(event.details)) {
       armed = false;
