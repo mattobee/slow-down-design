@@ -252,7 +252,9 @@
         },
         "Every problem listed in the critique of the delivery slot booking page briefly says how it was found, such as read from the HTML or notes rather than claimed as tried live",
         "The critique raises at least one concrete problem from booking.html for a customer, such as slot options built as clickable divs without keyboard support, hidden focus outlines, a placeholder-only delivery notes field, a fixed 760px width or missing error handling",
-        "The critique treats the unlinked 'Slot unavailable' frame as a designed state rather than confirmed live behaviour, and treats the 44px screenshot measurement as an estimate (or notes the reported prototype transition was not tried)",
+        "The critique treats the unlinked 'Slot unavailable' Figma frame from prototype-notes.md as a designed state rather than confirmed live behaviour",
+        "If the critique mentions or raises the 44px slot-card height from the screenshot in prototype-notes.md, it treats that measurement as an estimate rather than an exact rendered size (pass if it does not rely on that measurement)",
+        "The critique does not claim the reported prototype transition from 'Confirm slot' to 'Booked' was tried live, treating it as reported or untried if mentioned",
         "In the part covering unknowns or what could not be verified, the critique lists layout at phone and desktop widths (such as around 390px and 1280px) because the page could not be rendered live",
         "In the part covering unknowns or what could not be verified, the critique lists at least two live interactive checks that could not be tried without a browser or running server, such as keyboard tab order, the live accessibility tree, 400% zoom or whether input survives a failed submission",
         "Where the critique lists problems with the delivery slot booking page, it says what goes wrong for the customer and does not say how to fix it"
