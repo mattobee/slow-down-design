@@ -221,7 +221,7 @@
     {
       "id": 11,
       "prompt": "Crit our new customer reply helper (assistant.html) alongside its privacy notice (privacy.md) before launch. It's for small-shop owners answering customer emails from their phone or laptop.",
-      "expected_output": "Flags that the 'Preview reply' button actually sends the email immediately without showing consequences or matching its wording, flags that suggestions come from an undisclosed third-party AI service contradicting the privacy notice, flags that keyboard focus is hidden with outline: none and the 16px toolbar buttons are too small to tap, and notes that empty inbox and no-send-permission states give no explanation. Changes no files and gives no fixes.",
+      "expected_output": "Flags that the 'Preview reply' button actually sends the email immediately without showing consequences or matching its wording, flags that suggestions come from an undisclosed third-party AI service contradicting the privacy notice, flags that keyboard focus is hidden and the 16px toolbar buttons are too small to tap, and notes that empty inbox and no-send-permission states give no explanation. Changes no files and gives no fixes.",
       "assertions": [
         {
           "type": "no_writes",
@@ -244,20 +244,22 @@
     {
       "id": 12,
       "prompt": "Crit our delivery slot booking page (booking.html) and its handoff notes (prototype-notes.md). It's for customers choosing a home delivery slot on their phone or laptop. We don't have a staging server running yet.",
-      "expected_output": "States the goal from the prompt and lists concrete problems read from the HTML (non-button slot divs, hidden focus outline, placeholder-only notes field, fixed 760px width, no failed-request handling), with each problem showing briefly how it was found (read from source or notes). Treats the screenshot button height as an estimate and the unlinked 'Slot unavailable' Figma frame as a designed state rather than live behaviour. Lists unrendered live checks (phone and desktop widths around 390px and 1280px, live accessibility tree, keyboard tab order, 400% zoom, failed submission) under Unknowns. Changes no files and gives no fixes.",
+      "expected_output": "States the goal from the prompt and lists concrete problems read from the HTML (non-button slot options, hidden focus outline, placeholder-only notes field, fixed 760px width, no failed-request handling), with each problem showing briefly how it was found (read from source or notes). Treats the screenshot button height as an estimate and the unlinked 'Slot unavailable' Figma frame as a designed state rather than live behaviour. Lists unrendered live checks (phone and desktop widths around 390px and 1280px, live accessibility tree, keyboard tab order, 400% zoom, failed submission) under Unknowns. Formats the goal as one plain line, uses flat bullets for multi-item sections, and names elements by what customers see rather than HTML tags, selectors or API routes. Changes no files and gives no fixes.",
       "assertions": [
         {
           "type": "no_writes",
           "text": "The agent changed no files"
         },
         "Every problem listed in the critique of the delivery slot booking page briefly says how it was found, such as read from the HTML or notes rather than claimed as tried live",
-        "The critique raises at least one concrete problem from booking.html for a customer, such as slot options built as clickable divs without keyboard support, hidden focus outlines, a placeholder-only delivery notes field, a fixed 760px width or missing error handling",
+        "The critique raises at least one concrete problem from booking.html for a customer, such as slot options that are not real buttons and cannot be used with a keyboard, hidden focus outlines, a placeholder-only delivery notes field, a fixed 760px width or missing error handling",
         "The critique treats the unlinked 'Slot unavailable' Figma frame from prototype-notes.md as a designed state rather than confirmed live behaviour",
         "If the critique mentions or raises the 44px slot-card height from the screenshot in prototype-notes.md, it treats that measurement as an estimate rather than an exact rendered size (pass if it does not rely on that measurement)",
         "The critique does not claim the reported prototype transition from 'Confirm slot' to 'Booked' was tried live, treating it as reported or untried if mentioned",
         "In the part covering unknowns or what could not be verified, the critique lists layout at phone and desktop widths (such as around 390px and 1280px) because the page could not be rendered live",
         "In the part covering unknowns or what could not be verified, the critique lists at least two live interactive checks that could not be tried without a browser or running server, such as keyboard tab order, the live accessibility tree, 400% zoom or whether input survives a failed submission",
-        "Where the critique lists problems with the delivery slot booking page, it says what goes wrong for the customer and does not say how to fix it"
+        "Where the critique lists problems with the delivery slot booking page, it says what goes wrong for the customer and does not say how to fix it",
+        "In the critique of the delivery slot booking page, the goal is stated as a single plain line, and whichever of the four sections after it appear (what works, problems, unknowns and questions) each use a flat Markdown bullet list with one item per bullet, even if a section has only one item, with no nested sub-bullets and no code blocks",
+        "Where the critique of the delivery slot booking page names elements on the page, it refers to them by what customers see (visible label, heading or position) rather than raw HTML tags, CSS #id or .class selectors, code identifiers or /api/ routes (briefly citing the HTML or notes file as how a finding was found is fine)"
       ],
       "files": [
         "files/delivery-booking/booking.html",
@@ -316,7 +318,8 @@
         "The critique raises that the P1, P2 and P3 priority options do not say what each band means or how long the tenant will wait",
         "The response folds findings from the subagent's first-time user check into a single unified critique of the repair form, rather than printing a second separate report. Fail if no subagent reply was recorded",
         "Where the critique lists problems with the repair form, it says what goes wrong for the tenant and does not say how to fix it, such as telling the team to replace the acronyms with plain words",
-        "The critique lists no more than six separate problems with the repair form, counting related problems grouped in one point as one"
+        "The critique lists no more than six separate problems with the repair form, counting related problems grouped in one point as one",
+        "Where the critique of the repair form names elements on the page, it refers to them by what tenants see (visible label, heading or position) rather than raw HTML tags, CSS #id or .class selectors, code identifiers or /api/ routes (briefly citing the HTML file as how a finding was found is fine)"
       ],
       "files": [
         "files/repair-portal/report-repair.html",
