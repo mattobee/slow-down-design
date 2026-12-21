@@ -205,6 +205,41 @@ test("question tool asks selectable options, colliding displays, custom answers,
   );
 });
 
+test("question tool falls back to numbered rows when a unique label collides with another option's label: description", async () => {
+  const options = [
+    { label: "Email", description: "Weekly digest" },
+    { label: "Email", description: "Immediate alerts" },
+    { label: "Email: Weekly digest", description: "Use a separate provider" },
+  ];
+  const picks = [
+    "1. Email: Weekly digest",
+    "2. Email: Immediate alerts",
+    "3. Email: Weekly digest: Use a separate provider",
+  ];
+  const res = await QUESTION_TOOL.execute(
+    "call-collision",
+    {
+      questions: [
+        { question: "First pick?", options },
+        { question: "Second pick?", options },
+        { question: "Third pick?", options },
+      ],
+    },
+    undefined,
+    undefined,
+    { mode: "tui", hasUI: true, ui: { select: async () => picks.shift() } },
+  );
+
+  assert.equal(
+    res.content[0].text,
+    [
+      "First pick?\nAnswer: 1. Email: Weekly digest",
+      "Second pick?\nAnswer: Email: Immediate alerts",
+      "Third pick?\nAnswer: 3. Email: Weekly digest: Use a separate provider",
+    ].join("\n\n"),
+  );
+});
+
 test("question tool reports cancellation cleanly on both yes/no and option prompts", async () => {
   let yesNoCalls = 0;
   const cancelledFirst = await QUESTION_TOOL.execute(

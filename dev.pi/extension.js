@@ -76,22 +76,17 @@ export const QUESTION_TOOL = {
       const title = q.header && !q.question.startsWith(q.header) ? `${q.header}: ${q.question}` : q.question;
       const hasOptions = Boolean(q.options?.length);
       const rawOptions = hasOptions ? q.options : [{ label: "Yes" }, { label: "No" }];
+      const displays = rawOptions.map((opt) => (opt.description ? `${opt.label}: ${opt.description}` : opt.label));
+      const choices = displays.map((display, idx) => `${idx + 1}. ${display}`);
       const labelCounts = new Map();
-      const displayCounts = new Map();
-      const displays = rawOptions.map((opt) => {
-        const display = opt.description ? `${opt.label}: ${opt.description}` : opt.label;
-        labelCounts.set(opt.label, (labelCounts.get(opt.label) || 0) + 1);
-        displayCounts.set(display, (displayCounts.get(display) || 0) + 1);
-        return display;
-      });
-      const answerByRow = new Map();
-      const choices = rawOptions.map((opt, idx) => {
-        const display = displays[idx];
-        const row = `${idx + 1}. ${display}`;
-        const value = labelCounts.get(opt.label) === 1 ? opt.label : displayCounts.get(display) === 1 ? display : row;
-        answerByRow.set(row, value);
-        return row;
-      });
+      for (const opt of rawOptions) labelCounts.set(opt.label, (labelCounts.get(opt.label) || 0) + 1);
+      let values = rawOptions.map((opt, idx) => (labelCounts.get(opt.label) === 1 ? opt.label : displays[idx]));
+      while (new Set(values).size < values.length) {
+        const counts = new Map();
+        for (const v of values) counts.set(v, (counts.get(v) || 0) + 1);
+        values = values.map((v, idx) => (counts.get(v) === 1 ? v : choices[idx]));
+      }
+      const answerByRow = new Map(choices.map((row, idx) => [row, values[idx]]));
       const canInput = hasOptions && typeof ctx.ui?.input === "function";
       const menu = canInput ? [...choices, OTHER] : choices;
 
