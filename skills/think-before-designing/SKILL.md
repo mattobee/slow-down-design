@@ -37,7 +37,7 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 - Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
-- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply, unless the user asked only for side-by-side sketches (see [alternatives.md](references/alternatives.md)).
+- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply, unless the user asked for side-by-side sketches (see [alternatives.md](references/alternatives.md)).
 
 When you wait:
 
