@@ -81,7 +81,7 @@ registerHooks({
 });
 
 const { createSignal } = await import("solid-js");
-const { default: plugin, REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
+const { default: plugin, REMINDER, WRITE_GATE_REASON, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
 const { default: tuiPlugin } = await import("./tui.jsx");
 
 function makeCtx() {
@@ -89,6 +89,7 @@ function makeCtx() {
   const skills = new Map();
   const commands = {};
   const hooks = {};
+  const toolHooks = {};
   const synthetic = [];
   const emitted = [];
   let rpcImpl;
@@ -136,9 +137,15 @@ function makeCtx() {
         synthetic.push(msg);
       },
     },
+    tool: {
+      hook: async (name, fn) => {
+        toolHooks[name] = fn;
+        return { dispose: async () => {} };
+      },
+    },
   };
 
-  return { ctx, store, skills, commands, hooks, synthetic, emitted, getRpc: () => rpcImpl };
+  return { ctx, store, skills, commands, hooks, toolHooks, synthetic, emitted, getRpc: () => rpcImpl };
 }
 
 test("parses wait and auto, and the old on and off", () => {
@@ -417,7 +424,115 @@ test("tui tracks slot input.sessionID across switches and server.connected, and 
   assert.equal(stopped, 3);
 });
 
-test("sends the same reminder as the Claude Code and Codex hook", () => {
+test("write-gate blocks file writes in the same turn after think-before-designing loads, then unlocks on delivered reply", async () => {
+  const env = makeCtx();
+  await plugin.setup(env.ctx);
+  const before = (tool, input = {}, sessionID = "ses-a") => env.toolHooks["execute.before"]({ sessionID, tool, input });
+  const deliver = (messages, sessionID = "ses-a") => env.hooks.context({ sessionID, system: [], messages });
+
+  // Auto mode never blocks.
+  await before("skill", { id: "think-before-designing" });
+  await before("write", { path: "src/settings.tsx" });
+
+  // Wait mode lets non-design tasks edit freely.
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  await env.hooks.prompt({ sessionID: "ses-a", messageID: "m1", prompt: { text: "Fix typo" }, delivery: "steer" });
+  await deliver([{ id: "m1", role: "user" }]);
+  await before("read", { path: "README.md" });
+  await before("edit", { path: "README.md" });
+
+  // Loading think-before-designing arms the gate for this session only, including native `patch`.
+  await env.hooks.prompt({ sessionID: "ses-a", messageID: "m2", prompt: { text: "Build settings page" }, delivery: "steer" });
+  await deliver([{ id: "m1", role: "user" }, { id: "m2", role: "user" }]);
+  await before("skill", { id: "think-before-designing" });
+  await before("read", { path: "src/app.js" });
+  for (const tool of ["write", "edit", "patch", "apply_patch", "multiedit"]) {
+    await assert.rejects(() => before(tool, { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+  }
+
+  // Other sessions (including subagent child sessions) are unaffected.
+  await before("patch", { patchText: "" }, "ses-child");
+
+  // Status check does not clear the gate.
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "" } });
+  await assert.rejects(() => before("write", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Queuing a follow-up prompt does NOT unlock writes before that message is delivered to the model.
+  await env.hooks.prompt({ sessionID: "ses-a", messageID: "m3", prompt: { text: "Looks good, go ahead" }, delivery: "queue" });
+  await deliver([{ id: "m1", role: "user" }, { id: "m2", role: "user" }]);
+  await assert.rejects(() => before("patch", { patchText: "" }), new RegExp(WRITE_GATE_REASON));
+
+  // Delivering the queued reply unlocks writes.
+  await deliver([{ id: "m1", role: "user" }, { id: "m2", role: "user" }, { id: "m3", role: "user" }]);
+  await before("patch", { patchText: "" });
+
+  // Explicitly attaching think-before-designing in prompt.skills arms the gate on delivery.
+  await env.hooks.prompt({
+    sessionID: "ses-a",
+    messageID: "m4",
+    prompt: { text: "Design an invite modal", skills: [{ id: "think-before-designing" }] },
+    delivery: "steer",
+  });
+  await deliver([{ id: "m4", role: "user" }]);
+  await assert.rejects(() => before("write", { path: "src/modal.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Reading a think-before-designing file directly re-arms the gate; switching to auto clears it.
+  await env.hooks.prompt({ sessionID: "ses-a", messageID: "m5", prompt: { text: "Go ahead" }, delivery: "steer" });
+  await deliver([{ id: "m5", role: "user" }]);
+  await before("read", { path: "skills/think-before-designing/references/ground.md" });
+  await assert.rejects(() => before("edit", { path: "src/modal.tsx" }), new RegExp(WRITE_GATE_REASON));
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
+  await before("edit", { path: "src/modal.tsx" });
+});
+
+test("write-gate lifts when question tool completes with answers and stays armed on dismissal or empty answers", async () => {
+  const env = makeCtx();
+  await plugin.setup(env.ctx);
+  const before = (tool, input = {}, sessionID = "ses-a") => env.toolHooks["execute.before"]({ sessionID, tool, input });
+  const after = (event) => env.toolHooks["execute.after"](event);
+
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
+  await before("skill", { id: "think-before-designing" });
+  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Dismissed or failed question call keeps the gate armed.
+  await after({ sessionID: "ses-a", tool: "question", status: "error", error: new Error("The user dismissed this question") });
+  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Completed question call with no answers keeps the gate armed.
+  await after({ sessionID: "ses-a", tool: "question", status: "completed", result: { output: { answers: [[]] } } });
+  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Choosing "Discuss it further" keeps the gate armed so the agent stops without editing.
+  await after({
+    sessionID: "ses-a",
+    tool: "question",
+    status: "completed",
+    result: { output: { answers: [["Option A"], ["Discuss it further"]] } },
+  });
+  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Answering a question in another session does not clear this session's gate.
+  await after({
+    sessionID: "ses-other",
+    tool: "question",
+    status: "completed",
+    result: { output: { answers: [["Go ahead as written (Recommended)"]] } },
+  });
+  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+
+  // Completed question call with a real go-ahead answer lifts the gate (even if another option mentions "Discussion").
+  await after({
+    sessionID: "ses-a",
+    tool: "question",
+    status: "completed",
+    result: { output: { answers: [["Discussion tab"], ["Go ahead as written (Recommended)"]] } },
+  });
+  await before("edit", { path: "src/settings.tsx" });
+});
+
+test("sends the same reminder and write-gate reason as the Claude Code and Codex hook", () => {
   const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
   assert.ok(hook.includes(REMINDER));
+  assert.ok(hook.includes(WRITE_GATE_REASON));
 });

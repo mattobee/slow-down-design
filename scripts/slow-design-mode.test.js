@@ -1,8 +1,8 @@
 // Runs the hook and the status line script the way Claude Code does, with a throwaway config folder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,10 @@ function setUp(t, name = "slow design-") {
   const run = (name, input) => execFileSync("sh", [script(name)], { env, input, encoding: "utf8" });
   return {
     prompt: (text, session = "a-1") => run("slow-design-mode.sh", JSON.stringify({ session_id: session, hook_event_name: "UserPromptSubmit", prompt: text })),
+    preTool: (tool_name, tool_input = {}, extra = {}) =>
+      run("slow-design-mode.sh", JSON.stringify({ session_id: "a-1", hook_event_name: "PreToolUse", tool_name, tool_input, ...extra })),
+    postTool: (tool_name, tool_response, extra = {}) =>
+      run("slow-design-mode.sh", JSON.stringify({ session_id: "a-1", hook_event_name: "PostToolUse", tool_name, tool_response, ...extra })),
     label: (session = "a-1") => run("slow-design-statusline.sh", JSON.stringify({ session_id: session, model: { id: "x" } }, null, 2)),
     run,
     config,
@@ -96,4 +100,239 @@ test("the offer is valid JSON when the config folder has a quote or backslash in
   installLabel();
   const { additionalContext } = JSON.parse(prompt("/slow-design wait")).hookSpecificOutput;
   assert.ok(additionalContext.includes(join(config, "plugins/marketplaces/slow-down-design/scripts/slow-design-statusline.sh")));
+});
+
+test("write-gate blocks file writes in the same turn after think-before-designing loads, then unlocks on the next user prompt", (t) => {
+  const { prompt, preTool } = setUp(t);
+
+  // Auto mode never blocks, even after loading think-before-designing.
+  assert.equal(preTool("Skill", { skill: "think-before-designing" }), "");
+  assert.equal(preTool("Write", { file_path: "src/settings.tsx" }), "");
+
+  // Wait mode does not block non-design tasks where think-before-designing was not loaded.
+  prompt("/slow-design wait");
+  prompt("Fix the typo in README.md");
+  assert.equal(preTool("Read", { file_path: "README.md" }), "");
+  assert.equal(preTool("Edit", { file_path: "README.md" }), "");
+
+  // Loading think-before-designing (via Skill or Read) arms the gate for this turn.
+  prompt("Build a notifications settings page");
+  assert.equal(preTool("Skill", { skill: "slow-design:think-before-designing" }), "");
+  assert.equal(preTool("Read", { file_path: "src/app.js" }), "");
+  for (const tool of ["Write", "Edit", "MultiEdit", "NotebookEdit"]) {
+    const out = JSON.parse(preTool(tool, { file_path: "src/settings.tsx" })).hookSpecificOutput;
+    assert.equal(out.hookEventName, "PreToolUse", tool);
+    assert.equal(out.permissionDecision, "deny", tool);
+    assert.match(out.permissionDecisionReason, /think-before-designing/, tool);
+  }
+
+  // Checking status with /slow-design leaves the gate armed.
+  prompt("/slow-design");
+  assert.equal(JSON.parse(preTool("Write", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+
+  // Another session is not affected.
+  assert.equal(preTool("Write", { file_path: "src/settings.tsx" }, { session_id: "b-2" }), "");
+
+  // User reply on the next turn unlocks writes.
+  prompt("Looks good, go ahead");
+  assert.equal(preTool("Write", { file_path: "src/settings.tsx" }), "");
+
+  // Reading a think-before-designing reference file on a later design task re-arms the gate.
+  prompt("Now add an invite modal");
+  assert.equal(preTool("Read", { file_path: "/plugins/slow-down-design/skills/think-before-designing/references/ground.md" }), "");
+  assert.equal(JSON.parse(preTool("Edit", { file_path: "src/modal.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+
+  // Switching to auto clears the gate immediately.
+  prompt("/slow-design auto");
+  assert.equal(preTool("Edit", { file_path: "src/modal.tsx" }), "");
+});
+
+test("write-gate skips subagents and unattended dontAsk runs", (t) => {
+  const { prompt, preTool } = setUp(t);
+  prompt("/slow-design wait");
+  prompt("Build a settings page");
+  preTool("Skill", { skill: "think-before-designing" });
+
+  assert.equal(preTool("Write", { file_path: "src/settings.tsx" }, { agent_id: "sub-1" }), "");
+  assert.equal(preTool("Write", { file_path: "src/settings.tsx" }, { permission_mode: "dontAsk" }), "");
+  assert.equal(JSON.parse(preTool("Write", { file_path: "src/settings.tsx" }, { permission_mode: "default" })).hookSpecificOutput.permissionDecision, "deny");
+});
+
+test("nested JSON objects and strings inside tool_input cannot spoof top-level hook fields on jq or python3", (t) => {
+  const which = (cmd) => {
+    const res = spawnSync("which", [cmd], { encoding: "utf8" });
+    return res.status === 0 ? res.stdout.trim() : "";
+  };
+  const makePath = (dir, extra) => {
+    const bin = join(dir, "bin");
+    mkdirSync(bin, { recursive: true });
+    for (const cmd of ["sh", "sed", "tr", "mkdir", "touch", "rm", "grep", ...extra]) {
+      const p = which(cmd);
+      if (p) symlinkSync(p, join(bin, cmd));
+    }
+    return bin;
+  };
+
+  for (const parser of ["jq", "python3"]) {
+    if (!which(parser)) continue;
+    const { config } = setUp(t, `slow-design-${parser}-`);
+    const bin = makePath(config, [parser]);
+    const env = { PATH: bin, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "data") };
+    const run = (obj) =>
+      execFileSync("/bin/sh", [script("slow-design-mode.sh")], { env, input: JSON.stringify(obj), encoding: "utf8" });
+
+    run({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" });
+    run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Skill", tool_input: { skill: "think-before-designing" } });
+
+    const spoof = run({
+      session_id: "s1",
+      hook_event_name: "PreToolUse",
+      tool_name: "Write",
+      tool_input: {
+        file_path: "src/test.js",
+        content: '{"session_id":"other","tool_name":"Read","agent_id":"fake","permission_mode":"dontAsk"}',
+        nested: { session_id: "other", tool_name: "Read", agent_id: "fake", permission_mode: "dontAsk" },
+      },
+    });
+    assert.equal(JSON.parse(spoof).hookSpecificOutput.permissionDecision, "deny", parser);
+
+    // Failed/empty AskUserQuestion PostToolUse keeps the gate armed on both parsers.
+    run({ session_id: "s1", hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", tool_response: "User declined" });
+    assert.equal(
+      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
+        .hookSpecificOutput.permissionDecision,
+      "deny",
+      parser,
+    );
+    run({ session_id: "s1", hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", tool_response: { answers: {} } });
+    assert.equal(
+      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
+        .hookSpecificOutput.permissionDecision,
+      "deny",
+      parser,
+    );
+    run({
+      session_id: "s1",
+      hook_event_name: "PostToolUse",
+      tool_name: "AskUserQuestion",
+      tool_response: { answers: { "Go ahead?": "Let's discuss" } },
+    });
+    assert.equal(
+      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
+        .hookSpecificOutput.permissionDecision,
+      "deny",
+      parser,
+    );
+
+    // Answered AskUserQuestion PostToolUse lifts the gate on both parsers (object or JSON-string tool_response).
+    run({
+      session_id: "s1",
+      hook_event_name: "PostToolUse",
+      tool_name: "AskUserQuestion",
+      tool_response:
+        parser === "jq"
+          ? { answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written" } }
+          : JSON.stringify({ answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written" } }),
+    });
+    assert.equal(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }), "", parser);
+  }
+});
+
+test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and stays armed on failure, cancellation, discuss-further, or subagents", (t) => {
+  const { prompt, preTool, postTool } = setUp(t);
+  prompt("/slow-design wait");
+  prompt("Build a notifications settings page");
+  preTool("Skill", { skill: "think-before-designing" });
+  assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+
+  // Error string, empty/whitespace answers, discuss-further answers, isError response, and subagent calls keep the gate armed.
+  for (const [resp, extra] of [
+    ["User cancelled the prompt", {}],
+    [{ questions: [], answers: {} }, {}],
+    [{ questions: [], answers: { "Go ahead?": "   " } }, {}],
+    [{ questions: [], answers: { "Which approach?": "Option A", "Go ahead?": "Discuss it further" } }, {}],
+    [{ isError: true, answers: { "Go ahead?": "Yes" } }, {}],
+    [{ answers: { "Go ahead?": "Yes" } }, { agent_id: "sub-1" }],
+  ]) {
+    assert.equal(postTool("AskUserQuestion", resp, extra), "");
+    assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+  }
+
+  // Real go-ahead answer from the user lifts the gate in the same turn.
+  assert.equal(
+    postTool("AskUserQuestion", { questions: [], answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written (Recommended)" } }),
+    "",
+  );
+  assert.equal(preTool("Edit", { file_path: "src/settings.tsx" }), "");
+});
+
+test("without jq or python3, UserPromptSubmit still works and PreToolUse skips gating with a diagnostic", (t) => {
+  const { config } = setUp(t, "slow-design-noparser-");
+  const bin = join(config, "bin");
+  mkdirSync(bin, { recursive: true });
+  for (const cmd of ["sh", "sed", "tr", "mkdir", "touch", "rm", "grep"]) {
+    const res = spawnSync("which", [cmd], { encoding: "utf8" });
+    if (res.status === 0 && res.stdout.trim()) symlinkSync(res.stdout.trim(), join(bin, cmd));
+  }
+  const env = { PATH: bin, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "data") };
+  const runRaw = (obj) =>
+    spawnSync("/bin/sh", [script("slow-design-mode.sh")], { env, input: JSON.stringify(obj), encoding: "utf8" });
+
+  assert.equal(runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" }).status, 0);
+  const remind = runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "Build a settings page" });
+  assert.equal(remind.status, 0);
+  assert.match(JSON.parse(remind.stdout).hookSpecificOutput.additionalContext, /Slow design is set to wait/);
+
+  const pre = runRaw({
+    session_id: "s1",
+    hook_event_name: "PreToolUse",
+    tool_name: "Write",
+    tool_input: { content: '{"hook_event_name":"UserPromptSubmit"}' },
+  });
+  assert.equal(pre.status, 0);
+  assert.equal(pre.stdout, "");
+  assert.match(pre.stderr, /jq or python3 is required/);
+
+  const post = runRaw({
+    session_id: "s1",
+    hook_event_name: "PostToolUse",
+    tool_name: "AskUserQuestion",
+    tool_response: { answers: { "Go ahead?": "Yes" } },
+  });
+  assert.equal(post.status, 0);
+  assert.equal(post.stdout, "");
+  assert.match(post.stderr, /jq or python3 is required/);
+});
+
+test("state write failures surface an error instead of confirming success", (t) => {
+  const { config } = setUp(t, "slow-design-ro-");
+  const blocked = join(config, "not-a-dir");
+  writeFileSync(blocked, "");
+  const env = { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: blocked };
+  const runRaw = (prompt) =>
+    spawnSync("sh", [script("slow-design-mode.sh")], {
+      env,
+      input: JSON.stringify({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt }),
+      encoding: "utf8",
+    });
+
+  const plain = runRaw("slow design wait");
+  assert.equal(plain.status, 0);
+  assert.match(plain.stderr, /could not save wait mode/);
+  const plainCtx = JSON.parse(plain.stdout).hookSpecificOutput.additionalContext;
+  assert.match(plainCtx, /could not update its state/i);
+  assert.doesNotMatch(plainCtx, /The user set slow design to wait/);
+
+  const slash = runRaw("/slow-design wait");
+  assert.equal(slash.status, 0);
+  assert.match(slash.stderr, /could not save wait mode/);
+  assert.match(JSON.parse(slash.stdout).hookSpecificOutput.additionalContext, /could not update its state/i);
+});
+
+test("shell metacharacters in prompts are not evaluated", (t) => {
+  const { prompt, config } = setUp(t);
+  const marker = join(config, "pwned");
+  prompt("/slow-design wait");
+  prompt(`$(touch "${marker}")`);
+  assert.throws(() => execFileSync("test", ["-e", marker]));
 });

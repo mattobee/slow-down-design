@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import slowDesign, { QUESTION_TOOL, REMINDER, completeArgs, isOn, parseArg } from "./extension.js";
+import slowDesign, { QUESTION_TOOL, REMINDER, WRITE_GATE_REASON, completeArgs, isOn, parseArg } from "./extension.js";
 
 function fakePi(existingTools = []) {
   const pi = { commands: {}, handlers: {}, entries: [], tools: {} };
@@ -87,9 +87,91 @@ test("restores the mode from the session", async () => {
   assert.ok(sections["slow-design"]);
 });
 
-test("sends the same reminder as the Claude Code and Codex hook", () => {
+test("write-gate blocks file writes in the same turn after think-before-designing loads, then unlocks when reply is delivered", async () => {
+  const pi = fakePi();
+  const uiCtx = { mode: "tui", hasUI: true };
+  const deliverUser = (content) => pi.handlers.message_start({ type: "message_start", message: { role: "user", content } }, uiCtx);
+
+  // Auto mode never blocks, even with an expanded /skill:think-before-designing prompt or read.
+  await deliverUser('<skill name="think-before-designing" location="/pkg/SKILL.md">\nbody\n</skill>\n\nBuild settings');
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+  assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
+
+  // Wait mode allows non-design edits.
+  await pi.commands["slow-design"].handler("wait", uiCtx);
+  await deliverUser("Fix the typo in README.md");
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "README.md" } }, uiCtx);
+  assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "README.md" } }, uiCtx), undefined);
+
+  // Reading think-before-designing arms the gate for this turn.
+  await deliverUser("Build a settings page");
+  assert.equal(
+    await pi.handlers.tool_call({ toolName: "read", input: { path: "/pkg/skills/think-before-designing/SKILL.md" } }, uiCtx),
+    undefined,
+  );
+  assert.equal(await pi.handlers.tool_call({ toolName: "read", input: { path: "src/app.js" } }, uiCtx), undefined);
+  for (const toolName of ["write", "edit"]) {
+    assert.deepEqual(await pi.handlers.tool_call({ toolName, input: { path: "src/settings.tsx" } }, uiCtx), {
+      block: true,
+      reason: WRITE_GATE_REASON,
+    });
+  }
+
+  // Custom extension messages, assistant turns, and status checks do not clear the gate.
+  await pi.handlers.message_start({ type: "message_start", message: { role: "custom", content: "note" } }, uiCtx);
+  await pi.handlers.message_start({ type: "message_start", message: { role: "assistant", content: [] } }, uiCtx);
+  await pi.commands["slow-design"].handler("", uiCtx);
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // A queued follow-up (before message_start delivers it) leaves the gate armed; delivery unlocks writes.
+  assert.equal(pi.handlers.input, undefined);
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+  await deliverUser([{ type: "text", text: "Looks good, go ahead" }]);
+  assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
+
+  // Expanding /skill:think-before-designing directly in a user prompt arms the gate without a read tool call.
+  await deliverUser([
+    { type: "text", text: '<skill name="think-before-designing" location="/pkg/SKILL.md">\nbody\n</skill>\n\nAdd an invite modal' },
+  ]);
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/modal.tsx" } }, uiCtx))?.block, true);
+
+  // Delivering a steering or follow-up user message clears the gate.
+  await deliverUser([{ type: "text", text: "go ahead" }]);
+  assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/modal.tsx" } }, uiCtx), undefined);
+
+  // Switching to auto or restoring a session resets the gate.
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+  await pi.handlers.session_start({}, { sessionManager: { getBranch: () => [{ type: "custom", customType: "slow-design-mode", data: { on: true } }] } });
+  assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/modal.tsx" } }, uiCtx), undefined);
+
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+  await pi.commands["slow-design"].handler("auto", uiCtx);
+  assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/modal.tsx" } }, uiCtx), undefined);
+});
+
+test("write-gate skips non-TUI runs including print and RPC modes", async () => {
+  for (const ctx of [
+    { mode: "print", hasUI: false },
+    { mode: "rpc", hasUI: true },
+  ]) {
+    const pi = fakePi();
+    await pi.commands["slow-design"].handler("wait", ctx);
+    await pi.handlers.message_start(
+      {
+        type: "message_start",
+        message: { role: "user", content: '<skill name="think-before-designing" location="/pkg/SKILL.md">\nbody\n</skill>\n\nBuild it' },
+      },
+      ctx,
+    );
+    await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, ctx);
+    assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, ctx), undefined);
+  }
+});
+
+test("sends the same reminder and write-gate reason as the Claude Code and Codex hook", () => {
   const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
   assert.ok(hook.includes(REMINDER));
+  assert.ok(hook.includes(WRITE_GATE_REASON));
 });
 
 test("registers the question tool only in TUI mode when no question tool exists", async () => {
@@ -296,4 +378,117 @@ test("question tool reports cancellation cleanly on both yes/no and option promp
   assert.equal(cancelledSecond.isError, undefined);
   assert.match(cancelledSecond.content[0].text, /First\?\nAnswer: Option A/);
   assert.match(cancelledSecond.content[0].text, /User cancelled the remaining questions\./);
+});
+
+test("write-gate lifts after question tool completes with answers and stays armed on cancel or error", async () => {
+  const pi = fakePi();
+  const uiCtx = { mode: "tui", hasUI: true };
+  await pi.handlers.session_start({}, uiCtx);
+  await pi.commands["slow-design"].handler("wait", uiCtx);
+
+  const runQuestion = async (params, ctx) => {
+    const res = await pi.tools.question.execute("call-q", params, undefined, undefined, ctx);
+    await pi.handlers.tool_result({
+      type: "tool_result",
+      toolName: "question",
+      content: res.content,
+      details: res.details,
+      isError: Boolean(res.isError),
+    });
+    return res;
+  };
+
+  // Load skill -> edits blocked.
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // Error (empty questions) keeps the gate armed.
+  await runQuestion({ questions: [] }, { mode: "tui", hasUI: true, ui: { select: async () => "1. Yes" } });
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // User presses Escape on the first question -> stays armed.
+  await runQuestion(
+    { questions: [{ question: "Go ahead?", options: [{ label: "Go ahead" }, { label: "Discuss" }] }] },
+    { mode: "tui", hasUI: true, ui: { select: async () => undefined } },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // Partial cancel (answers first, presses Escape on second) -> stays armed.
+  const partialPicks = ["1. Option A", undefined];
+  await runQuestion(
+    {
+      questions: [
+        { question: "First?", options: [{ label: "Option A" }, { label: "Option B" }] },
+        { question: "Second?", options: [{ label: "Go ahead" }, { label: "Discuss" }] },
+      ],
+    },
+    { mode: "tui", hasUI: true, ui: { select: async () => partialPicks.shift() } },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // Choosing "Discuss it further" keeps the gate armed so the agent stops without editing.
+  const discussPicks = ["1. Option A", "2. Discuss it further"];
+  await runQuestion(
+    {
+      questions: [
+        { question: "Which option?", options: [{ label: "Option A" }, { label: "Option B" }] },
+        { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
+      ],
+    },
+    { mode: "tui", hasUI: true, ui: { select: async () => discussPicks.shift() } },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // Answering all questions with a go-ahead lifts the gate in the same turn.
+  await runQuestion(
+    {
+      questions: [
+        { question: "Which tab?", options: [{ label: "Discussion tab" }, { label: "Activity tab" }] },
+        { question: "Go ahead?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
+      ],
+    },
+    (() => {
+      const picks = ["1. Discussion tab", "1. Go ahead as written (Recommended)"];
+      return { mode: "tui", hasUI: true, ui: { select: async () => picks.shift() } };
+    })(),
+  );
+  assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
+});
+
+test("write-gate handles a third-party question tool via tool_result", async () => {
+  const pi = fakePi([{ name: "question" }]);
+  const uiCtx = { mode: "tui", hasUI: true };
+  await pi.handlers.session_start({}, uiCtx);
+  await pi.commands["slow-design"].handler("wait", uiCtx);
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+
+  await pi.handlers.tool_result({ type: "tool_result", toolName: "question", content: [{ type: "text", text: "failed" }], isError: true });
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
+
+  // Unstructured text without details (e.g. a cancellation message) must not unlock edits.
+  await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "question",
+    content: [{ type: "text", text: "User cancelled the question prompt." }],
+    isError: false,
+  });
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
+
+  await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "question",
+    content: [{ type: "text", text: "cancelled" }],
+    details: { cancelled: true, answers: ["Option A"] },
+    isError: false,
+  });
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
+
+  await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "question",
+    content: [{ type: "text", text: "Answer: Option A" }],
+    details: { answers: ["Option A"] },
+    isError: false,
+  });
+  assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx), undefined);
 });

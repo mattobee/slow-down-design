@@ -100,6 +100,6 @@ Run `/slow-design wait` to make the agent wait every time. Before designing some
 
 Support varies by client:
 
-- OpenCode, Pi and Claude Code remind the agent on every prompt. OpenCode shows wait mode in its footer and Pi in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
+- OpenCode, Pi and Claude Code remind the agent on every prompt. Once `think-before-designing` is loaded or attached in a turn, they also block the client's built-in file editing tools until you answer its question picker or your next reply is delivered (shell commands aren't blocked; Pi skips this check outside interactive TUI mode, Claude Code skips it in `dontAsk` mode or if neither `jq` nor `python3` is installed, and OpenCode keeps wait mode on any session where you turned it on). OpenCode shows wait mode in its footer and Pi in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
 - GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
 - Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.

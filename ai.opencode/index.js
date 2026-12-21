@@ -8,10 +8,48 @@ import { SlowDesignRpc } from "./rpc.js";
 
 export const REMINDER =
   "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+export const WRITE_GATE_REASON =
+  "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
 
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
+const WRITE_TOOLS = new Set(["write", "edit", "patch", "apply_patch", "multiedit"]);
 const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills");
+
+function isDesignSkillId(raw) {
+  const id = String(raw || "").trim().toLowerCase();
+  return id === "think-before-designing" || id.endsWith(":think-before-designing") || id.endsWith("/think-before-designing");
+}
+
+function hasDesignSkillAttachment(skills) {
+  return Array.isArray(skills) && skills.some((item) => isDesignSkillId(item?.id || item?.name));
+}
+
+function isDiscussAnswer(text) {
+  const cleaned = String(text || "").trim().replace(/^\d+\.\s+/, "");
+  return /^(?:let'?s\s+)?discuss\b/i.test(cleaned) || /\bdiscuss(?:\s+(?:it|this))?\s+further\b/i.test(cleaned);
+}
+
+function shouldDisarmFromQuestion(result) {
+  const raw = result?.output?.answers ?? result?.metadata?.answers;
+  if (!Array.isArray(raw)) return false;
+  const values = raw
+    .flatMap((entry) => (Array.isArray(entry) ? entry : [entry]))
+    .filter((item) => typeof item === "string" && item.trim().length > 0);
+  return values.length > 0 && !values.some(isDiscussAnswer);
+}
+
+export function isDesignSkillCall(tool, input) {
+  const name = String(tool || "").toLowerCase();
+  if (name === "skill") {
+    return isDesignSkillId(input?.id || input?.name || input?.skill);
+  }
+  if (name === "read") {
+    const path = String(input?.path || input?.filePath || input?.file_path || "").replaceAll("\\", "/");
+    return /(^|\/)think-before-designing\//.test(path);
+  }
+  return false;
+}
 
 export function parseArg(text) {
   const [arg] = String(text || "").trim().toLowerCase().split(/\s+/);
@@ -96,6 +134,8 @@ export default Plugin.define({
     };
 
     const queues = new Map();
+    const armed = new Set();
+    const pendingPrompts = new Map();
     const runForSession = (sessionID, task) => {
       const prev = queues.get(sessionID) ?? Promise.resolve();
       const next = prev.then(task, task);
@@ -151,6 +191,8 @@ export default Plugin.define({
                 return;
               }
               await setMode(sessionID, arg);
+              armed.delete(sessionID);
+              if (arg !== "wait") pendingPrompts.delete(sessionID);
               await rpc.events.emit("modeChanged", { sessionID, mode: arg });
               await ctx.session.synthetic({
                 sessionID,
@@ -165,13 +207,74 @@ export default Plugin.define({
 
     registrations.push(
       await ctx.session.hook("context", async (event) => {
-        if ((await getMode(event.sessionID)) === "wait") {
+        const mode = await getMode(event.sessionID);
+        const pending = pendingPrompts.get(event.sessionID);
+        if (pending?.size && Array.isArray(event.messages)) {
+          let delivered;
+          for (const msg of event.messages) {
+            if (msg?.id && pending.has(msg.id)) {
+              delivered = pending.get(msg.id);
+              pending.delete(msg.id);
+            }
+          }
+          if (pending.size === 0) pendingPrompts.delete(event.sessionID);
+          if (delivered !== undefined) {
+            if (mode === "wait" && delivered) armed.add(event.sessionID);
+            else armed.delete(event.sessionID);
+          }
+        }
+        if (mode === "wait") {
           event.system.push({ type: "text", text: REMINDER });
         }
       }),
     );
 
+    registrations.push(
+      await ctx.session.hook("prompt", async (event) => {
+        if (!event?.sessionID || !event?.messageID) return;
+        if ((await getMode(event.sessionID)) !== "wait") return;
+        let pending = pendingPrompts.get(event.sessionID);
+        if (!pending) {
+          pending = new Map();
+          pendingPrompts.set(event.sessionID, pending);
+        }
+        pending.set(event.messageID, hasDesignSkillAttachment(event.prompt?.skills));
+      }),
+    );
+
+    // shortcut: OpenCode V2 server plugins cannot distinguish headless `opencode run` on the shared server,
+    // though new headless sessions and subagent child sessions start in auto mode.
+    registrations.push(
+      await ctx.tool.hook("execute.before", async (event) => {
+        if (!event?.sessionID) return;
+        if ((await getMode(event.sessionID)) !== "wait") {
+          armed.delete(event.sessionID);
+          pendingPrompts.delete(event.sessionID);
+          return;
+        }
+        if (isDesignSkillCall(event.tool, event.input)) {
+          armed.add(event.sessionID);
+          return;
+        }
+        if (armed.has(event.sessionID) && WRITE_TOOLS.has(String(event.tool || "").toLowerCase())) {
+          throw new Error(WRITE_GATE_REASON);
+        }
+      }),
+    );
+
+    registrations.push(
+      await ctx.tool.hook("execute.after", async (event) => {
+        if (!event?.sessionID || !armed.has(event.sessionID)) return;
+        if (String(event.tool || "").toLowerCase() !== "question") return;
+        if (event.status === "completed" && shouldDisarmFromQuestion(event.result)) {
+          armed.delete(event.sessionID);
+        }
+      }),
+    );
+
     return async () => {
+      armed.clear();
+      pendingPrompts.clear();
       for (const reg of registrations.reverse()) {
         await reg.dispose();
       }
