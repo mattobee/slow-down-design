@@ -131,15 +131,28 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   await deliverUser([{ type: "text", text: "Looks good, go ahead" }]);
   assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
 
-  // Expanding /skill:think-before-designing directly in a user prompt arms the gate without a read tool call.
+  // Expanding /skill:think-before-designing directly in a user prompt arms the gate without a read tool call,
+  // even when followed by a plain steering note in the same delivered batch.
+  await pi.handlers.turn_start?.({}, uiCtx);
   await deliverUser([
     { type: "text", text: '<skill name="think-before-designing" location="/pkg/SKILL.md">\nbody\n</skill>\n\nAdd an invite modal' },
   ]);
+  await deliverUser([{ type: "text", text: "Also check mobile" }]);
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/modal.tsx" } }, uiCtx))?.block, true);
 
-  // Delivering a steering or follow-up user message clears the gate.
+  // Delivering a steering or follow-up user message in a later batch clears the gate.
+  await pi.handlers.turn_start?.({}, uiCtx);
   await deliverUser([{ type: "text", text: "go ahead" }]);
   assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/modal.tsx" } }, uiCtx), undefined);
+
+  // Reverse mixed batch (plain note followed by expanded design skill) also arms the gate.
+  await pi.handlers.turn_start?.({}, uiCtx);
+  await deliverUser("Quick context");
+  await deliverUser('<skill name="think-before-designing" location="/pkg/SKILL.md">\nbody\n</skill>\n\nAdd billing');
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/billing.tsx" } }, uiCtx))?.block, true);
+  await pi.handlers.message_start({ type: "message_start", message: { role: "assistant", content: [] } }, uiCtx);
+  await deliverUser("go ahead");
+  assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/billing.tsx" } }, uiCtx), undefined);
 
   // Switching to auto or restoring a session resets the gate.
   await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
@@ -393,6 +406,7 @@ test("write-gate lifts after question tool completes with answers and stays arme
     await pi.handlers.tool_result({
       type: "tool_result",
       toolName: "question",
+      input: params,
       content: res.content,
       details: res.details,
       isError: Boolean(res.isError),
@@ -408,7 +422,20 @@ test("write-gate lifts after question tool completes with answers and stays arme
   await runQuestion({ questions: [] }, { mode: "tui", hasUI: true, ui: { select: async () => "1. Yes" } });
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // User presses Escape on the first question -> stays armed.
+  // Preliminary design-choice pickers (even yes/no) do not unlock or approve the turn.
+  await runQuestion(
+    { questions: [{ question: "Which channel?", options: [{ label: "Email" }, { label: "Slack" }] }] },
+    { mode: "tui", hasUI: true, ui: { select: async () => "1. Email" } },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  await runQuestion(
+    { questions: [{ question: "Keep existing mailer?" }] },
+    { mode: "tui", hasUI: true, ui: { select: async () => "1. Yes" } },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // User presses Escape on the approval picker -> stays armed.
   await runQuestion(
     { questions: [{ question: "Go ahead?", options: [{ label: "Go ahead" }, { label: "Discuss" }] }] },
     { mode: "tui", hasUI: true, ui: { select: async () => undefined } },
@@ -421,42 +448,32 @@ test("write-gate lifts after question tool completes with answers and stays arme
     {
       questions: [
         { question: "First?", options: [{ label: "Option A" }, { label: "Option B" }] },
-        { question: "Second?", options: [{ label: "Go ahead" }, { label: "Discuss" }] },
+        { question: "Go ahead?", options: [{ label: "Go ahead" }, { label: "Discuss" }] },
       ],
     },
     { mode: "tui", hasUI: true, ui: { select: async () => partialPicks.shift() } },
   );
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // Choosing "Discuss it further" or typing a discuss answer keeps the gate armed so the agent stops without editing.
-  const discussPicks = ["1. Option A", "2. Discuss it further"];
-  await runQuestion(
-    {
-      questions: [
-        { question: "Which option?", options: [{ label: "Option A" }, { label: "Option B" }] },
-        { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
-      ],
-    },
-    { mode: "tui", hasUI: true, ui: { select: async () => discussPicks.shift() } },
-  );
-  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
-
-  await runQuestion(
-    {
-      questions: [
-        { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
-      ],
-    },
-    {
-      mode: "tui",
-      hasUI: true,
-      ui: {
-        select: async () => "Type your own answer...",
-        input: async () => "I'd like to discuss this",
+  // Negative, hold, or discuss answers on the approval question keep the gate armed.
+  for (const answer of ["No", "Not yet, let's talk it through", "Discuss it further", "I'd like to discuss this"]) {
+    await runQuestion(
+      {
+        questions: [
+          { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
+        ],
       },
-    },
-  );
-  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+      {
+        mode: "tui",
+        hasUI: true,
+        ui: {
+          select: async () => "Type your own answer...",
+          input: async () => answer,
+        },
+      },
+    );
+    assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true, answer);
+  }
 
   // Final go-ahead lifts the gate even if an earlier answer was "Discuss".
   await runQuestion(
@@ -504,17 +521,31 @@ test("write-gate handles a third-party question tool via tool_result", async () 
   await pi.handlers.tool_result({
     type: "tool_result",
     toolName: "question",
+    input: { questions: [{ question: "Go ahead as written?" }] },
     content: [{ type: "text", text: "cancelled" }],
-    details: { cancelled: true, answers: ["Option A"] },
+    details: { cancelled: true, answers: ["Go ahead"] },
     isError: false,
   });
   assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
 
+  // Preliminary choice without a go-ahead question does not unlock.
   await pi.handlers.tool_result({
     type: "tool_result",
     toolName: "question",
+    input: { questions: [{ question: "Which approach?" }] },
     content: [{ type: "text", text: "Answer: Option A" }],
     details: { answers: ["Option A"] },
+    isError: false,
+  });
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
+
+  // Affirmative answer to the go-ahead question unlocks.
+  await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "question",
+    input: { questions: [{ question: "Go ahead as written, or discuss it further?" }] },
+    content: [{ type: "text", text: "Answer: Go ahead as written (Recommended)" }],
+    details: { answers: ["Go ahead as written (Recommended)"] },
     isError: false,
   });
   assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx), undefined);

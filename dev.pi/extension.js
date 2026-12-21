@@ -9,6 +9,13 @@ const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit"]);
 const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
+const APPROVAL_QUESTION_RE =
+  /\b(?:go\s+ahead|proceed|move\s+forward|discuss(?:\s+(?:it|this))?\s+further|or\s+discuss|approve|ready\s+to\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make)|(?:should|shall)\s+i\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make))\b/i;
+const APPROVAL_OPTION_RE = /\b(?:go\s+ahead\s+as\s+(?:written|proposed|planned)|discuss(?:\s+(?:it|this))?\s+further)\b/i;
+const HOLD_ANSWER_RE =
+  /^(?:no|nope|nah|not|hold\s+on|hold\s+off|wait|stop|cancel|pause|skip|reject|decline)\b|\b(?:discuss|talk\s+(?:it\s+|this\s+)?through|let'?s\s+talk|(?:don'?t|do\s+not|wouldn'?t|shouldn'?t)\s+(?:go\s+ahead|proceed|edit|write|build|change|make|start)|not\s+(?:yet|ready|now)|hold\s+(?:on|off)|changes?\s+first|rethink|reconsider)\b/i;
+const AFFIRMATIVE_ANSWER_RE =
+  /^(?:yes|yeah|yep|yup|sure|ok|okay|lgtm|approved?|confirmed?|go\s+ahead|proceed|continue|carry\s+on|move\s+forward|start|build(?:\s+it)?|implement(?:\s+it)?|do\s+it|make\s+it|ship\s+it|looks?\s+good|sounds?\s+good|all\s+good|fine(?:\s+by\s+me)?|good\s+to\s+go)\b|\b(?:go\s+ahead|proceed(?:\s+as\s+(?:written|proposed|planned))?|looks?\s+good|sounds?\s+good|good\s+to\s+go|lgtm|approved?)\b/i;
 const OTHER = "Type your own answer...";
 const canPrompt = (ctx) => Boolean(ctx?.hasUI && ctx?.mode === "tui");
 
@@ -21,31 +28,91 @@ function extractText(content) {
     .join("\n");
 }
 
-function isDiscussAnswer(text) {
-  return /\bdiscuss\b/i.test(String(text || ""));
+function cleanAnswer(text) {
+  return String(text || "").trim().replace(/^\d+\.\s+/, "");
 }
 
-function extractFinalAnswers(details) {
-  if (!details || typeof details !== "object") return null;
-  if (details.cancelled === true || details.aborted === true) return null;
-  const raw = details.answers;
-  let last;
-  if (Array.isArray(raw)) {
-    if (raw.length === 0) return [];
-    last = raw[raw.length - 1];
-  } else if (raw && typeof raw === "object") {
-    const entries = Object.values(raw);
-    if (entries.length === 0) return [];
-    last = entries[entries.length - 1];
-  } else {
-    return null;
-  }
-  const items = Array.isArray(last)
-    ? last
-    : last && typeof last === "object" && typeof last.answer === "string"
-      ? [last.answer]
-      : [last];
+function isApprovalQuestion(questionText, options) {
+  if (APPROVAL_QUESTION_RE.test(String(questionText || ""))) return true;
+  if (!Array.isArray(options)) return false;
+  return options.some((opt) => {
+    const label = typeof opt === "string" ? opt : opt?.label;
+    return typeof label === "string" && APPROVAL_OPTION_RE.test(label);
+  });
+}
+
+function isHoldAnswer(text) {
+  return HOLD_ANSWER_RE.test(cleanAnswer(text));
+}
+
+function isAffirmativeAnswer(text) {
+  const cleaned = cleanAnswer(text);
+  return cleaned.length > 0 && AFFIRMATIVE_ANSWER_RE.test(cleaned);
+}
+
+function extractEntryValues(entry) {
+  const items =
+    typeof entry === "string"
+      ? [entry]
+      : Array.isArray(entry)
+        ? entry
+        : entry && typeof entry === "object" && typeof entry.answer === "string"
+          ? [entry.answer]
+          : [];
   return items.filter((item) => typeof item === "string" && item.trim().length > 0);
+}
+
+function shouldDisarmFromQuestion(details, input) {
+  if (!details || typeof details !== "object") return false;
+  if (details.cancelled === true || details.aborted === true) return false;
+  const raw = details.answers;
+  const questions =
+    Array.isArray(input?.questions) && input.questions.length > 0
+      ? input.questions
+      : Array.isArray(details.questions) && details.questions.length > 0
+        ? details.questions
+        : null;
+
+  let questionText = "";
+  let options = [];
+  let values = [];
+
+  if (questions) {
+    const lastQ = questions[questions.length - 1];
+    if (!lastQ || typeof lastQ !== "object" || typeof lastQ.question !== "string") return false;
+    questionText = lastQ.question;
+    options = Array.isArray(lastQ.options) ? lastQ.options : [];
+    if (Array.isArray(raw)) {
+      if (raw.length < questions.length) return false;
+      values = extractEntryValues(raw[raw.length - 1]);
+    } else if (raw && typeof raw === "object") {
+      if (!Object.hasOwn(raw, questionText)) return false;
+      values = extractEntryValues(raw[questionText]);
+    } else {
+      return false;
+    }
+  } else if (Array.isArray(raw) && raw.length > 0) {
+    const last = raw[raw.length - 1];
+    if (!last || typeof last !== "object" || typeof last.question !== "string") return false;
+    questionText = last.question;
+    options = Array.isArray(last.options) ? last.options : [];
+    values = extractEntryValues(last);
+  } else if (raw && typeof raw === "object") {
+    const entries = Object.entries(raw);
+    if (entries.length === 0) return false;
+    const [qText, val] = entries[entries.length - 1];
+    questionText = qText;
+    values = extractEntryValues(val);
+  } else {
+    return false;
+  }
+
+  return (
+    isApprovalQuestion(questionText, options) &&
+    values.length > 0 &&
+    values.some(isAffirmativeAnswer) &&
+    !values.some(isHoldAnswer)
+  );
 }
 
 export function hasDesignSkillBlock(content) {
@@ -200,6 +267,7 @@ export default function slowDesign(pi) {
   let registeredQuestion = false;
   let armed = false;
   let approved = false;
+  let inUserBatch = false;
 
   const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "Slow Design" : undefined);
   const restore = (ctx) => {
@@ -207,6 +275,7 @@ export default function slowDesign(pi) {
     on = isOn(sessions?.getBranch?.() || sessions?.getEntries?.());
     armed = false;
     approved = false;
+    inUserBatch = false;
     showStatus(ctx);
   };
 
@@ -223,6 +292,7 @@ export default function slowDesign(pi) {
       if (!on) {
         armed = false;
         approved = false;
+        inUserBatch = false;
       }
       pi.appendEntry(ENTRY, { on });
       showStatus(ctx);
@@ -239,13 +309,30 @@ export default function slowDesign(pi) {
     restore(ctx);
   });
   pi.on("session_tree", async (_event, ctx) => restore(ctx));
+  pi.on("turn_start", async () => {
+    inUserBatch = false;
+  });
+  pi.on("turn_end", async () => {
+    inUserBatch = false;
+  });
 
-  // Reset only when a user message is delivered (not when a follow-up is merely queued),
-  // and arm immediately if /skill:think-before-designing was expanded into that message.
+  // Reset once per delivered user-message batch (not when a follow-up is merely queued),
+  // and accumulate /skill:think-before-designing detections across all user messages in that batch.
   pi.on("message_start", async (event, ctx) => {
-    if (event?.message?.role !== "user") return;
-    approved = false;
-    armed = on && canPrompt(ctx) && hasDesignSkillBlock(event.message.content);
+    const role = event?.message?.role;
+    if (role === "assistant") {
+      inUserBatch = false;
+      return;
+    }
+    if (role !== "user") return;
+    if (!inUserBatch) {
+      inUserBatch = true;
+      approved = false;
+      armed = false;
+    }
+    if (on && canPrompt(ctx) && hasDesignSkillBlock(event.message.content)) {
+      armed = true;
+    }
   });
 
   pi.on("before_agent_start", async (event) => {
@@ -261,6 +348,7 @@ export default function slowDesign(pi) {
   });
 
   pi.on("tool_call", async (event, ctx) => {
+    inUserBatch = false;
     if (!on || !canPrompt(ctx)) return;
     if (isDesignSkillCall(event?.toolName, event?.input)) {
       if (!approved) armed = true;
@@ -272,10 +360,10 @@ export default function slowDesign(pi) {
   });
 
   pi.on("tool_result", async (event) => {
+    inUserBatch = false;
     if (!armed || String(event?.toolName || "").toLowerCase() !== QUESTION_TOOL.name) return;
     if (event.isError) return;
-    const answers = extractFinalAnswers(event.details);
-    if (answers && answers.length > 0 && !answers.some(isDiscussAnswer)) {
+    if (shouldDisarmFromQuestion(event.details, event.input)) {
       armed = false;
       approved = true;
     }

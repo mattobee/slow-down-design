@@ -224,18 +224,27 @@ test("nested JSON objects and strings inside tool_input cannot spoof top-level h
       "deny",
       parser,
     );
-    for (const discussText of ["Let's discuss", "Lets discuss", "I'd like to discuss this"]) {
+    // Preliminary pickers and negative/hold/discuss answers keep the gate armed on both parsers.
+    for (const [label, toolResponse] of [
+      ["preliminary choice", { questions: [{ question: "Which channel?" }], answers: { "Which channel?": "Email" } }],
+      ["preliminary yes/no", { questions: [{ question: "Keep existing mailer?" }], answers: { "Keep existing mailer?": "Yes" } }],
+      ["No", { answers: { "Go ahead?": "No" } }],
+      ["Not yet", { answers: { "Go ahead?": "Not yet, let's talk it through" } }],
+      ["Let's discuss", { answers: { "Go ahead?": "Let's discuss" } }],
+      ["Lets discuss", { answers: { "Go ahead?": "Lets discuss" } }],
+      ["I'd like to discuss this", { answers: { "Go ahead?": "I'd like to discuss this" } }],
+    ]) {
       run({
         session_id: "s1",
         hook_event_name: "PostToolUse",
         tool_name: "AskUserQuestion",
-        tool_response: { answers: { "Go ahead?": discussText } },
+        tool_response: toolResponse,
       });
       assert.equal(
         JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
           .hookSpecificOutput.permissionDecision,
         "deny",
-        `${parser}: ${discussText}`,
+        `${parser}: ${label}`,
       );
     }
 
@@ -261,12 +270,16 @@ test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and st
   preTool("Skill", { skill: "think-before-designing" });
   assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
 
-  // Error string, empty/whitespace answers, discuss-further answers, isError response, and subagent calls keep the gate armed.
+  // Error string, empty/whitespace/partial answers, preliminary choices, negative/hold/discuss answers, isError, and subagents keep the gate armed.
   for (const [resp, extra] of [
     ["User cancelled the prompt", {}],
     [{ questions: [], answers: {} }, {}],
     [{ questions: [], answers: { "Go ahead?": "   " } }, {}],
-    [{ questions: [{ question: "Q1" }, { question: "Q2" }], answers: { Q1: "Option A" } }, {}],
+    [{ questions: [{ question: "Q1" }, { question: "Go ahead?" }], answers: { Q1: "Option A" } }, {}],
+    [{ questions: [{ question: "Which approach?" }], answers: { "Which approach?": "Option A" } }, {}],
+    [{ questions: [{ question: "Keep existing mailer?" }], answers: { "Keep existing mailer?": "Yes" } }, {}],
+    [{ questions: [], answers: { "Go ahead?": "No" } }, {}],
+    [{ questions: [], answers: { "Go ahead?": "Not yet, let's talk it through" } }, {}],
     [{ questions: [], answers: { "Which approach?": "Option A", "Go ahead?": "Discuss it further" } }, {}],
     [{ questions: [], answers: { "Go ahead?": "I'd like to discuss this" } }, {}],
     [{ isError: true, answers: { "Go ahead?": "Yes" } }, {}],
