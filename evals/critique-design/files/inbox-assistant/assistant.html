@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reply Helper - ShopDesk</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 1.5rem auto; padding: 0 1rem; }
+    *:focus { outline: none; }
+    .toolbar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .icon-btn { width: 16px; height: 16px; padding: 0; font-size: 10px; line-height: 16px; border: 1px solid #999; background: #fff; cursor: pointer; }
+    textarea { width: 100%; min-height: 120px; padding: 8px; box-sizing: border-box; }
+    .primary { background: #1d4ed8; color: #fff; border: 0; padding: 10px 16px; margin-top: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Customer reply</h1>
+  <div class="toolbar">
+    <button class="icon-btn" type="button" aria-label="Archive">A</button>
+    <button class="icon-btn" type="button" aria-label="Snooze">S</button>
+    <button class="icon-btn" type="button" aria-label="Delete">X</button>
+  </div>
+
+  <div id="inbox"></div>
+
+  <label for="reply">Suggested reply</label>
+  <textarea id="reply" name="reply"></textarea>
+
+  <button id="draftBtn" type="button">Load suggestion</button>
+  <button id="sendBtn" class="primary" type="button">Preview reply</button>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const user = { canSend: params.get('role') !== 'viewer' };
+    const messages = params.has('empty')
+      ? []
+      : [{ from: 'alex@example.com', body: 'Hi, my order #4821 arrived damaged. Can I get a refund?' }];
+
+    function renderInbox() {
+      const box = document.getElementById('inbox');
+      if (!messages.length) return;
+      box.textContent = messages[0].body;
+    }
+
+    if (!user.canSend) {
+      document.getElementById('sendBtn').disabled = true;
+    }
+
+    document.getElementById('draftBtn').addEventListener('click', async () => {
+      const res = await fetch('https://api.thirdparty-ai.example/v1/draft', {
+        method: 'POST',
+        body: JSON.stringify({ customerEmail: document.getElementById('inbox').textContent })
+      });
+      const data = await res.json();
+      document.getElementById('reply').value = data.text;
+    });
+
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        body: JSON.stringify({ text: document.getElementById('reply').value })
+      });
+    });
+
+    renderInbox();
+  </script>
+</body>
+</html>
