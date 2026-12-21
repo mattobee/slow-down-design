@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "slow-down-design",
-  "description": "Agent skills for more thoughtful design: question the idea before building, critique the result, and check what the agent decided.",
+  "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "owner": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "slow-design",
-      "description": "Agent skills for more thoughtful design: question the idea before building, critique the result, and check what the agent decided.",
+      "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
       "source": "./",
       "category": "productivity"
     }

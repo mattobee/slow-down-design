@@ -1,7 +1,7 @@
 {
   "name": "slow-design",
   "version": "0.7.1",
-  "description": "Agent skills for more thoughtful design: question the idea before building, critique the result, and check what the agent decided.",
+  "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "author": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
@@ -13,7 +13,7 @@
   "hooks": "./com.openai.codex/hooks/hooks.json",
   "interface": {
     "displayName": "Slow Down Design",
-    "shortDescription": "Agent skills for more thoughtful design: question the idea before building, critique the result, and check what the agent decided",
+    "shortDescription": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided",
     "developerName": "Matt Obee",
     "category": "Productivity"
   }
