@@ -2,12 +2,19 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "slow-design",
   "version": "0.7.1",
-  "description": "Agent skills to help you slow down and think.",
+  "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "author": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
   },
-  "homepage": "https://github.com/mattobee/slow-down-design",
+  "homepage": "https://slowdown.design",
   "repository": "https://github.com/mattobee/slow-down-design",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ux",
+    "accessibility",
+    "design-critique",
+    "agent-skills"
+  ]
 }

@@ -1,16 +1,25 @@
 {
   "name": "@mattobee/slow-design",
   "version": "0.7.1",
-  "description": "Agent skills to help you slow down and think.",
+  "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "opencode-plugin",
+    "agent-skills",
+    "agent-plugins",
+    "opencode",
+    "pi",
+    "design",
+    "ux",
+    "accessibility",
+    "design-critique"
   ],
   "license": "MIT",
   "author": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
   },
-  "homepage": "https://github.com/mattobee/slow-down-design",
+  "homepage": "https://slowdown.design",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mattobee/slow-down-design.git"
