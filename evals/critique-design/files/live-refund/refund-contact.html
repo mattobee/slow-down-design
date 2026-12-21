@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missing order refund - Meadowbake</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 1.5rem auto; padding: 0 1rem; }
+    input, textarea { display: block; width: 100%; padding: .6rem; margin: .5rem 0; border: 1px solid #cbd5e1; box-sizing: border-box; }
+    textarea { min-height: 90px; }
+    .submit { background: #9a3412; color: #fff; padding: .8rem; text-align: center; cursor: pointer; margin-top: 1rem; }
+    .note { font-size: 12px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>Report a missing delivery</h1>
+  <p>Tell us what did not arrive and we will refund your order.</p>
+
+  <form id="refundForm">
+    <input id="orderId" placeholder="Order number">
+    <input id="email" type="email" placeholder="Email address">
+    <textarea id="details" placeholder="What was missing?"></textarea>
+    <div class="submit" onclick="sendRefund()">Send and refund</div>
+    <p class="note">Submitting sends a ticket to support@meadowbake.example and issues a Stripe refund to your card.</p>
+  </form>
+
+  <script>
+    async function sendRefund() {
+      const payload = {
+        orderId: document.getElementById('orderId').value,
+        email: document.getElementById('email').value,
+        details: document.getElementById('details').value
+      };
+      document.getElementById('refundForm').reset();
+      await fetch('https://support.meadowbake.example/api/refund-and-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+  </script>
+</body>
+</html>

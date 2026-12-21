@@ -10,7 +10,7 @@ A crit judges a design against its goal, so its owner can decide what to change.
 
 ## Steps
 
-1. Open the design: the files, screenshot, running page or design file, through whatever tool reaches it. If you cannot see part of it, such as a state that is only described, say which part and judge only what you can see.
+1. Open the design: the files, screenshot, running page or design file, through whatever tool reaches it. For a web page (running or in source files), read [live-page.md](references/live-page.md). If you cannot see part of it, such as a state that is only described, say which part and judge only what you can see.
 2. Find the goal: who it is for, what they are trying to do, and in what situation. Look in the request, its ticket, the conversation and the project. If none of these says, infer it from the design. Ask only when the design gives no clue. If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not ask: infer the goal and carry on.
 3. Find out how finished the design is, what the user wants feedback on, and which parts they say are settled.
 4. If you made this design in this session, hand the crit to a subagent that starts without this conversation, so the reasons behind your choices do not colour it. Do this only if you can start one that has the tools the crit needs, such as opening files, viewing the running page and searching feedback. Tell it to follow this skill, and give it only the design, the goal and where that came from, and what you found in step 3. Give the user its crit as written. Otherwise, do the crit yourself.
@@ -35,7 +35,7 @@ Write these parts in this order. Use plain prose lines except for Unknowns. Leav
 
 1. **Goal:** One line: who it is for and what it should help them do. Say whether this came from the user, a named source, or was inferred.
 2. **Strengths:** Up to three things to keep. Name each element and why it serves the goal.
-3. **Problems:** At most about five, and fewer is fine. Put what gets in the person's way most first, and related problems in one line. Each line names the exact element (a field, a button, a step, a line of the spec), the problem, who it affects and what it stops them doing. Do not include the fix, even as a hint: not "use a date picker" but "typing a date into three boxes is slow on a phone".
+3. **Problems:** At most about five, and fewer is fine. Put what gets in the person's way most first, and related problems in one line. Each line names the exact element (a field, a button, a step, a line of the spec), the problem, who it affects, what it stops them doing, and briefly how it was found (tried, seen, or read from the source or spec). Do not include the fix, even as a hint: not "use a date picker" but "typing a date into three boxes is slow on a phone".
 4. **Unknowns:** Use a bulleted list, one unknown per bullet. Say what only testing with people, real data or states not shown could settle, and the quickest way to find out.
 5. **Questions:** Only those whose answer would change the crit.
 
@@ -47,6 +47,7 @@ Always list a missing label, keyboard path, error announcement, validation or wa
 - Say what happens to the person, not which principle or WCAG number is broken.
 - Do not invent evidence. "Most users will miss this" needs data. Without it, say what could happen and to whom. A note in the design saying "accessible" is not evidence either.
 - State what you can see without hedging. Put what you cannot tell under "Unknowns".
+- Sizes read from a screenshot are estimates; a prototype transition counts as tried only if you used it, and an unlinked frame is a designed state, not behaviour.
 - On a sketch, wireframe or early spec, judge the goal, structure and flow, and leave out visual polish, placeholder content and wording details. On polished or live work, those details count.
 - Cover what the user asked for feedback on first. Do not reopen settled parts.
 - Judge several options against the same goal, side by side, and say what in each serves it best. Do not pick a winner unless asked.
