@@ -1,7 +1,7 @@
 {
   "name": "slow-design",
   "version": "0.7.1",
-  "description": "Agent skills to help you slow down and think.",
+  "description": "Agent skills to think through a design before building, critique existing work, and list decisions made without asking.",
   "author": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"

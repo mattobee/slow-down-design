@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "slow-down-design",
-  "description": "Agent skills to help you slow down and think.",
+  "description": "Agent skills to think through a design before building, critique existing work, and list decisions made without asking.",
   "owner": {
     "name": "Matt Obee",
     "url": "https://github.com/mattobee"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "slow-design",
-      "description": "Agent skills to help you slow down and think.",
+      "description": "Agent skills to think through a design before building, critique existing work, and list decisions made without asking.",
       "source": "./",
       "category": "productivity"
     }
