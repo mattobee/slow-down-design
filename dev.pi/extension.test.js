@@ -422,20 +422,7 @@ test("write-gate lifts after question tool completes with answers and stays arme
   await runQuestion({ questions: [] }, { mode: "tui", hasUI: true, ui: { select: async () => "1. Yes" } });
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // Preliminary design-choice pickers (even yes/no) do not unlock or approve the turn.
-  await runQuestion(
-    { questions: [{ question: "Which channel?", options: [{ label: "Email" }, { label: "Slack" }] }] },
-    { mode: "tui", hasUI: true, ui: { select: async () => "1. Email" } },
-  );
-  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
-
-  await runQuestion(
-    { questions: [{ question: "Keep existing mailer?" }] },
-    { mode: "tui", hasUI: true, ui: { select: async () => "1. Yes" } },
-  );
-  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
-
-  // User presses Escape on the approval picker -> stays armed.
+  // User presses Escape on the first question -> stays armed.
   await runQuestion(
     { questions: [{ question: "Go ahead?", options: [{ label: "Go ahead" }, { label: "Discuss" }] }] },
     { mode: "tui", hasUI: true, ui: { select: async () => undefined } },
@@ -448,45 +435,17 @@ test("write-gate lifts after question tool completes with answers and stays arme
     {
       questions: [
         { question: "First?", options: [{ label: "Option A" }, { label: "Option B" }] },
-        { question: "Go ahead?", options: [{ label: "Go ahead" }, { label: "Discuss" }] },
+        { question: "Second?", options: [{ label: "Go ahead" }, { label: "Discuss" }] },
       ],
     },
     { mode: "tui", hasUI: true, ui: { select: async () => partialPicks.shift() } },
   );
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // Negative, hold, or discuss answers on the approval question keep the gate armed.
-  for (const answer of ["No", "Not yet, let's talk it through", "Discuss it further", "I'd like to discuss this"]) {
-    await runQuestion(
-      {
-        questions: [
-          { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
-        ],
-      },
-      {
-        mode: "tui",
-        hasUI: true,
-        ui: {
-          select: async () => "Type your own answer...",
-          input: async () => answer,
-        },
-      },
-    );
-    assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true, answer);
-  }
-
-  // Final go-ahead lifts the gate even if an earlier answer was "Discuss".
+  // Completed non-cancelled picker lifts the gate without inspecting phrasing.
   await runQuestion(
-    {
-      questions: [
-        { question: "Which tab?", options: [{ label: "Discuss" }, { label: "Activity" }] },
-        { question: "Go ahead?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
-      ],
-    },
-    (() => {
-      const picks = ["1. Discuss", "1. Go ahead as written (Recommended)"];
-      return { mode: "tui", hasUI: true, ui: { select: async () => picks.shift() } };
-    })(),
+    { questions: [{ question: "Which channel?", options: [{ label: "Email" }, { label: "Slack" }] }] },
+    { mode: "tui", hasUI: true, ui: { select: async () => "1. Email" } },
   );
   assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
 
@@ -521,31 +480,28 @@ test("write-gate handles a third-party question tool via tool_result", async () 
   await pi.handlers.tool_result({
     type: "tool_result",
     toolName: "question",
-    input: { questions: [{ question: "Go ahead as written?" }] },
     content: [{ type: "text", text: "cancelled" }],
-    details: { cancelled: true, answers: ["Go ahead"] },
+    details: { cancelled: true, answers: ["Option A"] },
     isError: false,
   });
   assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
 
-  // Preliminary choice without a go-ahead question does not unlock.
+  // Empty answers keep the gate armed.
   await pi.handlers.tool_result({
     type: "tool_result",
     toolName: "question",
-    input: { questions: [{ question: "Which approach?" }] },
+    content: [{ type: "text", text: "" }],
+    details: { answers: ["   "] },
+    isError: false,
+  });
+  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
+
+  // Non-empty answer in structured details unlocks.
+  await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "question",
     content: [{ type: "text", text: "Answer: Option A" }],
     details: { answers: ["Option A"] },
-    isError: false,
-  });
-  assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx))?.block, true);
-
-  // Affirmative answer to the go-ahead question unlocks.
-  await pi.handlers.tool_result({
-    type: "tool_result",
-    toolName: "question",
-    input: { questions: [{ question: "Go ahead as written, or discuss it further?" }] },
-    content: [{ type: "text", text: "Answer: Go ahead as written (Recommended)" }],
-    details: { answers: ["Go ahead as written (Recommended)"] },
     isError: false,
   });
   assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/a.js" } }, uiCtx), undefined);

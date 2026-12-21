@@ -15,13 +15,6 @@ const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit", "patch", "apply_patch", "multiedit"]);
 const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
-const APPROVAL_QUESTION_RE =
-  /\b(?:go\s+ahead|proceed|move\s+forward|discuss(?:\s+(?:it|this))?\s+further|or\s+discuss|approve|ready\s+to\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make)|(?:should|shall)\s+i\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make))\b/i;
-const APPROVAL_OPTION_RE = /\b(?:go\s+ahead\s+as\s+(?:written|proposed|planned)|discuss(?:\s+(?:it|this))?\s+further)\b/i;
-const HOLD_ANSWER_RE =
-  /^(?:no|nope|nah|not|hold\s+on|hold\s+off|wait|stop|cancel|pause|skip|reject|decline)\b|\b(?:discuss|talk\s+(?:it\s+|this\s+)?through|let'?s\s+talk|(?:don'?t|do\s+not|wouldn'?t|shouldn'?t)\s+(?:go\s+ahead|proceed|edit|write|build|change|make|start)|not\s+(?:yet|ready|now)|hold\s+(?:on|off)|changes?\s+first|rethink|reconsider)\b/i;
-const AFFIRMATIVE_ANSWER_RE =
-  /^(?:yes|yeah|yep|yup|sure|ok|okay|lgtm|approved?|confirmed?|go\s+ahead|proceed|continue|carry\s+on|move\s+forward|start|build(?:\s+it)?|implement(?:\s+it)?|do\s+it|make\s+it|ship\s+it|looks?\s+good|sounds?\s+good|all\s+good|fine(?:\s+by\s+me)?|good\s+to\s+go)\b|\b(?:go\s+ahead|proceed(?:\s+as\s+(?:written|proposed|planned))?|looks?\s+good|sounds?\s+good|good\s+to\s+go|lgtm|approved?)\b/i;
 const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills");
 
 function isDesignSkillId(raw) {
@@ -33,29 +26,7 @@ function hasDesignSkillAttachment(skills) {
   return Array.isArray(skills) && skills.some((item) => isDesignSkillId(item?.id || item?.name));
 }
 
-function cleanAnswer(text) {
-  return String(text || "").trim().replace(/^\d+\.\s+/, "");
-}
-
-function isApprovalQuestion(questionText, options) {
-  if (APPROVAL_QUESTION_RE.test(String(questionText || ""))) return true;
-  if (!Array.isArray(options)) return false;
-  return options.some((opt) => {
-    const label = typeof opt === "string" ? opt : opt?.label;
-    return typeof label === "string" && APPROVAL_OPTION_RE.test(label);
-  });
-}
-
-function isHoldAnswer(text) {
-  return HOLD_ANSWER_RE.test(cleanAnswer(text));
-}
-
-function isAffirmativeAnswer(text) {
-  const cleaned = cleanAnswer(text);
-  return cleaned.length > 0 && AFFIRMATIVE_ANSWER_RE.test(cleaned);
-}
-
-function extractEntryValues(entry) {
+function extractAnswerValues(entry) {
   const items =
     typeof entry === "string"
       ? [entry]
@@ -67,57 +38,18 @@ function extractEntryValues(entry) {
   return items.filter((item) => typeof item === "string" && item.trim().length > 0);
 }
 
-function shouldDisarmFromQuestion(result, questionsInput) {
-  const raw = result?.output?.answers ?? result?.metadata?.answers;
-  const questions =
-    Array.isArray(questionsInput) && questionsInput.length > 0
-      ? questionsInput
-      : Array.isArray(result?.output?.questions) && result.output.questions.length > 0
-        ? result.output.questions
-        : Array.isArray(result?.metadata?.questions) && result.metadata.questions.length > 0
-          ? result.metadata.questions
-          : null;
-
-  let questionText = "";
-  let options = [];
-  let values = [];
-
-  if (questions) {
-    const lastQ = questions[questions.length - 1];
-    if (!lastQ || typeof lastQ !== "object" || typeof lastQ.question !== "string") return false;
-    questionText = lastQ.question;
-    options = Array.isArray(lastQ.options) ? lastQ.options : [];
-    if (Array.isArray(raw)) {
-      if (raw.length < questions.length) return false;
-      values = extractEntryValues(raw[raw.length - 1]);
-    } else if (raw && typeof raw === "object") {
-      if (!Object.hasOwn(raw, questionText)) return false;
-      values = extractEntryValues(raw[questionText]);
-    } else {
-      return false;
-    }
-  } else if (Array.isArray(raw) && raw.length > 0) {
-    const last = raw[raw.length - 1];
-    if (!last || typeof last !== "object" || typeof last.question !== "string") return false;
-    questionText = last.question;
-    options = Array.isArray(last.options) ? last.options : [];
-    values = extractEntryValues(last);
-  } else if (raw && typeof raw === "object") {
-    const entries = Object.entries(raw);
-    if (entries.length === 0) return false;
-    const [qText, val] = entries[entries.length - 1];
-    questionText = qText;
-    values = extractEntryValues(val);
-  } else {
+function hasQuestionAnswer(result) {
+  if (
+    result?.output?.cancelled === true ||
+    result?.output?.aborted === true ||
+    result?.metadata?.cancelled === true ||
+    result?.metadata?.aborted === true
+  ) {
     return false;
   }
-
-  return (
-    isApprovalQuestion(questionText, options) &&
-    values.length > 0 &&
-    values.some(isAffirmativeAnswer) &&
-    !values.some(isHoldAnswer)
-  );
+  const raw = result?.output?.answers ?? result?.metadata?.answers;
+  const entries = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.values(raw) : [];
+  return entries.some((entry) => extractAnswerValues(entry).length > 0);
 }
 
 export function isDesignSkillCall(tool, input) {
@@ -218,33 +150,6 @@ export default Plugin.define({
     const armed = new Set();
     const approved = new Set();
     const pendingPrompts = new Map();
-    const pendingQuestions = new Map();
-    const rememberQuestion = (sessionID, callID, input) => {
-      if (!sessionID || !Array.isArray(input?.questions)) return;
-      let calls = pendingQuestions.get(sessionID);
-      if (!calls) {
-        calls = new Map();
-        pendingQuestions.set(sessionID, calls);
-      }
-      calls.set(callID ?? "_", input.questions);
-    };
-    const takeQuestion = (sessionID, callID) => {
-      const calls = pendingQuestions.get(sessionID);
-      if (!calls) return undefined;
-      let questions;
-      if (callID !== undefined && calls.has(callID)) {
-        questions = calls.get(callID);
-        calls.delete(callID);
-      } else {
-        const lastKey = Array.from(calls.keys()).pop();
-        if (lastKey !== undefined) {
-          questions = calls.get(lastKey);
-          calls.delete(lastKey);
-        }
-      }
-      if (calls.size === 0) pendingQuestions.delete(sessionID);
-      return questions;
-    };
     const runForSession = (sessionID, task) => {
       const prev = queues.get(sessionID) ?? Promise.resolve();
       const next = prev.then(task, task);
@@ -304,7 +209,6 @@ export default Plugin.define({
                 armed.delete(sessionID);
                 approved.delete(sessionID);
                 pendingPrompts.delete(sessionID);
-                pendingQuestions.delete(sessionID);
               }
               await rpc.events.emit("modeChanged", { sessionID, mode: arg });
               await ctx.session.synthetic({
@@ -335,7 +239,6 @@ export default Plugin.define({
           if (pending.size === 0) pendingPrompts.delete(event.sessionID);
           if (deliveredAny) {
             approved.delete(event.sessionID);
-            pendingQuestions.delete(event.sessionID);
             if (mode === "wait" && deliveredDesignSkill) armed.add(event.sessionID);
             else armed.delete(event.sessionID);
           }
@@ -368,19 +271,13 @@ export default Plugin.define({
           armed.delete(event.sessionID);
           approved.delete(event.sessionID);
           pendingPrompts.delete(event.sessionID);
-          pendingQuestions.delete(event.sessionID);
           return;
         }
         if (isDesignSkillCall(event.tool, event.input)) {
           if (!approved.has(event.sessionID)) armed.add(event.sessionID);
           return;
         }
-        const toolName = String(event.tool || "").toLowerCase();
-        if (toolName === "question" && armed.has(event.sessionID)) {
-          rememberQuestion(event.sessionID, event.callID, event.input);
-          return;
-        }
-        if (armed.has(event.sessionID) && WRITE_TOOLS.has(toolName)) {
+        if (armed.has(event.sessionID) && WRITE_TOOLS.has(String(event.tool || "").toLowerCase())) {
           throw new Error(WRITE_GATE_REASON);
         }
       }),
@@ -388,11 +285,9 @@ export default Plugin.define({
 
     registrations.push(
       await ctx.tool.hook("execute.after", async (event) => {
-        if (String(event?.tool || "").toLowerCase() !== "question") return;
-        const remembered = takeQuestion(event?.sessionID, event?.callID);
         if (!event?.sessionID || !armed.has(event.sessionID)) return;
-        const questions = event.input?.questions ?? remembered;
-        if (event.status === "completed" && shouldDisarmFromQuestion(event.result, questions)) {
+        if (String(event.tool || "").toLowerCase() !== "question") return;
+        if (event.status === "completed" && hasQuestionAnswer(event.result)) {
           armed.delete(event.sessionID);
           approved.add(event.sessionID);
         }
@@ -403,7 +298,6 @@ export default Plugin.define({
       armed.clear();
       approved.clear();
       pendingPrompts.clear();
-      pendingQuestions.clear();
       for (const reg of registrations.reverse()) {
         await reg.dispose();
       }

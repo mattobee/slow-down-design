@@ -18,21 +18,6 @@ parse_json() {
       if type == "object" then
         def s: if type == "string" then gsub("[\r\n]+"; " ") else "" end;
         def trim: gsub("^[ \t\r\n]+|[ \t\r\n]+$"; "");
-        def clean: trim | sub("^[0-9]+\\.\\s+"; "");
-        def is_approval_q:
-          test("\\b(?:go\\s+ahead|proceed|move\\s+forward|discuss(?:\\s+(?:it|this))?\\s+further|or\\s+discuss|approve|ready\\s+to\\s+(?:go\\s+ahead|proceed|build|implement|start|edit|create|make)|(?:should|shall)\\s+i\\s+(?:go\\s+ahead|proceed|build|implement|start|edit|create|make))\\b"; "i");
-        def is_approval_opt:
-          test("\\b(?:go\\s+ahead\\s+as\\s+(?:written|proposed|planned)|discuss(?:\\s+(?:it|this))?\\s+further)\\b"; "i");
-        def is_hold:
-          clean | test("^(?:no|nope|nah|not|hold\\s+on|hold\\s+off|wait|stop|cancel|pause|skip|reject|decline)\\b|\\b(?:discuss|talk\\s+(?:it\\s+|this\\s+)?through|let\\u0027?s\\s+talk|(?:don\\u0027?t|do\\s+not|wouldn\\u0027?t|shouldn\\u0027?t)\\s+(?:go\\s+ahead|proceed|edit|write|build|change|make|start)|not\\s+(?:yet|ready|now)|hold\\s+(?:on|off)|changes?\\s+first|rethink|reconsider)\\b"; "i");
-        def is_affirm:
-          clean | (length > 0 and test("^(?:yes|yeah|yep|yup|sure|ok|okay|lgtm|approved?|confirmed?|go\\s+ahead|proceed|continue|carry\\s+on|move\\s+forward|start|build(?:\\s+it)?|implement(?:\\s+it)?|do\\s+it|make\\s+it|ship\\s+it|looks?\\s+good|sounds?\\s+good|all\\s+good|fine(?:\\s+by\\s+me)?|good\\s+to\\s+go)\\b|\\b(?:go\\s+ahead|proceed(?:\\s+as\\s+(?:written|proposed|planned))?|looks?\\s+good|sounds?\\s+good|good\\s+to\\s+go|lgtm|approved?)\\b"; "i"));
-        def is_approval_question($q; $opts):
-          (($q | type) == "string" and ($q | is_approval_q)) or
-          (($opts | type) == "array" and ($opts | any(
-            (if type == "string" then . elif type == "object" and (.label | type) == "string" then .label else "" end)
-            | is_approval_opt
-          )));
         def answer_obj:
           if type == "object" then .
           elif type == "string" then (try fromjson catch null | if type == "object" then . else null end)
@@ -43,45 +28,13 @@ parse_json() {
           elif type == "object" and (.answer | type) == "string" then [.answer]
           else [] end
           | map(trim | select(length > 0));
-        def final_qa($r; $ti):
-          ($r.answers) as $ans |
-          (($r.questions | if type == "array" and length > 0 then . else null end)
-           // ($ti.questions | if type == "array" and length > 0 then . else null end)) as $qs |
-          if $qs != null then
-            ($qs[-1]) as $lq |
-            if ($lq | type) == "object" and ($lq.question | type) == "string" then
-              {
-                q: $lq.question,
-                opts: ($lq.options // []),
-                vals: (
-                  if ($ans | type) == "object" then
-                    if ($ans | has($lq.question)) then ($ans[$lq.question] | entry_values) else [] end
-                  elif ($ans | type) == "array" and ($ans | length) >= ($qs | length) then
-                    ($ans[-1] | entry_values)
-                  else [] end
-                )
-              }
-            else { q: "", opts: [], vals: [] } end
-          elif ($ans | type) == "object" then
-            ($ans | to_entries) as $e |
-            if ($e | length) > 0 then { q: $e[-1].key, opts: [], vals: ($e[-1].value | entry_values) }
-            else { q: "", opts: [], vals: [] } end
-          elif ($ans | type) == "array" and ($ans | length) > 0
-               and ($ans[-1] | type) == "object"
-               and ($ans[-1].question | type) == "string" then
-            { q: $ans[-1].question, opts: ($ans[-1].options // []), vals: ($ans[-1] | entry_values) }
-          else { q: "", opts: [], vals: [] } end;
         def has_answer:
           (.tool_response | answer_obj) as $r |
-          (.tool_input | if type == "object" then . else {} end) as $ti |
-          if $r == null or $r.isError == true or $r.is_error == true then ""
-          else
-            final_qa($r; $ti) as $qa |
-            if is_approval_question($qa.q; $qa.opts)
-               and ($qa.vals | length) > 0
-               and ($qa.vals | any(is_affirm))
-               and (($qa.vals | any(is_hold)) | not) then "1" else "" end
-          end;
+          if $r == null or $r.isError == true or $r.is_error == true
+             or $r.cancelled == true or $r.aborted == true then ""
+          elif ($r.answers | type) == "object" or ($r.answers | type) == "array" then
+            if ([$r.answers[] | entry_values[]] | length) > 0 then "1" else "" end
+          else "" end;
         "jq",
         (.session_id | s),
         (.hook_event_name | s),
@@ -100,7 +53,7 @@ parse_json() {
   fi
   if command -v python3 >/dev/null 2>&1; then
     if out=$(printf '%s' "$input" | python3 -c '
-import json, re, sys
+import json, sys
 try:
     d = json.load(sys.stdin)
 except Exception:
@@ -110,33 +63,6 @@ if not isinstance(d, dict):
 ti = d.get("tool_input") if isinstance(d.get("tool_input"), dict) else {}
 def s(v):
     return " ".join(v.splitlines()) if isinstance(v, str) else ""
-APPROVAL_Q_RE = re.compile(
-    r"\b(?:go\s+ahead|proceed|move\s+forward|discuss(?:\s+(?:it|this))?\s+further|or\s+discuss|approve|ready\s+to\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make)|(?:should|shall)\s+i\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make))\b",
-    re.IGNORECASE,
-)
-APPROVAL_OPT_RE = re.compile(
-    r"\b(?:go\s+ahead\s+as\s+(?:written|proposed|planned)|discuss(?:\s+(?:it|this))?\s+further)\b",
-    re.IGNORECASE,
-)
-HOLD_RE = re.compile(
-    r"^(?:no|nope|nah|not|hold\s+on|hold\s+off|wait|stop|cancel|pause|skip|reject|decline)\b|\b(?:discuss|talk\s+(?:it\s+|this\s+)?through|let\x27?s\s+talk|(?:don\x27?t|do\s+not|wouldn\x27?t|shouldn\x27?t)\s+(?:go\s+ahead|proceed|edit|write|build|change|make|start)|not\s+(?:yet|ready|now)|hold\s+(?:on|off)|changes?\s+first|rethink|reconsider)\b",
-    re.IGNORECASE,
-)
-AFFIRM_RE = re.compile(
-    r"^(?:yes|yeah|yep|yup|sure|ok|okay|lgtm|approved?|confirmed?|go\s+ahead|proceed|continue|carry\s+on|move\s+forward|start|build(?:\s+it)?|implement(?:\s+it)?|do\s+it|make\s+it|ship\s+it|looks?\s+good|sounds?\s+good|all\s+good|fine(?:\s+by\s+me)?|good\s+to\s+go)\b|\b(?:go\s+ahead|proceed(?:\s+as\s+(?:written|proposed|planned))?|looks?\s+good|sounds?\s+good|good\s+to\s+go|lgtm|approved?)\b",
-    re.IGNORECASE,
-)
-def clean_answer(v):
-    return re.sub(r"^\d+\.\s+", "", v.strip())
-def is_approval_question(q, opts):
-    if isinstance(q, str) and APPROVAL_Q_RE.search(q):
-        return True
-    if isinstance(opts, list):
-        for opt in opts:
-            label = opt if isinstance(opt, str) else opt.get("label") if isinstance(opt, dict) else None
-            if isinstance(label, str) and APPROVAL_OPT_RE.search(label):
-                return True
-    return False
 def entry_values(v):
     if isinstance(v, str):
         items = [v]
@@ -147,48 +73,22 @@ def entry_values(v):
     else:
         items = []
     return [x.strip() for x in items if x.strip()]
-def final_qa(r, tool_in):
-    ans = r.get("answers")
-    qs = r.get("questions") if isinstance(r.get("questions"), list) and r.get("questions") else None
-    if qs is None and isinstance(tool_in.get("questions"), list) and tool_in.get("questions"):
-        qs = tool_in.get("questions")
-    if qs is not None:
-        lq = qs[-1]
-        if not (isinstance(lq, dict) and isinstance(lq.get("question"), str)):
-            return "", [], []
-        q = lq["question"]
-        opts = lq.get("options") if isinstance(lq.get("options"), list) else []
-        if isinstance(ans, dict):
-            vals = entry_values(ans[q]) if q in ans else []
-        elif isinstance(ans, list) and len(ans) >= len(qs):
-            vals = entry_values(ans[-1])
-        else:
-            vals = []
-        return q, opts, vals
-    if isinstance(ans, dict) and ans:
-        q, val = list(ans.items())[-1]
-        return q, [], entry_values(val)
-    if isinstance(ans, list) and ans and isinstance(ans[-1], dict) and isinstance(ans[-1].get("question"), str):
-        opts = ans[-1].get("options") if isinstance(ans[-1].get("options"), list) else []
-        return ans[-1]["question"], opts, entry_values(ans[-1])
-    return "", [], []
 tr = d.get("tool_response")
 if isinstance(tr, str):
     try:
         tr = json.loads(tr)
     except Exception:
         tr = None
-if isinstance(tr, dict) and tr.get("isError") is not True and tr.get("is_error") is not True:
-    q, opts, vals = final_qa(tr, ti)
-    cleaned = [clean_answer(v) for v in vals]
-    has_answer = (
-        "1"
-        if is_approval_question(q, opts)
-        and cleaned
-        and any(c and AFFIRM_RE.search(c) for c in cleaned)
-        and not any(HOLD_RE.search(c) for c in cleaned)
-        else ""
-    )
+if (
+    isinstance(tr, dict)
+    and tr.get("isError") is not True
+    and tr.get("is_error") is not True
+    and tr.get("cancelled") is not True
+    and tr.get("aborted") is not True
+):
+    ans = tr.get("answers")
+    entries = list(ans.values()) if isinstance(ans, dict) else ans if isinstance(ans, list) else []
+    has_answer = "1" if any(entry_values(v) for v in entries) else ""
 else:
     has_answer = ""
 print("python3")

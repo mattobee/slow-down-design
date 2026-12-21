@@ -209,30 +209,14 @@ test("nested JSON objects and strings inside tool_input cannot spoof top-level h
     });
     assert.equal(JSON.parse(spoof).hookSpecificOutput.permissionDecision, "deny", parser);
 
-    // Failed/empty AskUserQuestion PostToolUse keeps the gate armed on both parsers.
-    run({ session_id: "s1", hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", tool_response: "User declined" });
-    assert.equal(
-      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
-        .hookSpecificOutput.permissionDecision,
-      "deny",
-      parser,
-    );
-    run({ session_id: "s1", hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", tool_response: { answers: {} } });
-    assert.equal(
-      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
-        .hookSpecificOutput.permissionDecision,
-      "deny",
-      parser,
-    );
-    // Preliminary pickers and negative/hold/discuss answers keep the gate armed on both parsers.
+    // Failed, cancelled, or empty AskUserQuestion PostToolUse keeps the gate armed on both parsers.
     for (const [label, toolResponse] of [
-      ["preliminary choice", { questions: [{ question: "Which channel?" }], answers: { "Which channel?": "Email" } }],
-      ["preliminary yes/no", { questions: [{ question: "Keep existing mailer?" }], answers: { "Keep existing mailer?": "Yes" } }],
-      ["No", { answers: { "Go ahead?": "No" } }],
-      ["Not yet", { answers: { "Go ahead?": "Not yet, let's talk it through" } }],
-      ["Let's discuss", { answers: { "Go ahead?": "Let's discuss" } }],
-      ["Lets discuss", { answers: { "Go ahead?": "Lets discuss" } }],
-      ["I'd like to discuss this", { answers: { "Go ahead?": "I'd like to discuss this" } }],
+      ["error string", "User declined"],
+      ["empty answers", { answers: {} }],
+      ["whitespace answer", { answers: { "Go ahead?": "   " } }],
+      ["cancelled", { cancelled: true, answers: { "Go ahead?": "Yes" } }],
+      ["aborted", { aborted: true, answers: { "Go ahead?": "Yes" } }],
+      ["isError", { isError: true, answers: { "Go ahead?": "Yes" } }],
     ]) {
       run({
         session_id: "s1",
@@ -248,52 +232,48 @@ test("nested JSON objects and strings inside tool_input cannot spoof top-level h
       );
     }
 
-    // Answered AskUserQuestion PostToolUse lifts the gate on both parsers (including earlier "Discuss" + final "Go ahead").
-    const goAheadResponse = {
-      questions: [{ question: "Which tab?" }, { question: "Go ahead?" }],
-      answers: { "Which tab?": "Discuss", "Go ahead?": "Go ahead as written" },
+    // Any non-empty answered AskUserQuestion PostToolUse lifts the gate on both parsers (object or JSON string).
+    const response = {
+      questions: [{ question: "Which channel?" }],
+      answers: { "Which channel?": "Email" },
     };
     run({
       session_id: "s1",
       hook_event_name: "PostToolUse",
       tool_name: "AskUserQuestion",
-      tool_response: parser === "jq" ? goAheadResponse : JSON.stringify(goAheadResponse),
+      tool_response: parser === "jq" ? response : JSON.stringify(response),
     });
     assert.equal(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }), "", parser);
   }
 });
 
-test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and stays armed on failure, cancellation, discuss-further, or subagents", (t) => {
+test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and stays armed on failure, cancellation, or subagents", (t) => {
   const { prompt, preTool, postTool } = setUp(t);
   prompt("/slow-design wait");
   prompt("Build a notifications settings page");
   preTool("Skill", { skill: "think-before-designing" });
   assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
 
-  // Error string, empty/whitespace/partial answers, preliminary choices, negative/hold/discuss answers, isError, and subagents keep the gate armed.
+  // Error string, empty/whitespace answers, cancelled/aborted/isError responses, and subagents keep the gate armed.
   for (const [resp, extra] of [
     ["User cancelled the prompt", {}],
     [{ questions: [], answers: {} }, {}],
     [{ questions: [], answers: { "Go ahead?": "   " } }, {}],
-    [{ questions: [{ question: "Q1" }, { question: "Go ahead?" }], answers: { Q1: "Option A" } }, {}],
-    [{ questions: [{ question: "Which approach?" }], answers: { "Which approach?": "Option A" } }, {}],
-    [{ questions: [{ question: "Keep existing mailer?" }], answers: { "Keep existing mailer?": "Yes" } }, {}],
-    [{ questions: [], answers: { "Go ahead?": "No" } }, {}],
-    [{ questions: [], answers: { "Go ahead?": "Not yet, let's talk it through" } }, {}],
-    [{ questions: [], answers: { "Which approach?": "Option A", "Go ahead?": "Discuss it further" } }, {}],
-    [{ questions: [], answers: { "Go ahead?": "I'd like to discuss this" } }, {}],
+    [{ cancelled: true, answers: { "Go ahead?": "Yes" } }, {}],
+    [{ aborted: true, answers: { "Go ahead?": "Yes" } }, {}],
     [{ isError: true, answers: { "Go ahead?": "Yes" } }, {}],
+    [{ is_error: true, answers: { "Go ahead?": "Yes" } }, {}],
     [{ answers: { "Go ahead?": "Yes" } }, { agent_id: "sub-1" }],
   ]) {
     assert.equal(postTool("AskUserQuestion", resp, extra), "");
     assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
   }
 
-  // Real go-ahead answer on the final question lifts the gate in the same turn (even if an earlier answer was "Discuss").
+  // Non-empty answer lifts the gate in the same turn without inspecting phrasing.
   assert.equal(
     postTool("AskUserQuestion", {
-      questions: [{ question: "Which tab?" }, { question: "Go ahead?" }],
-      answers: { "Which tab?": "Discuss", "Go ahead?": "Go ahead as written (Recommended)" },
+      questions: [{ question: "Which approach?" }],
+      answers: { "Which approach?": "Option A" },
     }),
     "",
   );

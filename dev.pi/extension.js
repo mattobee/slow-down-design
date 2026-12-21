@@ -9,13 +9,6 @@ const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit"]);
 const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
-const APPROVAL_QUESTION_RE =
-  /\b(?:go\s+ahead|proceed|move\s+forward|discuss(?:\s+(?:it|this))?\s+further|or\s+discuss|approve|ready\s+to\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make)|(?:should|shall)\s+i\s+(?:go\s+ahead|proceed|build|implement|start|edit|create|make))\b/i;
-const APPROVAL_OPTION_RE = /\b(?:go\s+ahead\s+as\s+(?:written|proposed|planned)|discuss(?:\s+(?:it|this))?\s+further)\b/i;
-const HOLD_ANSWER_RE =
-  /^(?:no|nope|nah|not|hold\s+on|hold\s+off|wait|stop|cancel|pause|skip|reject|decline)\b|\b(?:discuss|talk\s+(?:it\s+|this\s+)?through|let'?s\s+talk|(?:don'?t|do\s+not|wouldn'?t|shouldn'?t)\s+(?:go\s+ahead|proceed|edit|write|build|change|make|start)|not\s+(?:yet|ready|now)|hold\s+(?:on|off)|changes?\s+first|rethink|reconsider)\b/i;
-const AFFIRMATIVE_ANSWER_RE =
-  /^(?:yes|yeah|yep|yup|sure|ok|okay|lgtm|approved?|confirmed?|go\s+ahead|proceed|continue|carry\s+on|move\s+forward|start|build(?:\s+it)?|implement(?:\s+it)?|do\s+it|make\s+it|ship\s+it|looks?\s+good|sounds?\s+good|all\s+good|fine(?:\s+by\s+me)?|good\s+to\s+go)\b|\b(?:go\s+ahead|proceed(?:\s+as\s+(?:written|proposed|planned))?|looks?\s+good|sounds?\s+good|good\s+to\s+go|lgtm|approved?)\b/i;
 const OTHER = "Type your own answer...";
 const canPrompt = (ctx) => Boolean(ctx?.hasUI && ctx?.mode === "tui");
 
@@ -28,29 +21,7 @@ function extractText(content) {
     .join("\n");
 }
 
-function cleanAnswer(text) {
-  return String(text || "").trim().replace(/^\d+\.\s+/, "");
-}
-
-function isApprovalQuestion(questionText, options) {
-  if (APPROVAL_QUESTION_RE.test(String(questionText || ""))) return true;
-  if (!Array.isArray(options)) return false;
-  return options.some((opt) => {
-    const label = typeof opt === "string" ? opt : opt?.label;
-    return typeof label === "string" && APPROVAL_OPTION_RE.test(label);
-  });
-}
-
-function isHoldAnswer(text) {
-  return HOLD_ANSWER_RE.test(cleanAnswer(text));
-}
-
-function isAffirmativeAnswer(text) {
-  const cleaned = cleanAnswer(text);
-  return cleaned.length > 0 && AFFIRMATIVE_ANSWER_RE.test(cleaned);
-}
-
-function extractEntryValues(entry) {
+function extractAnswerValues(entry) {
   const items =
     typeof entry === "string"
       ? [entry]
@@ -62,57 +33,12 @@ function extractEntryValues(entry) {
   return items.filter((item) => typeof item === "string" && item.trim().length > 0);
 }
 
-function shouldDisarmFromQuestion(details, input) {
+function hasQuestionAnswer(details) {
   if (!details || typeof details !== "object") return false;
   if (details.cancelled === true || details.aborted === true) return false;
   const raw = details.answers;
-  const questions =
-    Array.isArray(input?.questions) && input.questions.length > 0
-      ? input.questions
-      : Array.isArray(details.questions) && details.questions.length > 0
-        ? details.questions
-        : null;
-
-  let questionText = "";
-  let options = [];
-  let values = [];
-
-  if (questions) {
-    const lastQ = questions[questions.length - 1];
-    if (!lastQ || typeof lastQ !== "object" || typeof lastQ.question !== "string") return false;
-    questionText = lastQ.question;
-    options = Array.isArray(lastQ.options) ? lastQ.options : [];
-    if (Array.isArray(raw)) {
-      if (raw.length < questions.length) return false;
-      values = extractEntryValues(raw[raw.length - 1]);
-    } else if (raw && typeof raw === "object") {
-      if (!Object.hasOwn(raw, questionText)) return false;
-      values = extractEntryValues(raw[questionText]);
-    } else {
-      return false;
-    }
-  } else if (Array.isArray(raw) && raw.length > 0) {
-    const last = raw[raw.length - 1];
-    if (!last || typeof last !== "object" || typeof last.question !== "string") return false;
-    questionText = last.question;
-    options = Array.isArray(last.options) ? last.options : [];
-    values = extractEntryValues(last);
-  } else if (raw && typeof raw === "object") {
-    const entries = Object.entries(raw);
-    if (entries.length === 0) return false;
-    const [qText, val] = entries[entries.length - 1];
-    questionText = qText;
-    values = extractEntryValues(val);
-  } else {
-    return false;
-  }
-
-  return (
-    isApprovalQuestion(questionText, options) &&
-    values.length > 0 &&
-    values.some(isAffirmativeAnswer) &&
-    !values.some(isHoldAnswer)
-  );
+  const entries = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.values(raw) : [];
+  return entries.some((entry) => extractAnswerValues(entry).length > 0);
 }
 
 export function hasDesignSkillBlock(content) {
@@ -363,7 +289,7 @@ export default function slowDesign(pi) {
     inUserBatch = false;
     if (!armed || String(event?.toolName || "").toLowerCase() !== QUESTION_TOOL.name) return;
     if (event.isError) return;
-    if (shouldDisarmFromQuestion(event.details, event.input)) {
+    if (hasQuestionAnswer(event.details)) {
       armed = false;
       approved = true;
     }

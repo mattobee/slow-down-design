@@ -496,55 +496,44 @@ test("write-gate blocks file writes in the same turn after think-before-designin
 test("write-gate lifts when question tool completes with answers and stays armed on dismissal or empty answers", async () => {
   const env = makeCtx();
   await plugin.setup(env.ctx);
-  const before = (tool, input = {}, sessionID = "ses-a", callID) =>
-    env.toolHooks["execute.before"]({ sessionID, tool, input, ...(callID ? { callID } : {}) });
+  const before = (tool, input = {}, sessionID = "ses-a") => env.toolHooks["execute.before"]({ sessionID, tool, input });
   const after = (event) => env.toolHooks["execute.after"](event);
-  const askAndAnswer = async (questions, answers, { sessionID = "ses-a", callID = "q-call" } = {}) => {
-    await before("question", { questions }, sessionID, callID);
-    await after({ sessionID, callID, tool: "question", status: "completed", result: { output: { answers } } });
-  };
 
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
   await before("skill", { id: "think-before-designing" });
   await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
-  // Dismissed or failed question call keeps the gate armed.
-  await before("question", { questions: [{ question: "Go ahead as written?" }] }, "ses-a", "q-err");
-  await after({ sessionID: "ses-a", callID: "q-err", tool: "question", status: "error", error: new Error("The user dismissed this question") });
+  // Dismissed, failed, cancelled, or empty question calls keep the gate armed.
+  await after({ sessionID: "ses-a", tool: "question", status: "error", error: new Error("The user dismissed this question") });
   await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
-  // Completed question call with no answers or partial answers keeps the gate armed.
-  await askAndAnswer([{ question: "Go ahead as written?" }], [[]]);
-  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
-
-  await askAndAnswer([{ question: "Which channel?" }, { question: "Go ahead as written?" }], [["Email"]]);
-  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
-
-  // Preliminary design-choice pickers (even yes/no) do not unlock or approve the turn.
-  await askAndAnswer([{ question: "Which channel?", options: [{ label: "Email" }, { label: "Slack" }] }], [["Email"]]);
-  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
-
-  await askAndAnswer([{ question: "Keep existing mailer?", options: [{ label: "Yes" }, { label: "No" }] }], [["Yes"]]);
-  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
-
-  // Negative, hold, or discuss answers on the final go-ahead question keep the gate armed.
-  for (const finalAnswer of ["No", "Not yet, let's talk it through", "Discuss it further", "I'd like to discuss this", "Lets discuss"]) {
-    await askAndAnswer(
-      [{ question: "Which approach?" }, { question: "Go ahead as written, or discuss it further?" }],
-      [["Option A"], [finalAnswer]],
-    );
+  for (const result of [
+    { output: { answers: [] } },
+    { output: { answers: [[]] } },
+    { output: { answers: [["   "]] } },
+    { output: { cancelled: true, answers: [["Option A"]] } },
+    { metadata: { aborted: true, answers: [["Option A"]] } },
+  ]) {
+    await after({ sessionID: "ses-a", tool: "question", status: "completed", result });
     await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
   }
 
   // Answering a question in another session does not clear this session's gate.
-  await askAndAnswer([{ question: "Go ahead as written?" }], [["Go ahead as written (Recommended)"]], { sessionID: "ses-other" });
+  await after({
+    sessionID: "ses-other",
+    tool: "question",
+    status: "completed",
+    result: { output: { answers: [["Option A"]] } },
+  });
   await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
-  // Final affirmative go-ahead answer lifts the gate even if an earlier answer was "Discuss".
-  await askAndAnswer(
-    [{ question: "Which tab?" }, { question: "Go ahead as written, or discuss it further?" }],
-    [["Discuss"], ["Go ahead as written (Recommended)"]],
-  );
+  // Any non-empty answer lifts the gate without inspecting phrasing.
+  await after({
+    sessionID: "ses-a",
+    tool: "question",
+    status: "completed",
+    result: { output: { answers: [["Option A"]] } },
+  });
   await before("edit", { path: "src/settings.tsx" });
 
   // Rereading a skill reference in the same turn does not revoke approval, but a new turn resets it.
