@@ -26,7 +26,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 2. Go down the table and decide which angles apply. If unsure, skip the angle. Do not mention skipped angles.
 3. Read the file for every angle that applies. It says what to do and what to write.
 4. Write the blocks for those angles as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
-5. Carry on with the work, or stop here if you need to wait for the user.
+5. Carry on with the work, or wait here for the user if the rules below say to.
 6. If you created or edited anything, start your final reply with the blocks, above anything else. If you wrote them earlier, repeat them in full and change only what turned out differently. The user cannot see your thinking.
 
 Show only the blocks, not the steps or files behind them. If the user asks which skill you used or how you chose the angles, tell them.
@@ -37,10 +37,13 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 - Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
-- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait. Take your recommended option for each question, carry on, and list those choices at the end of your reply.
+- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply.
 
 When you wait:
 
-- Number any specific questions. Each names the choice and lists the realistic options as short answers, not yes or no, with your recommendation marked. If options could sensibly be combined, list the combination too.
+- Write the angle blocks as plain prose first, above any question or tool call.
+- For each specific question, name the choice and give the realistic options as short answers, not yes or no, with your recommended option first and marked `(Recommended)`. If options could sensibly be combined, include the combination too. If you wrote an **Options** block and the user has not chosen yet, ask which option to take, keeping every option from that block (including the smaller or non-interface one).
 - Leave out details, and questions that depend on another open question.
-- End with one general question: go ahead as written, or discuss it further?
+- End with one general question: go ahead as written (recommended), or discuss it further?
+- If you have an interactive question tool (such as `AskUserQuestion`, `question`, `ask_user` or `request_user_input`), ask through it instead of writing the questions in prose. Carry on once the user answers, unless they choose to discuss it further or dismiss the prompt, in which case stop without creating or editing anything.
+- If you have no question tool, or calling it fails because the picker is unavailable in this mode, number the questions as plain prose below the blocks and stop for the user's reply.

@@ -7,7 +7,7 @@ If "$ARGUMENTS" is empty, say in one line whether slow design is set to wait or 
 
 Otherwise slow design is now set to "$ARGUMENTS" for this session, where "on" means wait and "off" means auto. If it is none of wait, auto, on or off, say the command takes wait or auto, and stop.
 
-While slow design is set to wait, for every later prompt in this session: when designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.
+While slow design is set to wait, for every later prompt in this session: when designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.
 
 When it is set to auto, use the skills only when you judge them useful.
 

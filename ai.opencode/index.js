@@ -7,7 +7,7 @@ import { Plugin, Skill } from "@opencode/plugin";
 import { SlowDesignRpc } from "./rpc.js";
 
 export const REMINDER =
-  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then stop. Wait for the user to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
 
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
