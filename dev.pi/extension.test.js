@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import slowDesign, { QUESTION_TOOL, REMINDER, WRITE_GATE_REASON, completeArgs, isOn, parseArg } from "./extension.js";
+import slowDesign, { QUESTION_TOOL, REMINDER, WRITE_GATE_REASON, SILENT_DECISIONS_REMINDER, completeArgs, isOn, parseArg } from "./extension.js";
 
 function fakePi(existingTools = []) {
   const pi = { commands: {}, handlers: {}, entries: [], tools: {} };
@@ -187,6 +187,87 @@ test("sends the same reminder and write-gate reason as the Claude Code and Codex
   const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
   assert.ok(hook.includes(REMINDER));
   assert.ok(hook.includes(WRITE_GATE_REASON));
+  assert.ok(hook.includes(SILENT_DECISIONS_REMINDER));
+});
+
+test("reminds about silent decisions after file edits until report-silent-decisions runs", async () => {
+  const pi = fakePi();
+  const uiCtx = { mode: "tui", hasUI: true };
+  const readSections = async () => {
+    const sections = {};
+    await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
+    return sections;
+  };
+
+  // No edit (or errored edit) -> no reminder.
+  assert.equal((await readSections())["slow-design-decisions"], undefined);
+  assert.equal(await pi.handlers.before_agent_start({ systemPrompt: "base" }), undefined);
+  await pi.handlers.tool_result({ type: "tool_result", toolName: "write", input: { path: "src/a.js" }, isError: true });
+  assert.equal((await readSections())["slow-design-decisions"], undefined);
+
+  // Completed edit in auto mode -> immediate same-run tool-result note (once), plus before_agent_start reminder.
+  const firstEdit = await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "edit",
+    input: { path: "src/a.js" },
+    content: [{ type: "text", text: "Edited src/a.js" }],
+    isError: false,
+  });
+  assert.deepEqual(firstEdit, {
+    content: [
+      { type: "text", text: "Edited src/a.js" },
+      { type: "text", text: SILENT_DECISIONS_REMINDER },
+    ],
+  });
+  // A second edit while already dirty does not repeat the tool-result note.
+  const secondEdit = await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "write",
+    input: { path: "src/a2.js" },
+    content: [{ type: "text", text: "Wrote src/a2.js" }],
+    isError: false,
+  });
+  assert.equal(secondEdit, undefined);
+  assert.equal((await readSections())["slow-design-decisions"], SILENT_DECISIONS_REMINDER);
+  assert.equal((await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt, `base\n\n${SILENT_DECISIONS_REMINDER}`);
+
+  // Failed read keeps reminder; completed read clears it.
+  await pi.handlers.tool_result({ type: "tool_result", toolName: "read", input: { path: "skills/report-silent-decisions/SKILL.md" }, isError: true });
+  assert.equal((await readSections())["slow-design-decisions"], SILENT_DECISIONS_REMINDER);
+  await pi.handlers.tool_result({ type: "tool_result", toolName: "read", input: { path: "skills/report-silent-decisions/SKILL.md" }, isError: false });
+  assert.equal((await readSections())["slow-design-decisions"], undefined);
+
+  // Another edit re-arms (with same-run note again) alongside wait mode; expanded skill block clears it.
+  await pi.commands["slow-design"].handler("wait", uiCtx);
+  const afterClearEdit = await pi.handlers.tool_result({
+    type: "tool_result",
+    toolName: "write",
+    input: { path: "src/b.js" },
+    content: [{ type: "text", text: "Wrote src/b.js" }],
+    isError: false,
+  });
+  assert.equal(afterClearEdit.content.at(-1).text, SILENT_DECISIONS_REMINDER);
+  assert.deepEqual(await readSections(), { "slow-design": REMINDER, "slow-design-decisions": SILENT_DECISIONS_REMINDER });
+  assert.equal(
+    (await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt,
+    `base\n\n${REMINDER}\n\n${SILENT_DECISIONS_REMINDER}`,
+  );
+  await pi.handlers.message_start(
+    {
+      type: "message_start",
+      message: { role: "user", content: '<skill name="report-silent-decisions" location="/pkg/SKILL.md">\nbody\n</skill>\n\nCheck' },
+    },
+    uiCtx,
+  );
+  assert.deepEqual(await readSections(), { "slow-design": REMINDER });
+
+  // Session restore preserves dirty state on /resume and resets on /new.
+  await pi.handlers.tool_result({ type: "tool_result", toolName: "edit", input: { path: "src/c.js" }, content: [], isError: false });
+  const saved = [...pi.entries];
+  await pi.handlers.session_start({}, { ...uiCtx, sessionManager: { getBranch: () => [] } });
+  assert.equal((await readSections())["slow-design-decisions"], undefined);
+  await pi.handlers.session_start({}, { ...uiCtx, sessionManager: { getBranch: () => saved } });
+  assert.equal((await readSections())["slow-design-decisions"], SILENT_DECISIONS_REMINDER);
 });
 
 test("registers the question tool only in TUI mode when no question tool exists", async () => {

@@ -1,6 +1,6 @@
 ---
 name: report-silent-decisions
-description: Lists the decisions you made without human involvement, ranked by what they will cost to change later. Use after you write or change a plan, spec, flow, screen or code of any size, when the user asks what you decided or assumed, for a summary of what you did, what to check or review before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip when the work is only internal engineering, such as storage, schemas, API shape, concurrency or libraries, or a single edit the user specified exactly, such as a rename or a copy change.
+description: Lists the decisions you made without human involvement, ranked by what they will cost to change later. Use after you write or change a plan, spec, flow, screen or code of any size, before committing or opening a pull request on work you changed, or when the user asks what you decided or assumed, for a summary of what you did, what to check or review before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip when the work is only internal engineering, such as storage, schemas, API shape, concurrency or libraries, or a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
 
@@ -33,12 +33,12 @@ Always list a choice that removed a keyboard path, an error announcement, a labe
 
 ## Output
 
-Write one list, highest cost first, not grouped by theme. Give each choice one line in this structure:
+Write one plain Markdown bullet list, highest cost first, not grouped by theme, so it can drop straight into a pull request description as the choices a reviewer needs to check. Keep each line self-contained without chat filler or references to earlier turns, using this structure:
 
-`Chose [decision] over [alternative] because [assumption, source, or that nothing specified it]. Reversing it later [what or who it affects].`
+`- Chose [decision] over [alternative] because [assumption, source, or that nothing specified it]. Reversing it later [what or who it affects].`
 
-For example: "Chose link-based access for reports over team-only access because nothing said reports are private. Reversing it later breaks links people have already shared."
+For example: "- Chose link-based access for reports over team-only access because nothing said reports are private. Reversing it later breaks links people have already shared."
 
 Put related items in one line, such as several things left out of the same flow. Omissions go in the list, not in a separate note. Report only: change nothing.
 
-If this request has already been paused once for a different reason, add one line instead of a list, so the user is not stopped twice.
+When checking before a commit or pull request, skip silently if only internal engineering changed or the user specified every choice. If this request has already been paused once for a different reason, add one line instead of a list, so the user is not stopped twice.

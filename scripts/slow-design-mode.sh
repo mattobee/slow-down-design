@@ -8,8 +8,9 @@
 
 REMINDER="Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead."
 WRITE_GATE_REASON="Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything."
+SILENT_DECISIONS_REMINDER="Files were changed in this session. Before committing or opening a pull request, use the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. Skip it silently if only internal engineering changed or every choice was specified."
 
-# Parse JSON stdin into 10 newline-separated fields (parser + 9 values) so nested tool_input
+# Parse JSON stdin into 11 newline-separated fields (parser + 10 values) so nested tool_input
 # content cannot spoof top-level keys like session_id, tool_name, agent_id or permission_mode.
 parse_json() {
   input=$(cat)
@@ -35,6 +36,9 @@ parse_json() {
           elif ($r.answers | type) == "object" or ($r.answers | type) == "array" then
             if ([$r.answers[] | entry_values[]] | length) > 0 then "1" else "" end
           else "" end;
+        def is_tool_error:
+          (.tool_response | answer_obj) as $r |
+          if $r != null and ($r.isError == true or $r.is_error == true) then "1" else "" end;
         "jq",
         (.session_id | s),
         (.hook_event_name | s),
@@ -43,8 +47,9 @@ parse_json() {
         (.permission_mode | s),
         (.agent_id | s),
         ((.tool_input | if type == "object" then .skill else "" end) | s),
-        ((.tool_input | if type == "object" then (.file_path // .path) else "" end) | s),
-        has_answer
+        ((.tool_input | if type == "object" then (.file_path // .path // .notebook_path) else "" end) | s),
+        has_answer,
+        is_tool_error
       else empty end
     ' 2>/dev/null) && [ -n "$out" ]; then
       printf '%s\n' "$out"
@@ -79,6 +84,7 @@ if isinstance(tr, str):
         tr = json.loads(tr)
     except Exception:
         tr = None
+is_tool_error = "1" if isinstance(tr, dict) and (tr.get("isError") is True or tr.get("is_error") is True) else ""
 if (
     isinstance(tr, dict)
     and tr.get("isError") is not True
@@ -100,8 +106,9 @@ for v in (
     d.get("permission_mode"),
     d.get("agent_id"),
     ti.get("skill"),
-    ti.get("file_path") or ti.get("path"),
+    ti.get("file_path") or ti.get("path") or ti.get("notebook_path"),
     has_answer,
+    is_tool_error,
 ):
     print(s(v))
 ' 2>/dev/null) && [ -n "$out" ]; then
@@ -113,10 +120,10 @@ for v in (
   flat=$(printf '%s' "$input" | tr -d '\n')
   case "$flat" in
     *'"hook_event_name"'*:*'"PreToolUse"'*)
-      printf 'sed\n\nPreToolUse\n\n\n\n\n\n\n\n'
+      printf 'sed\n\nPreToolUse\n\n\n\n\n\n\n\n\n'
       return ;;
     *'"hook_event_name"'*:*'"PostToolUse"'*)
-      printf 'sed\n\nPostToolUse\n\n\n\n\n\n\n\n'
+      printf 'sed\n\nPostToolUse\n\n\n\n\n\n\n\n\n'
       return ;;
   esac
   field() { printf '%s' "$flat" | sed -n "s/.*\"$1\" *: *\"\\([^\"]*\\)\".*/\\1/p"; }
@@ -124,7 +131,7 @@ for v in (
   for k in session_id hook_event_name prompt; do
     printf '%s\n' "$(field "$k")"
   done
-  printf '\n\n\n\n\n\n'
+  printf '\n\n\n\n\n\n\n'
 }
 
 parse_json | {
@@ -138,6 +145,7 @@ parse_json | {
   IFS= read -r skill
   IFS= read -r file_path
   IFS= read -r has_answer
+  IFS= read -r is_tool_error
 
   session=$(printf '%s' "$session" | tr -cd 'A-Za-z0-9_-')
   event=$(printf '%s' "$event" | tr -cd 'A-Za-z')
@@ -148,11 +156,12 @@ parse_json | {
   fi
   [ -n "$session" ] || exit 0
 
-  # shortcut: one empty file per session set to wait (plus gate/approved markers), never cleaned up
+  # shortcut: one empty file per session set to wait (plus gate/approved/dirty markers), never cleaned up
   dir="${PLUGIN_DATA:-${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}}/slow-design"
   flag="$dir/$session"
   gate="$dir/$session.gate"
   approved="$dir/$session.approved"
+  dirty="$dir/$session.dirty"
 
   escape_json() {
     printf '%s' "$1" | tr '[:cntrl:]' ' ' | sed 's/[\\"]/\\&/g'
@@ -219,10 +228,41 @@ parse_json | {
   fi
 
   if [ "$event" = "PostToolUse" ]; then
-    [ -f "$flag" ] || exit 0
-    [ -z "$agent_id" ] || exit 0
-    [ -f "$gate" ] || exit 0
     tool_lc=$(printf '%s' "$tool" | tr 'A-Z' 'a-z')
+    if [ "$is_tool_error" != "1" ]; then
+      case "$tool_lc" in
+        skill)
+          if [ -z "$agent_id" ]; then
+            skill_lc=$(printf '%s' "$skill" | tr 'A-Z' 'a-z')
+            case "$skill_lc" in
+              report-silent-decisions | *:report-silent-decisions | */report-silent-decisions)
+                rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
+            esac
+          fi
+          ;;
+        read)
+          if [ -z "$agent_id" ]; then
+            norm_path=$(printf '%s' "$file_path" | tr '\\' '/' | tr 'A-Z' 'a-z')
+            case "$norm_path" in
+              skills/report-silent-decisions/skill.md | */skills/report-silent-decisions/skill.md)
+                rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2 ;;
+            esac
+          fi
+          ;;
+        write | edit | multiedit | notebookedit)
+          was_dirty=0
+          [ -f "$dirty" ] && was_dirty=1
+          if (mkdir -p "$dir" && touch "$dirty") 2>/dev/null; then
+            [ "$was_dirty" = "0" ] && [ -z "$agent_id" ] && say "$SILENT_DECISIONS_REMINDER"
+          else
+            printf 'slow-design: could not mark dirty (%s)\n' "$dirty" >&2
+          fi
+          ;;
+      esac
+    fi
+    [ -z "$agent_id" ] || exit 0
+    [ -f "$flag" ] || exit 0
+    [ -f "$gate" ] || exit 0
     if [ "$tool_lc" = "askuserquestion" ] && [ "$has_answer" = "1" ]; then
       if ! rm -f "$gate" 2>/dev/null; then
         printf 'slow-design: could not clear write-gate (%s)\n' "$gate" >&2
@@ -283,6 +323,7 @@ parse_json | {
   fi
   first_token=$(printf '%s' "$prompt" | sed 's/^[[:space:]]*//; s/[[:space:]].*$//')
   is_direct_skill=0
+  is_direct_decisions=0
   case "$first_token" in
     /think-before-designing) is_direct_skill=1 ;;
     /*:think-before-designing)
@@ -291,12 +332,27 @@ parse_json | {
         *) is_direct_skill=1 ;;
       esac
       ;;
+    /report-silent-decisions) is_direct_decisions=1 ;;
+    /*:report-silent-decisions)
+      case "${first_token#/}" in
+        */*) ;;
+        *) is_direct_decisions=1 ;;
+      esac
+      ;;
   esac
+  if [ "$is_direct_decisions" = "1" ] && [ -e "$dirty" ]; then
+    rm -f "$dirty" 2>/dev/null || printf 'slow-design: could not clear dirty marker (%s)\n' "$dirty" >&2
+  fi
   if [ "$is_direct_skill" = "1" ] && [ -f "$flag" ] && [ -z "$agent_id" ] && [ "$perm" != "dontAsk" ]; then
     (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2
   elif [ -e "$gate" ] && ! rm -f "$gate" 2>/dev/null; then
     printf 'slow-design: could not clear write-gate (%s)\n' "$gate" >&2
   fi
-  [ -f "$flag" ] && say "$REMINDER"
+  notes=""
+  [ -f "$flag" ] && notes="$REMINDER"
+  if [ -f "$dirty" ] && [ -z "$agent_id" ]; then
+    notes="${notes:+$notes }$SILENT_DECISIONS_REMINDER"
+  fi
+  [ -n "$notes" ] && say "$notes"
   exit 0
 }
