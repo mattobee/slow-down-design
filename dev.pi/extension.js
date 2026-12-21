@@ -2,11 +2,61 @@
 // While set to wait, each prompt tells the agent to use the think-before-designing skill and wait for the user before making anything.
 export const REMINDER =
   "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+export const WRITE_GATE_REASON =
+  "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
 const ENTRY = "slow-design-mode";
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
+const WRITE_TOOLS = new Set(["write", "edit"]);
+const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
 const OTHER = "Type your own answer...";
 const canPrompt = (ctx) => Boolean(ctx?.hasUI && ctx?.mode === "tui");
+
+function extractText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((part) => part?.type === "text" && typeof part.text === "string")
+    .map((part) => part.text)
+    .join("\n");
+}
+
+function extractAnswerValues(entry) {
+  const items =
+    typeof entry === "string"
+      ? [entry]
+      : Array.isArray(entry)
+        ? entry
+        : entry && typeof entry === "object" && typeof entry.answer === "string"
+          ? [entry.answer]
+          : [];
+  return items.filter((item) => typeof item === "string" && item.trim().length > 0);
+}
+
+function hasQuestionAnswer(details) {
+  if (!details || typeof details !== "object") return false;
+  if (details.cancelled === true || details.aborted === true) return false;
+  const raw = details.answers;
+  const entries = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.values(raw) : [];
+  return entries.some((entry) => extractAnswerValues(entry).length > 0);
+}
+
+export function hasDesignSkillBlock(content) {
+  return /^<skill\s+name="(?:[^"]*[:/])?think-before-designing"\s+location="[^"]+">\r?\n/i.test(extractText(content).trimStart());
+}
+
+export function isDesignSkillCall(toolName, input) {
+  const name = String(toolName || "").toLowerCase();
+  if (name === "read") {
+    const path = String(input?.path || input?.file_path || input?.filePath || "").replaceAll("\\", "/");
+    return DESIGN_SKILL_FILE_RE.test(path);
+  }
+  if (name === "skill") {
+    const id = String(input?.id || input?.name || input?.skill || "").trim().toLowerCase();
+    return id === "think-before-designing" || id.endsWith(":think-before-designing") || id.endsWith("/think-before-designing");
+  }
+  return false;
+}
 
 function formatAnswers(answers, cancelled) {
   const lines = answers.map((a) => `${a.question}\nAnswer: ${a.answer}`);
@@ -71,7 +121,7 @@ export const QUESTION_TOOL = {
     const answers = [];
     for (const q of questions) {
       if (signal?.aborted) {
-        return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: undefined };
+        return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: { answers, cancelled: true } };
       }
       const title = q.header && !q.question.startsWith(q.header) ? `${q.header}: ${q.question}` : q.question;
       const hasOptions = Boolean(q.options?.length);
@@ -94,7 +144,7 @@ export const QUESTION_TOOL = {
       while (true) {
         const picked = await ctx.ui.select(title, menu, { signal });
         if (picked === undefined || signal?.aborted) {
-          return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: undefined };
+          return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: { answers, cancelled: true } };
         }
         if (!canInput || picked !== OTHER) {
           answer = answerByRow.get(picked) ?? picked;
@@ -102,7 +152,7 @@ export const QUESTION_TOOL = {
         }
         const typed = await ctx.ui.input(title, "Type your answer...", { signal });
         if (signal?.aborted) {
-          return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: undefined };
+          return { content: [{ type: "text", text: formatAnswers(answers, true) }], details: { answers, cancelled: true } };
         }
         if (typed !== undefined && typed.trim()) {
           answer = typed.trim();
@@ -112,7 +162,7 @@ export const QUESTION_TOOL = {
       answers.push({ question: q.question, answer });
     }
 
-    return { content: [{ type: "text", text: formatAnswers(answers, false) }], details: undefined };
+    return { content: [{ type: "text", text: formatAnswers(answers, false) }], details: { answers, cancelled: false } };
   },
 };
 
@@ -141,11 +191,17 @@ export function isOn(entries) {
 export default function slowDesign(pi) {
   let on = false;
   let registeredQuestion = false;
+  let armed = false;
+  let approved = false;
+  let inUserBatch = false;
 
   const showStatus = (ctx) => ctx?.ui?.setStatus?.("slow-design", on ? "Slow Design" : undefined);
   const restore = (ctx) => {
     const sessions = ctx?.sessionManager;
     on = isOn(sessions?.getBranch?.() || sessions?.getEntries?.());
+    armed = false;
+    approved = false;
+    inUserBatch = false;
     showStatus(ctx);
   };
 
@@ -159,6 +215,11 @@ export default function slowDesign(pi) {
         return;
       }
       on = arg === "wait";
+      if (!on) {
+        armed = false;
+        approved = false;
+        inUserBatch = false;
+      }
       pi.appendEntry(ENTRY, { on });
       showStatus(ctx);
       ctx?.ui?.notify?.(`Slow design set to ${arg}.`, "info");
@@ -174,6 +235,31 @@ export default function slowDesign(pi) {
     restore(ctx);
   });
   pi.on("session_tree", async (_event, ctx) => restore(ctx));
+  pi.on("turn_start", async () => {
+    inUserBatch = false;
+  });
+  pi.on("turn_end", async () => {
+    inUserBatch = false;
+  });
+
+  // Reset once per delivered user-message batch (not when a follow-up is merely queued),
+  // and accumulate /skill:think-before-designing detections across all user messages in that batch.
+  pi.on("message_start", async (event, ctx) => {
+    const role = event?.message?.role;
+    if (role === "assistant") {
+      inUserBatch = false;
+      return;
+    }
+    if (role !== "user") return;
+    if (!inUserBatch) {
+      inUserBatch = true;
+      approved = false;
+      armed = false;
+    }
+    if (on && canPrompt(ctx) && hasDesignSkillBlock(event.message.content)) {
+      armed = true;
+    }
+  });
 
   pi.on("before_agent_start", async (event) => {
     const sections = event?.systemPromptOptions?.sections;
@@ -185,5 +271,27 @@ export default function slowDesign(pi) {
     if (!on) return;
     const base = event?.systemPrompt ? `${event.systemPrompt}\n\n` : "";
     return { systemPrompt: `${base}${REMINDER}` };
+  });
+
+  pi.on("tool_call", async (event, ctx) => {
+    inUserBatch = false;
+    if (!on || !canPrompt(ctx)) return;
+    if (isDesignSkillCall(event?.toolName, event?.input)) {
+      if (!approved) armed = true;
+      return;
+    }
+    if (armed && WRITE_TOOLS.has(String(event?.toolName || "").toLowerCase())) {
+      return { block: true, reason: WRITE_GATE_REASON };
+    }
+  });
+
+  pi.on("tool_result", async (event) => {
+    inUserBatch = false;
+    if (!armed || String(event?.toolName || "").toLowerCase() !== QUESTION_TOOL.name) return;
+    if (event.isError) return;
+    if (hasQuestionAnswer(event.details)) {
+      armed = false;
+      approved = true;
+    }
   });
 }
