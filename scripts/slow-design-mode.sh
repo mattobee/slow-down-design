@@ -12,28 +12,41 @@ WRITE_GATE_REASON="Slow design is set to wait. Show the user what you wrote for 
 # Parse JSON stdin into 10 newline-separated fields (parser + 9 values) so nested tool_input
 # content cannot spoof top-level keys like session_id, tool_name, agent_id or permission_mode.
 parse_json() {
+  input=$(cat)
   if command -v jq >/dev/null 2>&1; then
-    jq -r '
+    if out=$(printf '%s' "$input" | jq -r '
       if type == "object" then
         def s: if type == "string" then gsub("[\r\n]+"; " ") else "" end;
         def trim: gsub("^[ \t\r\n]+|[ \t\r\n]+$"; "");
-        def is_discuss:
-          trim | sub("^[0-9]+\\.[ \t]+"; "") |
-          (test("^(let'\''s[ \t]+)?discuss\\b"; "i") or test("\\bdiscuss([ \t]+(it|this))?[ \t]+further\\b"; "i"));
+        def is_discuss: test("\\bdiscuss\\b"; "i");
         def answer_obj:
           if type == "object" then .
           elif type == "string" then (try fromjson catch null | if type == "object" then . else null end)
           else null end;
-        def answer_values:
-          if type == "object" or type == "array" then
-            [.[] | if type == "string" then . elif type == "array" then (.[] | select(type == "string")) else empty end
-             | trim | select(length > 0)]
+        def entry_values:
+          if type == "string" then [.]
+          elif type == "array" then [.[] | select(type == "string")]
+          elif type == "object" and (.answer | type) == "string" then [.answer]
+          else [] end
+          | map(trim | select(length > 0));
+        def final_answer_values($r):
+          ($r.answers) as $ans |
+          if ($r.questions | type) == "array" and ($r.questions | length) > 0
+             and ($ans | type) == "object"
+             and ($r.questions[-1] | type) == "object"
+             and ($r.questions[-1].question | type) == "string" then
+            if ($ans | has($r.questions[-1].question)) then $ans[$r.questions[-1].question] | entry_values else [] end
+          elif ($ans | type) == "object" then
+            ($ans | to_entries) as $e |
+            if ($e | length) > 0 then ($e[-1].value | entry_values) else [] end
+          elif ($ans | type) == "array" and ($ans | length) > 0 then
+            $ans[-1] | entry_values
           else [] end;
         def has_answer:
           (.tool_response | answer_obj) as $r |
           if $r == null or $r.isError == true or $r.is_error == true then ""
           else
-            ($r.answers | answer_values) as $vals |
+            final_answer_values($r) as $vals |
             if ($vals | length) > 0 and (($vals | any(is_discuss)) | not) then "1" else "" end
           end;
         "jq",
@@ -47,11 +60,13 @@ parse_json() {
         ((.tool_input | if type == "object" then (.file_path // .path) else "" end) | s),
         has_answer
       else empty end
-    ' 2>/dev/null
-    return
+    ' 2>/dev/null) && [ -n "$out" ]; then
+      printf '%s\n' "$out"
+      return
+    fi
   fi
   if command -v python3 >/dev/null 2>&1; then
-    python3 -c '
+    if out=$(printf '%s' "$input" | python3 -c '
 import json, re, sys
 try:
     d = json.load(sys.stdin)
@@ -62,26 +77,36 @@ if not isinstance(d, dict):
 ti = d.get("tool_input") if isinstance(d.get("tool_input"), dict) else {}
 def s(v):
     return " ".join(v.splitlines()) if isinstance(v, str) else ""
-DISCUSS_RE = re.compile(r"^(?:let\x27?s\s+)?discuss\b|\bdiscuss(?:\s+(?:it|this))?\s+further\b", re.IGNORECASE)
-def is_discuss(v):
-    return bool(DISCUSS_RE.search(re.sub(r"^\d+\.\s+", "", v.strip())))
-def answer_values(ans):
-    items = ans.values() if isinstance(ans, dict) else ans if isinstance(ans, list) else []
-    vals = []
-    for v in items:
-        if isinstance(v, str) and v.strip():
-            vals.append(v.strip())
-        elif isinstance(v, list):
-            vals.extend(x.strip() for x in v if isinstance(x, str) and x.strip())
-    return vals
+DISCUSS_RE = re.compile(r"\bdiscuss\b", re.IGNORECASE)
+def entry_values(v):
+    if isinstance(v, str):
+        items = [v]
+    elif isinstance(v, list):
+        items = [x for x in v if isinstance(x, str)]
+    elif isinstance(v, dict) and isinstance(v.get("answer"), str):
+        items = [v["answer"]]
+    else:
+        items = []
+    return [x.strip() for x in items if x.strip()]
+def final_answer_values(r):
+    ans = r.get("answers")
+    qs = r.get("questions")
+    if isinstance(qs, list) and qs and isinstance(ans, dict) and isinstance(qs[-1], dict) and isinstance(qs[-1].get("question"), str):
+        q = qs[-1]["question"]
+        return entry_values(ans[q]) if q in ans else []
+    if isinstance(ans, dict) and ans:
+        return entry_values(list(ans.values())[-1])
+    if isinstance(ans, list) and ans:
+        return entry_values(ans[-1])
+    return []
 tr = d.get("tool_response")
 if isinstance(tr, str):
     try:
         tr = json.loads(tr)
     except Exception:
         tr = None
-vals = answer_values(tr.get("answers")) if isinstance(tr, dict) and tr.get("isError") is not True and tr.get("is_error") is not True else []
-has_answer = "1" if vals and not any(is_discuss(v) for v in vals) else ""
+vals = final_answer_values(tr) if isinstance(tr, dict) and tr.get("isError") is not True and tr.get("is_error") is not True else []
+has_answer = "1" if vals and not any(DISCUSS_RE.search(v) for v in vals) else ""
 print("python3")
 for v in (
     d.get("session_id"),
@@ -95,11 +120,13 @@ for v in (
     has_answer,
 ):
     print(s(v))
-' 2>/dev/null
-    return
+' 2>/dev/null) && [ -n "$out" ]; then
+      printf '%s\n' "$out"
+      return
+    fi
   fi
-  # Fallback when neither jq nor python3 is available: only used for flat UserPromptSubmit payloads.
-  flat=$(tr -d '\n')
+  # Fallback when neither jq nor python3 succeeded: only used for flat UserPromptSubmit payloads.
+  flat=$(printf '%s' "$input" | tr -d '\n')
   case "$flat" in
     *'"hook_event_name"'*:*'"PreToolUse"'*)
       printf 'sed\n\nPreToolUse\n\n\n\n\n\n\n\n'
@@ -137,10 +164,11 @@ parse_json | {
   fi
   [ -n "$session" ] || exit 0
 
-  # shortcut: one empty file per session set to wait (and one while gated), never cleaned up
+  # shortcut: one empty file per session set to wait (plus gate/approved markers), never cleaned up
   dir="${PLUGIN_DATA:-${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}}/slow-design"
   flag="$dir/$session"
   gate="$dir/$session.gate"
+  approved="$dir/$session.approved"
 
   escape_json() {
     printf '%s' "$1" | tr '[:cntrl:]' ' ' | sed 's/[\\"]/\\&/g'
@@ -176,15 +204,29 @@ parse_json | {
         skill_lc=$(printf '%s' "$skill" | tr 'A-Z' 'a-z')
         case "$skill_lc" in
           think-before-designing | *:think-before-designing | */think-before-designing)
-            (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2 ;;
+            if [ ! -f "$approved" ]; then
+              (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2
+            fi
+            ;;
         esac
         ;;
       read)
-        norm_path=$(printf '%s' "$file_path" | tr '\\' '/')
+        norm_path=$(printf '%s' "$file_path" | tr '\\' '/' | tr 'A-Z' 'a-z')
+        is_skill_file=0
         case "$norm_path" in
-          think-before-designing/* | */think-before-designing/*)
-            (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2 ;;
+          skills/think-before-designing/skill.md | */skills/think-before-designing/skill.md)
+            is_skill_file=1 ;;
+          skills/think-before-designing/references/*.md | */skills/think-before-designing/references/*.md)
+            ref_file=${norm_path##*/references/}
+            case "$ref_file" in
+              */*) ;;
+              *.md) is_skill_file=1 ;;
+            esac
+            ;;
         esac
+        if [ "$is_skill_file" = "1" ] && [ ! -f "$approved" ]; then
+          (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2
+        fi
         ;;
       write | edit | multiedit | notebookedit)
         [ -f "$gate" ] && deny "$WRITE_GATE_REASON" ;;
@@ -195,10 +237,13 @@ parse_json | {
   if [ "$event" = "PostToolUse" ]; then
     [ -f "$flag" ] || exit 0
     [ -z "$agent_id" ] || exit 0
+    [ -f "$gate" ] || exit 0
     tool_lc=$(printf '%s' "$tool" | tr 'A-Z' 'a-z')
     if [ "$tool_lc" = "askuserquestion" ] && [ "$has_answer" = "1" ]; then
-      if [ -e "$gate" ] && ! rm -f "$gate" 2>/dev/null; then
+      if ! rm -f "$gate" 2>/dev/null; then
         printf 'slow-design: could not clear write-gate (%s)\n' "$gate" >&2
+      elif ! (mkdir -p "$dir" && touch "$approved") 2>/dev/null; then
+        printf 'slow-design: could not mark write-gate approved (%s)\n' "$approved" >&2
       fi
     fi
     exit 0
@@ -229,26 +274,43 @@ parse_json | {
   # "on" and "off" are the names from before the rename
   case "$prompt" in
     "/slow-design wait" | "/slow-design:slow-design wait" | "/slow-design on" | "/slow-design:slow-design on")
-      (mkdir -p "$dir" && touch "$flag" && rm -f "$gate") 2>/dev/null || fail_state "could not save wait mode"
+      (mkdir -p "$dir" && touch "$flag") 2>/dev/null || fail_state "could not save wait mode"
       offer_label
       [ -n "$offer" ] && say "$offer"; exit 0 ;;
     "/slow-design auto" | "/slow-design:slow-design auto" | "/slow-design off" | "/slow-design:slow-design off")
-      rm -f "$flag" "$gate" 2>/dev/null || fail_state "could not switch to auto mode"
+      rm -f "$flag" "$gate" "$approved" 2>/dev/null || fail_state "could not switch to auto mode"
       exit 0 ;;
     "/slow-design" | "/slow-design:slow-design")
       mode=auto; [ -f "$flag" ] && mode=wait
       say "Slow design is currently set to $mode."; exit 0 ;;
     "slow design wait" | "slow design on")
-      (mkdir -p "$dir" && touch "$flag" && rm -f "$gate") 2>/dev/null || fail_state "could not save wait mode"
+      (mkdir -p "$dir" && touch "$flag") 2>/dev/null || fail_state "could not save wait mode"
       offer_label
       say "The user set slow design to wait. Confirm it in one line and do nothing else.${offer:+ $offer}"; exit 0 ;;
     "slow design auto" | "slow design off")
-      rm -f "$flag" "$gate" 2>/dev/null || fail_state "could not switch to auto mode"
+      rm -f "$flag" "$gate" "$approved" 2>/dev/null || fail_state "could not switch to auto mode"
       say "The user set slow design to auto. Confirm it in one line and do nothing else."; exit 0 ;;
   esac
 
-  # A new user prompt clears any write-gate armed during the previous turn.
-  if [ -e "$gate" ] && ! rm -f "$gate" 2>/dev/null; then
+  # A new user prompt starts a fresh turn: clear prior approval, then arm if the user
+  # invoked think-before-designing directly or clear any gate from the previous turn.
+  if [ -e "$approved" ] && ! rm -f "$approved" 2>/dev/null; then
+    printf 'slow-design: could not clear approval marker (%s)\n' "$approved" >&2
+  fi
+  first_token=$(printf '%s' "$prompt" | sed 's/^[[:space:]]*//; s/[[:space:]].*$//')
+  is_direct_skill=0
+  case "$first_token" in
+    /think-before-designing) is_direct_skill=1 ;;
+    /*:think-before-designing)
+      case "${first_token#/}" in
+        */*) ;;
+        *) is_direct_skill=1 ;;
+      esac
+      ;;
+  esac
+  if [ "$is_direct_skill" = "1" ] && [ -f "$flag" ] && [ -z "$agent_id" ] && [ "$perm" != "dontAsk" ]; then
+    (mkdir -p "$dir" && touch "$gate") 2>/dev/null || printf 'slow-design: could not arm write-gate (%s)\n' "$gate" >&2
+  elif [ -e "$gate" ] && ! rm -f "$gate" 2>/dev/null; then
     printf 'slow-design: could not clear write-gate (%s)\n' "$gate" >&2
   fi
   [ -f "$flag" ] && say "$REMINDER"

@@ -137,14 +137,27 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   prompt("Looks good, go ahead");
   assert.equal(preTool("Write", { file_path: "src/settings.tsx" }), "");
 
+  // Reading a non-skill file under think-before-designing does not arm the gate.
+  prompt("Check evals");
+  assert.equal(preTool("Read", { file_path: "evals/think-before-designing/evals.json" }), "");
+  assert.equal(preTool("Edit", { file_path: "evals/think-before-designing/evals.json" }), "");
+
   // Reading a think-before-designing reference file on a later design task re-arms the gate.
   prompt("Now add an invite modal");
   assert.equal(preTool("Read", { file_path: "/plugins/slow-down-design/skills/think-before-designing/references/ground.md" }), "");
   assert.equal(JSON.parse(preTool("Edit", { file_path: "src/modal.tsx" })).hookSpecificOutput.permissionDecision, "deny");
 
+  // Reissuing `/slow-design wait` preserves an active gate.
+  prompt("/slow-design wait");
+  assert.equal(JSON.parse(preTool("Edit", { file_path: "src/modal.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+
+  // Direct slash invocation of think-before-designing arms the gate without a Skill or Read call.
+  prompt("/slow-design:think-before-designing add a billing page");
+  assert.equal(JSON.parse(preTool("Edit", { file_path: "src/billing.tsx" })).hookSpecificOutput.permissionDecision, "deny");
+
   // Switching to auto clears the gate immediately.
   prompt("/slow-design auto");
-  assert.equal(preTool("Edit", { file_path: "src/modal.tsx" }), "");
+  assert.equal(preTool("Edit", { file_path: "src/billing.tsx" }), "");
 });
 
 test("write-gate skips subagents and unattended dontAsk runs", (t) => {
@@ -166,7 +179,7 @@ test("nested JSON objects and strings inside tool_input cannot spoof top-level h
   const makePath = (dir, extra) => {
     const bin = join(dir, "bin");
     mkdirSync(bin, { recursive: true });
-    for (const cmd of ["sh", "sed", "tr", "mkdir", "touch", "rm", "grep", ...extra]) {
+    for (const cmd of ["sh", "cat", "sed", "tr", "mkdir", "touch", "rm", "grep", ...extra]) {
       const p = which(cmd);
       if (p) symlinkSync(p, join(bin, cmd));
     }
@@ -211,28 +224,31 @@ test("nested JSON objects and strings inside tool_input cannot spoof top-level h
       "deny",
       parser,
     );
-    run({
-      session_id: "s1",
-      hook_event_name: "PostToolUse",
-      tool_name: "AskUserQuestion",
-      tool_response: { answers: { "Go ahead?": "Let's discuss" } },
-    });
-    assert.equal(
-      JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
-        .hookSpecificOutput.permissionDecision,
-      "deny",
-      parser,
-    );
+    for (const discussText of ["Let's discuss", "Lets discuss", "I'd like to discuss this"]) {
+      run({
+        session_id: "s1",
+        hook_event_name: "PostToolUse",
+        tool_name: "AskUserQuestion",
+        tool_response: { answers: { "Go ahead?": discussText } },
+      });
+      assert.equal(
+        JSON.parse(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }))
+          .hookSpecificOutput.permissionDecision,
+        "deny",
+        `${parser}: ${discussText}`,
+      );
+    }
 
-    // Answered AskUserQuestion PostToolUse lifts the gate on both parsers (object or JSON-string tool_response).
+    // Answered AskUserQuestion PostToolUse lifts the gate on both parsers (including earlier "Discuss" + final "Go ahead").
+    const goAheadResponse = {
+      questions: [{ question: "Which tab?" }, { question: "Go ahead?" }],
+      answers: { "Which tab?": "Discuss", "Go ahead?": "Go ahead as written" },
+    };
     run({
       session_id: "s1",
       hook_event_name: "PostToolUse",
       tool_name: "AskUserQuestion",
-      tool_response:
-        parser === "jq"
-          ? { answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written" } }
-          : JSON.stringify({ answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written" } }),
+      tool_response: parser === "jq" ? goAheadResponse : JSON.stringify(goAheadResponse),
     });
     assert.equal(run({ session_id: "s1", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/test.js" } }), "", parser);
   }
@@ -250,7 +266,9 @@ test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and st
     ["User cancelled the prompt", {}],
     [{ questions: [], answers: {} }, {}],
     [{ questions: [], answers: { "Go ahead?": "   " } }, {}],
+    [{ questions: [{ question: "Q1" }, { question: "Q2" }], answers: { Q1: "Option A" } }, {}],
     [{ questions: [], answers: { "Which approach?": "Option A", "Go ahead?": "Discuss it further" } }, {}],
+    [{ questions: [], answers: { "Go ahead?": "I'd like to discuss this" } }, {}],
     [{ isError: true, answers: { "Go ahead?": "Yes" } }, {}],
     [{ answers: { "Go ahead?": "Yes" } }, { agent_id: "sub-1" }],
   ]) {
@@ -258,25 +276,36 @@ test("PostToolUse on AskUserQuestion lifts the write-gate on real answers and st
     assert.equal(JSON.parse(preTool("Edit", { file_path: "src/settings.tsx" })).hookSpecificOutput.permissionDecision, "deny");
   }
 
-  // Real go-ahead answer from the user lifts the gate in the same turn.
+  // Real go-ahead answer on the final question lifts the gate in the same turn (even if an earlier answer was "Discuss").
   assert.equal(
-    postTool("AskUserQuestion", { questions: [], answers: { "Which tab?": "Discussion tab", "Go ahead?": "Go ahead as written (Recommended)" } }),
+    postTool("AskUserQuestion", {
+      questions: [{ question: "Which tab?" }, { question: "Go ahead?" }],
+      answers: { "Which tab?": "Discuss", "Go ahead?": "Go ahead as written (Recommended)" },
+    }),
     "",
   );
   assert.equal(preTool("Edit", { file_path: "src/settings.tsx" }), "");
+
+  // Rereading a reference file in the same turn does not re-arm the gate, until the next user prompt starts a new turn.
+  assert.equal(preTool("Read", { file_path: "skills/think-before-designing/references/ground.md" }), "");
+  assert.equal(preTool("Edit", { file_path: "src/settings.tsx" }), "");
+
+  prompt("Now build billing");
+  assert.equal(preTool("Read", { file_path: "skills/think-before-designing/references/ground.md" }), "");
+  assert.equal(JSON.parse(preTool("Edit", { file_path: "src/billing.tsx" })).hookSpecificOutput.permissionDecision, "deny");
 });
 
-test("without jq or python3, UserPromptSubmit still works and PreToolUse skips gating with a diagnostic", (t) => {
+test("without jq or python3, or when parsers fail, UserPromptSubmit still works and PreToolUse falls back cleanly", (t) => {
   const { config } = setUp(t, "slow-design-noparser-");
   const bin = join(config, "bin");
   mkdirSync(bin, { recursive: true });
-  for (const cmd of ["sh", "sed", "tr", "mkdir", "touch", "rm", "grep"]) {
+  for (const cmd of ["sh", "cat", "sed", "tr", "mkdir", "touch", "rm", "grep"]) {
     const res = spawnSync("which", [cmd], { encoding: "utf8" });
     if (res.status === 0 && res.stdout.trim()) symlinkSync(res.stdout.trim(), join(bin, cmd));
   }
   const env = { PATH: bin, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "data") };
-  const runRaw = (obj) =>
-    spawnSync("/bin/sh", [script("slow-design-mode.sh")], { env, input: JSON.stringify(obj), encoding: "utf8" });
+  const runRaw = (obj, customEnv = env) =>
+    spawnSync("/bin/sh", [script("slow-design-mode.sh")], { env: customEnv, input: JSON.stringify(obj), encoding: "utf8" });
 
   assert.equal(runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" }).status, 0);
   const remind = runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "Build a settings page" });
@@ -302,6 +331,32 @@ test("without jq or python3, UserPromptSubmit still works and PreToolUse skips g
   assert.equal(post.status, 0);
   assert.equal(post.stdout, "");
   assert.match(post.stderr, /jq or python3 is required/);
+
+  // Broken jq on PATH falls through to python3 (when available) and otherwise to the prompt-only fallback.
+  const brokenBin = join(config, "broken-bin");
+  mkdirSync(brokenBin, { recursive: true });
+  for (const cmd of ["sh", "cat", "sed", "tr", "mkdir", "touch", "rm", "grep"]) {
+    const res = spawnSync("which", [cmd], { encoding: "utf8" });
+    if (res.status === 0 && res.stdout.trim()) symlinkSync(res.stdout.trim(), join(brokenBin, cmd));
+  }
+  const fakeJq = join(brokenBin, "jq");
+  writeFileSync(fakeJq, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  const pyPath = spawnSync("which", ["python3"], { encoding: "utf8" }).stdout.trim();
+  if (pyPath) {
+    symlinkSync(pyPath, join(brokenBin, "python3"));
+    const brokenJqEnv = { ...env, PATH: brokenBin };
+    assert.equal(runRaw({ session_id: "s2", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" }, brokenJqEnv).status, 0);
+    runRaw({ session_id: "s2", hook_event_name: "PreToolUse", tool_name: "Skill", tool_input: { skill: "think-before-designing" } }, brokenJqEnv);
+    const blocked = runRaw({ session_id: "s2", hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: "src/a.js" } }, brokenJqEnv);
+    assert.equal(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision, "deny");
+    rmSync(join(brokenBin, "python3"));
+  }
+  const fakePy = join(brokenBin, "python3");
+  writeFileSync(fakePy, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  const allBrokenEnv = { ...env, PATH: brokenBin };
+  assert.equal(runRaw({ session_id: "s3", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" }, allBrokenEnv).status, 0);
+  const remindFallback = runRaw({ session_id: "s3", hook_event_name: "UserPromptSubmit", prompt: "Build a page" }, allBrokenEnv);
+  assert.match(JSON.parse(remindFallback.stdout).hookSpecificOutput.additionalContext, /Slow design is set to wait/);
 });
 
 test("state write failures surface an error instead of confirming success", (t) => {

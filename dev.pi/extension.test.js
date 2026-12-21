@@ -97,10 +97,11 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
   assert.equal(await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
 
-  // Wait mode allows non-design edits.
+  // Wait mode allows non-design edits, including reading evals files under think-before-designing.
   await pi.commands["slow-design"].handler("wait", uiCtx);
   await deliverUser("Fix the typo in README.md");
   await pi.handlers.tool_call({ toolName: "read", input: { path: "README.md" } }, uiCtx);
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "evals/think-before-designing/evals.json" } }, uiCtx);
   assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "README.md" } }, uiCtx), undefined);
 
   // Reading think-before-designing arms the gate for this turn.
@@ -117,10 +118,11 @@ test("write-gate blocks file writes in the same turn after think-before-designin
     });
   }
 
-  // Custom extension messages, assistant turns, and status checks do not clear the gate.
+  // Custom extension messages, assistant turns, status checks, and reissuing `/slow-design wait` do not clear the gate.
   await pi.handlers.message_start({ type: "message_start", message: { role: "custom", content: "note" } }, uiCtx);
   await pi.handlers.message_start({ type: "message_start", message: { role: "assistant", content: [] } }, uiCtx);
   await pi.commands["slow-design"].handler("", uiCtx);
+  await pi.commands["slow-design"].handler("wait", uiCtx);
   assert.equal((await pi.handlers.tool_call({ toolName: "write", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
   // A queued follow-up (before message_start delivers it) leaves the gate armed; delivery unlocks writes.
@@ -426,7 +428,7 @@ test("write-gate lifts after question tool completes with answers and stays arme
   );
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // Choosing "Discuss it further" keeps the gate armed so the agent stops without editing.
+  // Choosing "Discuss it further" or typing a discuss answer keeps the gate armed so the agent stops without editing.
   const discussPicks = ["1. Option A", "2. Discuss it further"];
   await runQuestion(
     {
@@ -439,20 +441,45 @@ test("write-gate lifts after question tool completes with answers and stays arme
   );
   assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
 
-  // Answering all questions with a go-ahead lifts the gate in the same turn.
   await runQuestion(
     {
       questions: [
-        { question: "Which tab?", options: [{ label: "Discussion tab" }, { label: "Activity tab" }] },
+        { question: "Go ahead as written, or discuss it further?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
+      ],
+    },
+    {
+      mode: "tui",
+      hasUI: true,
+      ui: {
+        select: async () => "Type your own answer...",
+        input: async () => "I'd like to discuss this",
+      },
+    },
+  );
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx))?.block, true);
+
+  // Final go-ahead lifts the gate even if an earlier answer was "Discuss".
+  await runQuestion(
+    {
+      questions: [
+        { question: "Which tab?", options: [{ label: "Discuss" }, { label: "Activity" }] },
         { question: "Go ahead?", options: [{ label: "Go ahead as written (Recommended)" }, { label: "Discuss it further" }] },
       ],
     },
     (() => {
-      const picks = ["1. Discussion tab", "1. Go ahead as written (Recommended)"];
+      const picks = ["1. Discuss", "1. Go ahead as written (Recommended)"];
       return { mode: "tui", hasUI: true, ui: { select: async () => picks.shift() } };
     })(),
   );
   assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
+
+  // Rereading a reference file in the same turn does not re-arm the gate, until the next user message starts a new turn.
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/references/ground.md" } }, uiCtx);
+  assert.equal(await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/settings.tsx" } }, uiCtx), undefined);
+
+  await pi.handlers.message_start({ type: "message_start", message: { role: "user", content: "Now add billing" } }, uiCtx);
+  await pi.handlers.tool_call({ toolName: "read", input: { path: "skills/think-before-designing/SKILL.md" } }, uiCtx);
+  assert.equal((await pi.handlers.tool_call({ toolName: "edit", input: { path: "src/billing.tsx" } }, uiCtx))?.block, true);
 });
 
 test("write-gate handles a third-party question tool via tool_result", async () => {

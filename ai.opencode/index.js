@@ -14,6 +14,7 @@ export const WRITE_GATE_REASON =
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit", "patch", "apply_patch", "multiedit"]);
+const DESIGN_SKILL_FILE_RE = /(?:^|\/)skills\/think-before-designing\/(?:skill\.md|references\/[^/]+\.md)$/i;
 const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "skills");
 
 function isDesignSkillId(raw) {
@@ -26,15 +27,14 @@ function hasDesignSkillAttachment(skills) {
 }
 
 function isDiscussAnswer(text) {
-  const cleaned = String(text || "").trim().replace(/^\d+\.\s+/, "");
-  return /^(?:let'?s\s+)?discuss\b/i.test(cleaned) || /\bdiscuss(?:\s+(?:it|this))?\s+further\b/i.test(cleaned);
+  return /\bdiscuss\b/i.test(String(text || ""));
 }
 
 function shouldDisarmFromQuestion(result) {
   const raw = result?.output?.answers ?? result?.metadata?.answers;
-  if (!Array.isArray(raw)) return false;
-  const values = raw
-    .flatMap((entry) => (Array.isArray(entry) ? entry : [entry]))
+  if (!Array.isArray(raw) || raw.length === 0) return false;
+  const last = raw[raw.length - 1];
+  const values = (Array.isArray(last) ? last : [last])
     .filter((item) => typeof item === "string" && item.trim().length > 0);
   return values.length > 0 && !values.some(isDiscussAnswer);
 }
@@ -46,7 +46,7 @@ export function isDesignSkillCall(tool, input) {
   }
   if (name === "read") {
     const path = String(input?.path || input?.filePath || input?.file_path || "").replaceAll("\\", "/");
-    return /(^|\/)think-before-designing\//.test(path);
+    return DESIGN_SKILL_FILE_RE.test(path);
   }
   return false;
 }
@@ -135,6 +135,7 @@ export default Plugin.define({
 
     const queues = new Map();
     const armed = new Set();
+    const approved = new Set();
     const pendingPrompts = new Map();
     const runForSession = (sessionID, task) => {
       const prev = queues.get(sessionID) ?? Promise.resolve();
@@ -191,8 +192,11 @@ export default Plugin.define({
                 return;
               }
               await setMode(sessionID, arg);
-              armed.delete(sessionID);
-              if (arg !== "wait") pendingPrompts.delete(sessionID);
+              if (arg !== "wait") {
+                armed.delete(sessionID);
+                approved.delete(sessionID);
+                pendingPrompts.delete(sessionID);
+              }
               await rpc.events.emit("modeChanged", { sessionID, mode: arg });
               await ctx.session.synthetic({
                 sessionID,
@@ -210,16 +214,19 @@ export default Plugin.define({
         const mode = await getMode(event.sessionID);
         const pending = pendingPrompts.get(event.sessionID);
         if (pending?.size && Array.isArray(event.messages)) {
-          let delivered;
+          let deliveredAny = false;
+          let deliveredDesignSkill = false;
           for (const msg of event.messages) {
             if (msg?.id && pending.has(msg.id)) {
-              delivered = pending.get(msg.id);
+              deliveredAny = true;
+              deliveredDesignSkill = deliveredDesignSkill || pending.get(msg.id);
               pending.delete(msg.id);
             }
           }
           if (pending.size === 0) pendingPrompts.delete(event.sessionID);
-          if (delivered !== undefined) {
-            if (mode === "wait" && delivered) armed.add(event.sessionID);
+          if (deliveredAny) {
+            approved.delete(event.sessionID);
+            if (mode === "wait" && deliveredDesignSkill) armed.add(event.sessionID);
             else armed.delete(event.sessionID);
           }
         }
@@ -249,11 +256,12 @@ export default Plugin.define({
         if (!event?.sessionID) return;
         if ((await getMode(event.sessionID)) !== "wait") {
           armed.delete(event.sessionID);
+          approved.delete(event.sessionID);
           pendingPrompts.delete(event.sessionID);
           return;
         }
         if (isDesignSkillCall(event.tool, event.input)) {
-          armed.add(event.sessionID);
+          if (!approved.has(event.sessionID)) armed.add(event.sessionID);
           return;
         }
         if (armed.has(event.sessionID) && WRITE_TOOLS.has(String(event.tool || "").toLowerCase())) {
@@ -268,12 +276,14 @@ export default Plugin.define({
         if (String(event.tool || "").toLowerCase() !== "question") return;
         if (event.status === "completed" && shouldDisarmFromQuestion(event.result)) {
           armed.delete(event.sessionID);
+          approved.add(event.sessionID);
         }
       }),
     );
 
     return async () => {
       armed.clear();
+      approved.clear();
       pendingPrompts.clear();
       for (const reg of registrations.reverse()) {
         await reg.dispose();

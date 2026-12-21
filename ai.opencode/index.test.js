@@ -434,11 +434,12 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   await before("skill", { id: "think-before-designing" });
   await before("write", { path: "src/settings.tsx" });
 
-  // Wait mode lets non-design tasks edit freely.
+  // Wait mode lets non-design tasks (including reading evals files) edit freely.
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
   await env.hooks.prompt({ sessionID: "ses-a", messageID: "m1", prompt: { text: "Fix typo" }, delivery: "steer" });
   await deliver([{ id: "m1", role: "user" }]);
   await before("read", { path: "README.md" });
+  await before("read", { path: "evals/think-before-designing/evals.json" });
   await before("edit", { path: "README.md" });
 
   // Loading think-before-designing arms the gate for this session only, including native `patch`.
@@ -453,8 +454,9 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   // Other sessions (including subagent child sessions) are unaffected.
   await before("patch", { patchText: "" }, "ses-child");
 
-  // Status check does not clear the gate.
+  // Status check and reissuing `/slow-design wait` do not clear an active gate.
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "" } });
+  await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
   await assert.rejects(() => before("write", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
   // Queuing a follow-up prompt does NOT unlock writes before that message is delivered to the model.
@@ -466,14 +468,20 @@ test("write-gate blocks file writes in the same turn after think-before-designin
   await deliver([{ id: "m1", role: "user" }, { id: "m2", role: "user" }, { id: "m3", role: "user" }]);
   await before("patch", { patchText: "" });
 
-  // Explicitly attaching think-before-designing in prompt.skills arms the gate on delivery.
+  // A mixed steering batch (design-skill attachment followed by plain text) still arms the gate on delivery.
   await env.hooks.prompt({
     sessionID: "ses-a",
     messageID: "m4",
     prompt: { text: "Design an invite modal", skills: [{ id: "think-before-designing" }] },
     delivery: "steer",
   });
-  await deliver([{ id: "m4", role: "user" }]);
+  await env.hooks.prompt({
+    sessionID: "ses-a",
+    messageID: "m4b",
+    prompt: { text: "Also check mobile" },
+    delivery: "steer",
+  });
+  await deliver([{ id: "m4", role: "user" }, { id: "m4b", role: "user" }]);
   await assert.rejects(() => before("write", { path: "src/modal.tsx" }), new RegExp(WRITE_GATE_REASON));
 
   // Reading a think-before-designing file directly re-arms the gate; switching to auto clears it.
@@ -503,14 +511,16 @@ test("write-gate lifts when question tool completes with answers and stays armed
   await after({ sessionID: "ses-a", tool: "question", status: "completed", result: { output: { answers: [[]] } } });
   await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
-  // Choosing "Discuss it further" keeps the gate armed so the agent stops without editing.
-  await after({
-    sessionID: "ses-a",
-    tool: "question",
-    status: "completed",
-    result: { output: { answers: [["Option A"], ["Discuss it further"]] } },
-  });
-  await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+  // Choosing "Discuss it further" or a free-text discuss reply on the final question keeps the gate armed.
+  for (const finalAnswer of ["Discuss it further", "I'd like to discuss this", "Lets discuss"]) {
+    await after({
+      sessionID: "ses-a",
+      tool: "question",
+      status: "completed",
+      result: { output: { answers: [["Option A"], [finalAnswer]] } },
+    });
+    await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
+  }
 
   // Answering a question in another session does not clear this session's gate.
   await after({
@@ -521,14 +531,23 @@ test("write-gate lifts when question tool completes with answers and stays armed
   });
   await assert.rejects(() => before("edit", { path: "src/settings.tsx" }), new RegExp(WRITE_GATE_REASON));
 
-  // Completed question call with a real go-ahead answer lifts the gate (even if another option mentions "Discussion").
+  // Final go-ahead answer lifts the gate even if an earlier answer was "Discuss".
   await after({
     sessionID: "ses-a",
     tool: "question",
     status: "completed",
-    result: { output: { answers: [["Discussion tab"], ["Go ahead as written (Recommended)"]] } },
+    result: { output: { answers: [["Discuss"], ["Go ahead as written (Recommended)"]] } },
   });
   await before("edit", { path: "src/settings.tsx" });
+
+  // Rereading a skill reference in the same turn does not revoke approval, but a new turn resets it.
+  await before("read", { path: "skills/think-before-designing/references/ground.md" });
+  await before("edit", { path: "src/settings.tsx" });
+
+  await env.hooks.prompt({ sessionID: "ses-a", messageID: "m-next", prompt: { text: "Now add billing" }, delivery: "steer" });
+  await env.hooks.context({ sessionID: "ses-a", system: [], messages: [{ id: "m-next", role: "user" }] });
+  await before("skill", { id: "think-before-designing" });
+  await assert.rejects(() => before("edit", { path: "src/billing.tsx" }), new RegExp(WRITE_GATE_REASON));
 });
 
 test("sends the same reminder and write-gate reason as the Claude Code and Codex hook", () => {
