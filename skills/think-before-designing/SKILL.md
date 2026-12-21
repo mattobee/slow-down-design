@@ -37,12 +37,12 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 - Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
 - Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
-- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply.
+- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply, unless the user asked only for side-by-side sketches (see [alternatives.md](references/alternatives.md)).
 
 When you wait:
 
 - Write the angle blocks as plain prose first, above any question or tool call.
-- For each specific question, name the choice and give the realistic options as short answers, not yes or no, with your recommended option first and marked `(Recommended)`. If options could sensibly be combined, include the combination too. If you wrote an **Options** block and the user has not chosen yet, ask which option to take, keeping every option from that block (including the smaller or non-interface one). In a Git repository where at least two options are buildable changes in it, also include an opt-in choice (not recommended) to sketch two named options in separate worktrees so they can try both before choosing.
+- For each specific question, name the choice and give the realistic options as short answers, not yes or no, with your recommended option first and marked `(Recommended)`. If options could sensibly be combined, include the combination too. If you wrote an **Options** block and the user has not chosen yet, ask which option to take, keeping every option from that block (including the smaller or non-interface one), plus the opt-in sketch choice when [alternatives.md](references/alternatives.md) says it applies.
 - Leave out details, and questions that depend on another open question.
 - End with one general question: go ahead as written (recommended), or discuss it further?
 - If you have an interactive question tool (such as `AskUserQuestion`, `question`, `ask_user` or `request_user_input`), ask through it instead of writing the questions in prose. Carry on once the user answers, unless they choose to discuss it further or dismiss the prompt, in which case stop without creating or editing anything.

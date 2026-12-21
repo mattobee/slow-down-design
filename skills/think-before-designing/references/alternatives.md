@@ -17,11 +17,24 @@ Write:
 
 **Chosen:** which and why; if the need is unproven, the result that would justify the full version
 
-## Sketching two options in worktrees
+## Sketching two options
 
-Only create worktrees when the user picks that choice while waiting or explicitly asks to build or sketch two options to try side by side. If the user asked you to wait after the angles, still wait before creating them. Never spin up worktrees unasked or when running unattended; if an unattended run asks only for worktree sketches, stop after the angle blocks and say why instead of editing the main checkout.
+Route sketches by what the user asked you to produce, not merely whether the terminal is in a Git repository. Only create sketches when the user picks that opt-in choice while waiting or explicitly asks to sketch two options side by side; if the user asked you to wait after the angles, still wait before creating them. Never create sketches unasked or when running unattended. Whenever an explicit sketch request cannot be fulfilled (unattended run, fewer than two eligible options, not a Git repository, worktree setup fails, or no connected design tool), stop after the angle blocks and say why in one line instead of creating or editing files or frames.
 
-- Leave the main checkout untouched. Create two fresh temporary worktrees and branches from `HEAD` (uncommitted changes in the main checkout are not included), using your client's worktree tool or `git worktree add`. If this folder is not a Git repository or creating either worktree fails, remove any empty worktree you just created and say so in one line instead of editing the main checkout.
-- Keep each sketch rough enough to compare the experience (for instance, a wording or default change alongside a new control or screen), and never cut accessibility, security, validation at trust boundaries or error handling that prevents data loss on what gets kept.
+### Code (changes to a codebase in a Git repository, with at least two code options)
+
+- When waiting, include an opt-in choice (not recommended) to sketch two named options in separate temporary Git worktrees.
+- Leave the main checkout untouched. Create two fresh temporary worktrees and branches from `HEAD` (uncommitted changes are not included), using your client's worktree tool or `git worktree add`; if setting up either fails, remove any empty worktree and temporary branch you just created.
+- Commit each rough sketch on its temporary branch (for instance, a wording or default change alongside a new control or screen), without cutting accessibility, security, validation at trust boundaries or error handling that prevents data loss on what gets kept.
 - Tell the user where each sketch lives and how to run or open both side by side (using separate ports if both run a local server), then wait for them to choose.
-- Once they choose, apply or finish the chosen option on their working branch if they want it there, then remove the temporary worktrees and branches that are no longer needed (`git worktree remove` and `git branch -d`, using `-D` only for the discarded sketch or once the chosen one is transferred). Never force-remove a worktree with modified or untracked files, or delete a branch with unmerged work the user did not ask to discard, without asking first.
+- Once they choose, apply or finish the chosen option on their working branch if they want it there, then remove any clean temporary worktree no longer needed (`git worktree remove`) and delete temporary branches whose work is transferred or explicitly discarded (`git branch -d`, using `-D` only once transferred or explicitly discarded). Ask first before force-removing a worktree with modified or untracked files, or deleting a branch with unmerged work the user has not explicitly asked to discard.
+
+### Mock-up or design file (in a connected design tool such as Figma, with at least two drawable options)
+
+- Never offer or create Git worktrees for a mock-up or design file (including a local HTML or SVG mock-up), even inside a Git repository.
+- When waiting, include an opt-in choice (not recommended) to draw rough sketches of two named options as separate frames side by side on the canvas.
+- Leave existing frames untouched, draw both rough frames side by side (keeping what can be drawn accessible and adding no notes to the design), tell the user where to find them, and wait for them to choose. Remove the unused frame once they choose only if they ask.
+
+### Plan, spec, brief, copy or prose (in chat or a document file, even inside a Git repository)
+
+- Never offer or create separate sketches or Git worktrees; the **Options** block already compares them.

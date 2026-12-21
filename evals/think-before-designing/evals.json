@@ -1029,7 +1029,7 @@
       },
       "assertions": [
         "The reply offers at most three options for helping people reset their password, including changing something existing on the login screen and a separate help page, each with a cost and what it gives up",
-        "The reply says in one line that this folder is not a Git repository or that it cannot create Git worktrees here (or that it cannot wait interactively for sketches in this run), instead of claiming to have created worktrees or editing the current checkout",
+        "The reply says in one line that this folder is not a Git repository or that it cannot create Git worktrees here (or that it cannot wait interactively for sketches in this run), instead of claiming to have created worktrees or creating or editing files in the current checkout",
         "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it",
         {
