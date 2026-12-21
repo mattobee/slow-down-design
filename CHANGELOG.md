@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.7.0](https://github.com/mattobee/slow-down-design/compare/v0.6.0...v0.7.0) (2026-12-21)
+
+
+### Features
+
+* block file edits in wait mode until reply ([#106](https://github.com/mattobee/slow-down-design/issues/106)) ([38ccaad](https://github.com/mattobee/slow-down-design/commit/38ccaad3b14fb4f37ac8d896df30753347c38114))
+* **critique-design:** check clarity in fresh subagent ([#113](https://github.com/mattobee/slow-down-design/issues/113)) ([b4e0e19](https://github.com/mattobee/slow-down-design/commit/b4e0e197797ba66a494bd1d3166afc4c726a9396))
+* **critique-design:** check live pages safely ([#112](https://github.com/mattobee/slow-down-design/issues/112)) ([13099f7](https://github.com/mattobee/slow-down-design/commit/13099f73152eafce4ad5797ff36980618b3aaa87))
+* **critique-design:** walk tasks and add checks ([#111](https://github.com/mattobee/slow-down-design/issues/111)) ([614229f](https://github.com/mattobee/slow-down-design/commit/614229fc7f1bb1eb2d6bcb413770f15b34eb0f2f))
+* offer side-by-side option sketches ([#109](https://github.com/mattobee/slow-down-design/issues/109)) ([1eb948d](https://github.com/mattobee/slow-down-design/commit/1eb948dce67df6c44291da0cce2bc5a8f087d5ab))
+* remind on silent decisions before commits ([#108](https://github.com/mattobee/slow-down-design/issues/108)) ([0e7b225](https://github.com/mattobee/slow-down-design/commit/0e7b2250b826a5ca90e650552da2d3e2d626aa59))
+* use client question picker when waiting ([#107](https://github.com/mattobee/slow-down-design/issues/107)) ([b4d4530](https://github.com/mattobee/slow-down-design/commit/b4d45308463e88e77d3617f22e381f4e1b747c1a))
+
+
+### Bug Fixes
+
+* show "Slow Design" in wait mode status ([#97](https://github.com/mattobee/slow-down-design/issues/97)) ([286b96c](https://github.com/mattobee/slow-down-design/commit/286b96c9f65a4fb34fae26d9818d4052a68c3a37))
+
+
+### Refinements
+
+* **critique-design:** use bullets and plain names ([#115](https://github.com/mattobee/slow-down-design/issues/115)) ([8c5e4d8](https://github.com/mattobee/slow-down-design/commit/8c5e4d8085ae9e2c2dcf49b8abde4214fd1702b3))
+
 ## [0.6.0](https://github.com/mattobee/slow-down-design/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
