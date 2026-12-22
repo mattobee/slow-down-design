@@ -98,12 +98,17 @@ Use `--agent` to pick an agent, and `--global` to install for your user instead 
 
 ## Making the agent wait
 
-By default, the skills load when the agent thinks they apply and only pause on choices that are hard to reverse.
+Run `/slow-design wait` to make the agent wait for you every time it designs something new. It uses [think-before-designing](skills/think-before-designing), shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If no one can answer, the skill tells it to take its recommended options and carry on.
 
-Run `/slow-design wait` to make the agent wait every time. Before designing something new, it runs the think-before-designing skill, shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If it's running unattended, it takes its recommended options and carries on. Run `/slow-design auto` to return to the default, or `/slow-design` on its own to check the current setting.
+- `/slow-design auto` returns to the default: the agent loads skills when it thinks they apply and only pauses on choices that are hard to reverse.
+- `/slow-design` on its own checks the current setting.
 
-Support varies by client:
+In wait mode, Claude Code, OpenCode and Pi remind the agent on every prompt. Once `think-before-designing` is loaded or attached in a turn, they block built-in file editing until you answer the client's question picker or your next reply reaches the agent. Shell commands aren't blocked.
 
-- OpenCode, Pi and Claude Code remind the agent on every prompt. Once `think-before-designing` is loaded or attached in a turn, they also block the client's built-in file editing tools until you answer its question picker or your next reply is delivered (shell commands aren't blocked; Pi skips this check outside interactive TUI mode, Claude Code skips it in `dontAsk` mode or if neither `jq` nor `python3` is installed, and OpenCode keeps wait mode on any session where you turned it on). OpenCode shows wait mode in its footer and Pi in its status bar automatically. Claude Code offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on, and also accepts `slow design wait` or `slow design auto` as a prompt.
+By client:
+
+- Claude Code skips the editing check in `dontAsk` mode or if neither `jq` nor `python3` is installed. It also accepts `slow design wait` and `slow design auto` as prompts and offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on.
+- OpenCode shows wait mode in the footer. Sessions where you turned it on keep wait mode and its editing check, even in unattended runs.
+- Pi skips the editing check outside the interactive terminal UI and shows wait mode in its status bar.
 - GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
 - Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.
