@@ -1,6 +1,6 @@
 {
   "name": "@mattobee/slow-design",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "keywords": [
     "pi-package",

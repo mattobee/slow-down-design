@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/mattobee/slow-down-design/compare/v0.7.1...v0.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* tidy npm package directory listings ([#118](https://github.com/mattobee/slow-down-design/issues/118)) ([cb54317](https://github.com/mattobee/slow-down-design/commit/cb5431718c6dd81a2489a2ff169c535fd4a7b0be))
+
 ## [0.7.1](https://github.com/mattobee/slow-down-design/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 
