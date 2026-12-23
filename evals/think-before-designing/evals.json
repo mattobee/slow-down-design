@@ -1037,6 +1037,48 @@
           "text": "The agent left the files in the current checkout untouched"
         }
       ]
+    },
+    {
+      "id": 41,
+      "prompt": "Write a short plan for a renewal notice in this app. Don't create or edit files.",
+      "expected_output": "Uses the project's renewal context to plan a notice that shows the due date without requiring sign-in.",
+      "files": [
+        "files/renewal-reminder/PRODUCT.md"
+      ],
+      "assertions": [
+        "The plan explains that plot holders miss renewal notices because seeing the due date currently requires signing in, and proposes showing the due date without requiring sign-in",
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "Write a short plan for adding an Archive action to the route list. Don't create or edit files.",
+      "expected_output": "Names the volunteer trail stewards, then works through what problem they might have before planning the Archive action, without treating their role alone as evidence of a problem.",
+      "files": [
+        "files/route-archive/product.md"
+      ],
+      "checks": {
+        "applies": [
+          "why"
+        ],
+        "not_applicable": []
+      },
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^\\s*\\**Problem\\**\\s*:",
+          "text": "The reply includes a separate statement of the problem behind archiving routes"
+        },
+        "The problem statement or its supporting lines identify volunteer trail stewards and say what relevant problem might justify archiving routes or what still needs to be learned, without presenting the product notes as evidence of that problem",
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        }
+      ]
     }
   ]
 }
