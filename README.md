@@ -17,7 +17,7 @@ The skills follow the [Agent Skills](https://agentskills.io) format and the [Age
 - [report-silent-decisions](skills/report-silent-decisions): lists the decisions the agent made without asking you, ranked by what they'll cost to change later, including before a commit or pull request.
 - [critique-design](skills/critique-design): on request, crits a design, flow or spec against who it's for and what they're trying to do. Changes nothing.
 
-The skills use `PRODUCT.md` for goals, users and constraints, and `DESIGN.md` for patterns and standards. Put either or both at your project's root. Lowercase `product.md` and `design.md` work too. If both names exist for a file, the skills prefer uppercase unless your project instructions say otherwise. If you don't have these files, there's nothing to set up. `report-silent-decisions` flags choices that contradict them so you can decide what to change.
+The skills use `PRODUCT.md` for goals, users and constraints, and `DESIGN.md` for patterns and standards. Put either or both at your project's root. If you don't have these files, there's nothing to set up. `report-silent-decisions` flags choices that contradict them so you can decide what to change.
 
 ## Install
 
