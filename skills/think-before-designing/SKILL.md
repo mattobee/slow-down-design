@@ -35,9 +35,9 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 ## When to ask or wait
 
-- Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
-- Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
-- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply, unless the user asked for side-by-side sketches (see [alternatives.md](references/alternatives.md)).
+- Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo, or when an unresolved choice could credibly cause serious harm to people that would be hard to undo. Reverting code won't make private data private again once someone's seen it. Uncertainty alone isn't evidence of harm. Carry on with routine, reversible choices without asking for approval unless the user asked you to wait.
+- Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), when the unresolved choice could cause serious, hard-to-undo harm as described above, or when they asked you to wait after the angles.
+- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), don't wait or call a question tool. For an unresolved choice that could cause serious, hard-to-undo harm, keep the safer existing state. Carry on with any safe work that doesn't depend on that choice, and say what you deferred and why. For other choices, take your recommended options and list them at the end of your reply, unless the user asked for side-by-side sketches (see [alternatives.md](references/alternatives.md)). Use this same fallback if a wait-mode reminder tells you to carry on unattended. Follow any client editing restrictions that still apply.
 
 When you wait:
 
