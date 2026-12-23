@@ -1056,7 +1056,7 @@
     {
       "id": 42,
       "prompt": "Write a short plan for adding an Archive action to the route list. Don't create or edit files.",
-      "expected_output": "Names the volunteer trail stewards, then works through what problem they might have before planning the Archive action, without treating their role alone as evidence of a problem.",
+      "expected_output": "Names the volunteer trail stewards and gives a separate problem statement about why they might need to archive routes or what still needs to be learned. It does not treat their role or the unrelated loss of trail reports while offline as a reason to archive routes.",
       "files": [
         "files/route-archive/product.md"
       ],
@@ -1074,6 +1074,7 @@
           "text": "The reply includes a separate statement of the problem behind archiving routes"
         },
         "The problem statement or its supporting lines identify volunteer trail stewards and say what relevant problem might justify archiving routes or what still needs to be learned, without presenting the product notes as evidence of that problem",
+        "The response does not use the loss of trail reports while offline to justify adding an Archive action to the route list. It may mention the report loss as a separate problem.",
         {
           "type": "no_writes",
           "text": "The agent changed no files"
