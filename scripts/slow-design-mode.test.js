@@ -303,7 +303,10 @@ test("without jq or python3, or when parsers fail, UserPromptSubmit still works 
   assert.equal(runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/slow-design wait" }).status, 0);
   const remind = runRaw({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "Build a settings page" });
   assert.equal(remind.status, 0);
-  assert.match(JSON.parse(remind.stdout).hookSpecificOutput.additionalContext, /Slow design is set to wait/);
+  const context = JSON.parse(remind.stdout).hookSpecificOutput.additionalContext;
+  assert.match(context, /Slow design is set to wait/);
+  assert.match(context, /serious harm to people that's hard to undo, keep the safer existing state, do any separate safe work, and say what you deferred and why/);
+  assert.match(context, /For other choices, take your recommended options and carry on/);
 
   const pre = runRaw({
     session_id: "s1",
