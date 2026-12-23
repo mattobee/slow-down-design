@@ -17,6 +17,8 @@ The skills follow the [Agent Skills](https://agentskills.io) format and the [Age
 - [report-silent-decisions](skills/report-silent-decisions): lists the decisions the agent made without asking you, ranked by what they'll cost to change later, including before a commit or pull request.
 - [critique-design](skills/critique-design): on request, crits a design, flow or spec against who it's for and what they're trying to do. Changes nothing.
 
+`think-before-designing` and `critique-design` use `product.md` for goals, users and constraints, and `design.md` for patterns and standards. Put either or both at your project's root. If you don't have them, there's nothing to set up.
+
 ## Install
 
 ### Antigravity CLI

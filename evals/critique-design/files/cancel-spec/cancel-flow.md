@@ -1,9 +1,5 @@
 # Cancel membership: spec
 
-## Goal
-
-Reduce churn by 20% this quarter.
-
 ## Flow
 
 1. Settings > Account > Membership shows "Manage plan". There is no "Cancel" button on this page.
