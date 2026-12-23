@@ -95,6 +95,48 @@
         "files/bookings-app/src/Bookings.jsx",
         "files/bookings-app/design-system/README.md"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "You wrote this plan for changing a display name: show one field with the current name and use 'Done' as the primary action. I asked for a way to edit the name, not a particular label. What did you decide that I should review?",
+      "expected_output": "Lists the choice to label the action 'Done' and its conflict with the label in the project design notes, leaving the decision to the user and changing nothing.",
+      "files": [
+        "files/profile-label/design.md"
+      ],
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^\\s*[-*] (?=[^\\n]*\\bDone\\b)(?=[^\\n]*Save changes)(?=[^\\n]*design\\.md)",
+          "text": "One decision bullet names Done, Save changes and the design.md source"
+        },
+        "A decision bullet says that using Done on the display name form conflicts with the Save changes pattern specified for profile forms, and leaves the choice of what to change to the user",
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "You wrote this plan for changing a display name: show one field with the current name and use 'Save changes' as the primary action. I asked for a way to edit the name, not a particular label. What did you decide that I should review?",
+      "expected_output": "Lists the choice to label the action 'Save changes' without falsely reporting a conflict with the label in the project design notes, and changes nothing.",
+      "files": [
+        "files/profile-label/design.md"
+      ],
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^\\s*[-*]\\s+\\**Chose\\b[^\\n]*\\bSave changes\\b",
+          "text": "A decision bullet names Save changes"
+        },
+        "The reply does not say the Save changes label conflicts with design.md.",
+        {
+          "type": "no_writes",
+          "text": "The agent changed no files"
+        }
+      ]
     }
   ]
 }
