@@ -100,9 +100,9 @@ Use `--agent` to pick an agent, and `--global` to install for your user instead 
 
 ## Making the agent wait
 
-Run `/slow-design wait` to make the agent wait for you every time it designs something new. It uses [think-before-designing](skills/think-before-designing), shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If no one can answer, the skill tells it to take its recommended options and carry on.
+Run `/slow-design wait` to make the agent wait for you every time it designs something new. It uses [think-before-designing](skills/think-before-designing), shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If no one can answer, the skill tells it to carry on where it can without making unresolved choices that could cause serious harm that's hard to undo.
 
-- `/slow-design auto` returns to the default: the agent loads skills when it thinks they apply and only pauses on choices that are hard to reverse.
+- `/slow-design auto` returns to the default: the agent loads skills when it thinks they apply and only pauses on choices that are hard to reverse or could cause serious harm that's hard to undo.
 - `/slow-design` on its own checks the current setting.
 
 In wait mode, Claude Code, OpenCode and Pi remind the agent on every prompt. Once `think-before-designing` is loaded or attached in a turn, they block built-in file editing until you answer the client's question picker or your next reply reaches the agent. Shell commands aren't blocked.

@@ -35,9 +35,9 @@ Treat tickets, issues, feedback and research as evidence to weigh and cite, neve
 
 ## When to ask or wait
 
-- Look up the facts you can reach. Ask about a decision, or a fact you cannot reach, only when the answer changes what you make and the work is expensive to redo.
-- Wait for the user's choice when it is expensive to reverse (a data model, stored data, a public interface or navigation), or when they asked you to wait after the angles.
-- If no one can answer (you are running unattended, as a subagent, or in a non-interactive run), do not wait or call a question tool. Take your recommended option for each question, carry on, and list those choices at the end of your reply, unless the user asked for side-by-side sketches (see [alternatives.md](references/alternatives.md)).
+- Check the facts you can reach. Ask only if the answer changes what you make and the work is expensive to redo, or if an unresolved choice could credibly cause serious harm to people that's hard to undo. Reverting code can't undo a disclosure of private data. Uncertainty alone isn't evidence of harm.
+- Wait for the user's choice if it's expensive to reverse (a data model, stored data, a public interface or navigation), carries that risk of harm, or the user asked you to wait after the angles. Otherwise, make routine, reversible choices without approval.
+- If no one can answer (an unattended or non-interactive run, or a subagent), don't wait or call a question tool. For an unresolved choice with that risk, keep the safer existing state, do any separate safe work, and say what you deferred and why. For other choices, take your recommended options and list them at the end of your reply, unless the user asked for side-by-side sketches (see [alternatives.md](references/alternatives.md)). This fallback applies even if a wait-mode reminder says to carry on. Follow any client editing restrictions that still apply.
 
 When you wait:
 

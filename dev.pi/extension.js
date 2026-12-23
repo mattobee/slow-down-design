@@ -1,7 +1,7 @@
 // Slow design for Pi: /slow-design wait|auto, kept in the session, and a question tool for interactive runs.
 // While set to wait, each prompt tells the agent to use the think-before-designing skill and wait for the user before making anything.
 export const REMINDER =
-  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, because you are running unattended, take your recommended options and carry on instead.";
+  "Slow design is set to wait. When designing something new, whether a plan, spec, screen or code, use the think-before-designing skill and show the user what you wrote for each angle, then wait for them to agree or change something before you create or edit anything. If no one can answer, follow the skill's unattended fallback. For an unresolved choice that could credibly cause serious harm to people that's hard to undo, keep the safer existing state, do any separate safe work, and say what you deferred and why. For other choices, take your recommended options and carry on as the skill directs.";
 export const WRITE_GATE_REASON =
   "Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything.";
 export const SILENT_DECISIONS_REMINDER =

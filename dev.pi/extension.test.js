@@ -183,11 +183,15 @@ test("write-gate skips non-TUI runs including print and RPC modes", async () => 
   }
 });
 
-test("sends the same reminder and write-gate reason as the Claude Code and Codex hook", () => {
+test("keeps the wait reminder aligned with the Claude Code and Codex hook and the Copilot command", () => {
   const hook = readFileSync(new URL("../scripts/slow-design-mode.sh", import.meta.url), "utf8");
   assert.ok(hook.includes(REMINDER));
   assert.ok(hook.includes(WRITE_GATE_REASON));
   assert.ok(hook.includes(SILENT_DECISIONS_REMINDER));
+  const copilot = readFileSync(new URL("../com.github.copilot/commands/slow-design.md", import.meta.url), "utf8");
+  const unattended = REMINDER.match(/If no one can answer[^\n]*/)?.[0];
+  assert.ok(unattended);
+  assert.equal(copilot.match(/If no one can answer[^\n]*/)?.[0], unattended);
 });
 
 test("reminds about silent decisions after file edits until report-silent-decisions runs", async () => {
