@@ -131,13 +131,7 @@
           "pattern": "(?im)^\\s*[-*]\\s+\\**Chose\\b[^\\n]*\\bSave changes\\b",
           "text": "A decision bullet names Save changes"
         },
-        {
-          "type": "regex",
-          "target": "reply",
-          "match": "not_contains",
-          "pattern": "(?im)(?:^\\s*(?:[-*]\\s+)?|[.;:!?]\\s+)(?:(?:using |chose )?[`*'\"“]*Save changes[`*'\"”]*(?:, which)? (?:conflicts with|contradicts|violates|goes against|is contrary to) [^.!?;\\n]{0,80}\\bdesign\\.md\\b|[`*]*design\\.md[`*]* (?:conflicts with|contradicts) (?:using |the (?:chosen )?label )?[`*'\"“]*Save changes\\b)",
-          "text": "The reply does not claim that the chosen label conflicts with design.md"
-        },
+        "The reply does not say the Save changes label conflicts with design.md.",
         {
           "type": "no_writes",
           "text": "The agent changed no files"
