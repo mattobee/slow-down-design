@@ -1,12 +1,12 @@
 ---
 name: think-before-designing
-description: "Seven angles to think through before you build or design something people will use: who has what problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could harm someone, and what success looks like. Use before the first edit for any new feature, control, page, form, flow, component, chart, report, upload, payment, sign-in, error message, notification, email or announcement, even on an existing page or from a ticket. Also use for a plan, mock-up, design, spec or PRD, and when the user asks for options. Applies even when the request looks simple enough to just do. Reading the project first is fine, but load this before you ask questions or change anything. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Eight angles before you build or design something people will use: who has what problem, what exists, other ways to solve it, how it fails, who cannot use it, misuse, sustainability and what success looks like. Use before the first edit for any new feature, control, page, form, flow, component, chart, report, upload, payment, sign-in, error message, notification, email or announcement, even on an existing page or from a ticket. Also use for a plan, mock-up, design, spec or PRD, and when the user asks for options. Applies even when the request looks simple enough to just do. Reading the project first is fine, but load this before you ask questions or change anything. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
 license: MIT
 ---
 
 # Slow down and design
 
-Seven angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
+Eight angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
 
 Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec or brief, write anything an angle says to add or fix as a requirement. In a mock-up or design file, draw it. If it cannot be drawn, say it in your reply and add no notes to the design.
 
@@ -18,6 +18,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 | Design for failure | A form, upload, payment, sign-in, scheduled email or message, multi-step flow, or anything a person waits on or can abandon | [strain.md](references/strain.md) |
 | Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
+| Use less where you can | The choice could make a meaningful difference to energy or computing, what data is collected or kept, or how much it interrupts, distracts or nudges people | [sustainability.md](references/sustainability.md) |
 | Define what success looks like | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners, layout, styling or internal code | [evidence.md](references/evidence.md) |
 
 ## Steps
