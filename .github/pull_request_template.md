@@ -1,4 +1,4 @@
-<!-- Sum up the change in one plain sentence. -->
+<!-- Sum up the change in one plain sentence. Include Closes #… in the summary only if this pull request completes that issue. -->
 
 ## What changed
 
@@ -15,5 +15,3 @@
 ## Checks
 
 <!-- Use short bullets. Say what passed, what failed and what you didn’t run. Link follow-up issues when useful. -->
-
-<!-- Add Closes #… only if this pull request completes that issue. -->
