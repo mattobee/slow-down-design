@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/mattobee/slow-down-design/compare/v0.7.2...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* add a sustainability check to think-before-designing ([#126](https://github.com/mattobee/slow-down-design/issues/126)) ([52db5ed](https://github.com/mattobee/slow-down-design/commit/52db5ed144de0043cca479c5445eb7b49759fc7c))
+* improve design context file support ([#124](https://github.com/mattobee/slow-down-design/issues/124)) ([7e19ece](https://github.com/mattobee/slow-down-design/commit/7e19ece3dd350aea2f7c6b9944b39373ec684759))
+* read optional product and design context ([#121](https://github.com/mattobee/slow-down-design/issues/121)) ([d40559d](https://github.com/mattobee/slow-down-design/commit/d40559de456b448919c129f1f7674b12218c7719))
+
+
+### Refinements
+
+* ask before design choices that could cause lasting harm ([#125](https://github.com/mattobee/slow-down-design/issues/125)) ([fe1e3fe](https://github.com/mattobee/slow-down-design/commit/fe1e3feb952bbc489bd71c39146ed97bbb47b7b1))
+* check for unnecessary work people have to repeat ([#129](https://github.com/mattobee/slow-down-design/issues/129)) ([d3b52ba](https://github.com/mattobee/slow-down-design/commit/d3b52ba7fc213efced462894336c195a93412fd7))
+
 ## [0.7.2](https://github.com/mattobee/slow-down-design/compare/v0.7.1...v0.7.2) (2026-12-21)
 
 
