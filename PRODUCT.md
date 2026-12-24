@@ -18,7 +18,7 @@ Success means people can see and influence consequential choices while routine w
 
 These principles describe what people using the plugin should be able to practise. When changing a skill, command or default, say how it helps people put the principles into practice and explain any material trade-off. A change doesn't need to serve all eight. This isn't a checklist or approval gate. Accessibility is part of whether something is usable.
 
-A pause is thoughtful when people can influence a decision while it's easy to change. Interrupting people for routine approval can work against proportionate and focused.
+A pause is thoughtful when people can influence a decision while it's easy to change. Interrupting people for routine approval can make design less proportionate and less focused.
 
 ### 1. Thoughtful
 
