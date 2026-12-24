@@ -1,3 +1,5 @@
+<!-- Sum up the change in one plain sentence. -->
+
 ## What changed
 
 <!-- Use short bullets. Say what changed and why. -->
