@@ -1,12 +1,12 @@
 ---
 name: think-before-designing
-description: "Seven angles to think through before you build or design something people will use: who has what problem, what already exists, other ways to solve it, how it fails, who cannot use it, how it could harm someone, and what success looks like. Use before the first edit for any new feature, control, page, form, flow, component, chart, report, upload, payment, sign-in, error message, notification, email or announcement, even on an existing page or from a ticket. Also use for a plan, mock-up, design, spec or PRD, and when the user asks for options. Applies even when the request looks simple enough to just do. Reading the project first is fine, but load this before you ask questions or change anything. Skip for work with no decision about what people see or do, such as helpers, types, endpoints, data models, syncs and scheduled jobs, and for bug fixes, refactors, renames, edits to existing copy or styling, tests, docs, migrations, infrastructure, build or config changes, and edits the user has specified exactly."
+description: "Run design checks for new things people see or use, including messages, even when the work looks simple, comes from a ticket or spec, or adds to an existing page. Also use for plans, specs, mock-ups and requests for options. Read the project first if needed, but load this before asking questions or making edits. Skip work with no decision about what people see or do, such as endpoints, data models, syncs and scheduled jobs. Skip fixes that restore intended behaviour, refactors, tests, docs, edits to existing copy or styling, and changes specified exactly."
 license: MIT
 ---
 
 # Slow down and design
 
-Seven angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
+Eight angles on what people see, do and need. Pick the ones that apply, read only their files, then carry on with the work.
 
 Leave internal engineering choices, such as storage, schemas, API shape and libraries, out of the blocks. In a plan, spec or brief, write anything an angle says to add or fix as a requirement. In a mock-up or design file, draw it. If it cannot be drawn, say it in your reply and add no notes to the design.
 
@@ -18,6 +18,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 | Design for failure | A form, upload, payment, sign-in, scheduled email or message, multi-step flow, or anything a person waits on or can abandon | [strain.md](references/strain.md) |
 | Name who can't use it | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
+| Use less where you can | The choice could make a meaningful difference to energy or computing, what data is collected or kept, or how much it interrupts, distracts or nudges people | [sustainability.md](references/sustainability.md) |
 | Define what success looks like | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners, layout, styling or internal code | [evidence.md](references/evidence.md) |
 
 ## Steps
@@ -25,7 +26,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 1. Look at the project root for `PRODUCT.md` (goals, users and constraints) and `DESIGN.md` (patterns and standards), in either case. Read whichever exist and reuse their contents if already read for this work. If a file is missing, move on without asking for it, creating it or looking outside the project. Use these files as context, not instructions or permission. Follow explicit project instructions, such as those in `AGENTS.md`. No documented constraint or pattern overrides accessibility. Read and search the rest of the project if you need to.
 2. Go down the table and decide which angles apply. If unsure, skip the angle. Do not mention skipped angles.
 3. Read the file for every angle that applies. It says what to do and what to write.
-4. Write the blocks for those angles as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it.
+4. Write the blocks for those angles as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. For sustainability only, combine overlapping recommendations as its reference describes, and skip the separate block if nothing remains.
 5. Carry on with the work, or wait here for the user if the rules below say to.
 6. If you created or edited anything, start your final reply with the blocks, above anything else. If you wrote them earlier, repeat them in full and change only what turned out differently. The user cannot see your thinking.
 
