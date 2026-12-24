@@ -6,6 +6,8 @@ Instructions for agents working on this repository.
 
 Slow Down Design is a collection of agent skills, packaged as a plugin that installs in many coding agents. The repository is its own marketplace.
 
+When changing a skill or plugin behaviour, read [PRODUCT.md](PRODUCT.md).
+
 ## Layout
 
 - `skills/<skill-name>/SKILL.md`: one directory per skill, following the [Agent Skills](https://agentskills.io) specification.
