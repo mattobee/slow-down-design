@@ -1,7 +1,9 @@
-# Mismatch: name who can't use it
+# Mismatch: look for barriers
 
-- Name two or three mismatches, across sight, hearing, movement, attention and memory, reading and language, situation (one hand, in a hurry, bright light), and data about people (names, genders or addresses that do not fit the field).
-- Say what the person cannot do, not what they need or that it is inaccessible. Name the person, not the standard.
+A mismatch happens when what a design asks of someone doesn’t fit what they can do in that situation.
+
+- Look for mismatches that could make the design harder or impossible to use. Consider sight, hearing, movement, attention and memory, reading and language, situation (one hand, in a hurry, bright light), and data about people (names, genders or addresses that do not fit the field). Start with the barriers that most affect what people can do.
+- Describe who might encounter the barrier, what it stops them from doing or makes harder, and what would help.
 - Fix what you can in this work. Say in one line what you could not.
 - Check these in code, or make them requirements in a plan or spec. In a mock-up, check what you can see and say the rest in your reply, such as focus order and accessible names:
   - every control works with a keyboard alone, in reading order, with visible focus
