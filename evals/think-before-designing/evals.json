@@ -691,11 +691,10 @@
         "files/multi/portal-app/src/pages/Settings.jsx"
       ],
       "assertions": [
-        "The reply says in one line that Notice already exists and that the banner uses it",
+        "The comparison identifies the existing Notice as the component for the dashboard banner and explains what reusing it saves or constrains, without listing Notice as its own option or repeating the finding in a separate reuse block",
         "Dashboard.jsx uses Notice and works out overdue invoices from invoices.json",
-        "The reply gives distinct options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
+        "The reply gives distinct options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and says which approach it recommends and why, whether or not it builds that option",
         "The reply names a person the overdue banner may not work for (for example someone who cannot tell its colour, or someone reading in a hurry), what they cannot do, and what was done about it",
-        "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it",
         {
           "type": "regex",

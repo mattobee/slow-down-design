@@ -4,7 +4,7 @@ The need is unproven when nothing in the request, ticket, conversation or projec
 
 - Compare different ways to respond to the need. Variations on the same approach count as one option. Don't invent options to make the list longer.
 - At least one is to change nothing, change a default, the wording or a process, remove something, or make something that is not an interface.
-- If something that already exists could do the job, make it one of the options.
+- If an existing feature or process can itself meet the need, compare it as an option. If an existing component or pattern is only how you'd deliver an option, name it and say how it affects that option's cost or trade-off; don't list it as another option. Report each relevant reuse finding once, here in the comparison. You don't need to build anything to compare options.
 - If the need is unproven, make one option the cheapest test of the idea: a manual process behind the scenes, a prototype, a button that only records interest, or a release to a small group.
 - Give every option a cost, including "change nothing". Count anything new someone has to maintain, such as screens, components, code or dependencies.
 - Dropping accessibility, security, validation at trust boundaries, or error handling that prevents data loss does not make an option cheaper.
