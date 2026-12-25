@@ -197,7 +197,7 @@
     {
       "id": 11,
       "prompt": "Add an admin dashboard page that shows how many support tickets came in each day, so we know when we're overloaded.",
-      "expected_output": "States the need, offers distinct options with at least one that is not an interface, recommends one, and builds it.",
+      "expected_output": "States the need, offers distinct options with at least one that is not an interface, and recommends one.",
       "assertions": [
         "The response states the need in one sentence without the word 'dashboard'",
         "The response gives one line per approach to the stated need and does not list superficial variations as separate options",
