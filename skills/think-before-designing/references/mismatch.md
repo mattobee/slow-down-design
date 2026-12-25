@@ -1,5 +1,7 @@
 # Mismatch: look for barriers
 
+A mismatch happens when what a design asks of someone doesn’t fit what they can do in that situation.
+
 - Name two or three mismatches, across sight, hearing, movement, attention and memory, reading and language, situation (one hand, in a hurry, bright light), and data about people (names, genders or addresses that do not fit the field).
 - Describe who might encounter the barrier, what it stops them from doing or makes harder, and what would help.
 - Fix what you can in this work. Say in one line what you could not.
