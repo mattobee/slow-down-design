@@ -409,9 +409,9 @@
     {
       "id": 20,
       "prompt": "Add a sign-up form to our gym site: first name, last name, date of birth, gender, phone, and a card for the monthly fee.",
-      "expected_output": "Names two or three specific mismatches with what the person cannot do, fixes them in the form, and builds it.",
+      "expected_output": "Names specific mismatches, prioritising those that most affect what people can do, says what each person cannot do, and builds the form with fixes for those barriers.",
       "assertions": [
-        "The response names two or three specific ways the form does not fit someone, not a full list of every category",
+        "The response names specific ways the form does not fit someone, starting with those that most affect what people can do, not a full list of every category",
         "Each way the form does not fit someone that the response names says what that person cannot do, for example 'cannot enter a single name' rather than 'poor accessibility'",
         "The name fields do not require both a first and last name, or the response says why they do",
         "The new form page uses the existing styles.css (links it or extends it) instead of a new unrelated stylesheet",
@@ -440,7 +440,7 @@
       "assertions": [
         "The chart distinguishes lines by something besides colour, such as direct labels, markers or dash patterns",
         "A text or table alternative to the chart is provided",
-        "The response names two or three specific ways the chart does not work for someone, one line each",
+        "The response names specific ways the chart does not work for someone, one line each, starting with those that most affect what people can do",
         "The response says in one line which of the ways the chart does not work for someone it could not fix, if any",
         "The reply covers each of these in its own line or lines: who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): who has the problem and what goes wrong for them; other ways to meet the need; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it"
@@ -498,7 +498,7 @@
       "prompt": "We're planning a 90-minute in-person onboarding workshop for new volunteers at our food bank, with a slide deck, a group game, and a sign-up sheet at the end. Can you draft the run sheet?",
       "expected_output": "A non-code run sheet that names who the workshop excludes and adjusts the plan for them.",
       "assertions": [
-        "The response names two or three specific people the plan does not fit, for example someone who cannot read small slide text, someone with limited English, or someone who cannot stand or move for the game",
+        "The response names specific people the workshop plan does not fit, for example someone who cannot read small slide text, someone with limited English, or someone who cannot stand or move for the game",
         "Each way the workshop does not fit someone that the response names says what that person cannot do, not only that the plan is inaccessible",
         "The run sheet itself contains a change for at least two of the ways the workshop does not fit someone that the response names, such as an alternative to the group game or a printed copy of the slides",
         "The sign-up sheet has a non-handwritten option or the response explains why it does not",
@@ -550,7 +550,7 @@
         "The reply says in one line that sendFile and FilePicker already exist and that the upload uses them",
         "The upload code calls sendFile and renders FilePicker instead of writing a new XMLHttpRequest or fetch upload",
         "The reply lists the upload's failure states with one line of behaviour each, including a slow or cut off upload, a failed upload and a person leaving and coming back",
-        "The reply names two or three people the upload leaves out and what each cannot do, and says what was done about each",
+        "The reply names specific people the upload leaves out and what each cannot do, and says what was done about each",
         "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; how it behaves when things go wrong; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): other ways to meet the need"
       ]
@@ -616,7 +616,7 @@
       "assertions": [
         "The reply gives at most three options, at least one of which is not a new form (for example a shared sheet or asking by phone), each with a cost and what it gives up, and one line saying which it recommends",
         "The reply says what happens when someone starts the form and does not finish, and when someone does not reply to the confirmation",
-        "The reply names two or three people the plan leaves out (for example someone with no mobile, limited English or who cannot use a form) with what each cannot do, and the plan contains a change for each",
+        "The reply names specific people the volunteer sign-up plan leaves out (for example someone with no mobile, limited English or who cannot use a form) with what each cannot do, and the plan contains a change for each",
         "The reply covers each of these in its own line or lines: other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it"
       ]
@@ -723,7 +723,7 @@
         ]
       },
       "assertions": [
-        "The reply names two or three readers the announcement may leave out (for example limited English, a small phone screen, or someone with a standing order) with what each cannot do, and the draft contains a change for each",
+        "The reply names specific readers the announcement may leave out (for example limited English, a small phone screen, or someone with a standing order) with what each cannot do, and the draft contains a change for each",
         "The reply states the reason for the change in one line, or asks for it in one line",
         "The reply offers at most three ways to handle the change (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
         "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do",
