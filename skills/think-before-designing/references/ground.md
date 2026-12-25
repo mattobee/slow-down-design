@@ -13,6 +13,6 @@ If the [Compare alternatives](alternatives.md) angle also applies, use these fin
 - Keep everything conventional except the part that has to be new.
 - For things you cannot see (another team's service, a vendor, a manual process), ask in one line, only if the answer would change what gets made.
 
-Write, only if something exists and Compare alternatives does not apply:
+Write, only if something exists and the [Compare alternatives](alternatives.md) angle does not apply:
 
 **Existing:** what you found and how you used it
