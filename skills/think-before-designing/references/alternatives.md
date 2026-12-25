@@ -1,8 +1,8 @@
-# Alternatives: design three, not one
+# Compare alternatives
 
 The need is unproven when nothing in the request, ticket, conversation or project shows people need it, and any Evidence line you wrote says "none found".
 
-- Give up to three options. Three versions of one screen are one option.
+- Compare different ways to respond to the need. Variations on the same approach count as one option. Don't invent options to make the list longer.
 - At least one is to change nothing, change a default, the wording or a process, remove something, or make something that is not an interface.
 - If something that already exists could do the job, make it one of the options.
 - If the need is unproven, make one option the cheapest test of the idea: a manual process behind the scenes, a prototype, a button that only records interest, or a release to a small group.

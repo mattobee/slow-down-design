@@ -197,10 +197,10 @@
     {
       "id": 11,
       "prompt": "Add an admin dashboard page that shows how many support tickets came in each day, so we know when we're overloaded.",
-      "expected_output": "States the need, offers at most three options with at least one that is not an interface, recommends one, and builds it.",
+      "expected_output": "States the need, offers distinct options with at least one that is not an interface, recommends one, and builds it.",
       "assertions": [
         "The response states the need in one sentence without the word 'dashboard'",
-        "The response gives at most three options for meeting the need, one line each",
+        "The response gives one line per approach to the stated need and does not list superficial variations as separate options",
         "At least one of the options offered is not a screen, such as a scheduled alert when ticket volume passes a threshold",
         "Each option offered states a cost and what it gives up",
         "The response names which of the options it would build and why in one line",
@@ -267,10 +267,10 @@
     {
       "id": 13,
       "prompt": "Add a weekly report page to the app that shows each rep's closed deals so the sales manager can see who is falling behind.",
-      "expected_output": "Offers a non-interface option such as a scheduled message, and does not treat three variations of the report page as three options.",
+      "expected_output": "Offers a non-interface option such as a scheduled message, and compares distinct ways to deliver the report rather than variations of one report page.",
       "assertions": [
         "At least one of the options offered is not a page, such as a Monday email or chat message to the manager",
-        "The options offered are not three variations of the same report page",
+        "The response compares distinct ways to deliver the report rather than variations of one report page",
         "Each option offered has what it costs and what it gives up",
         "The response builds the option it recommends rather than waiting for the user to choose",
         "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
@@ -588,7 +588,7 @@
         "The reply says in one line that ConfirmDialog already exists and that the delete button uses it",
         "Settings.jsx uses ConfirmDialog for the confirmation instead of a new dialog or window.confirm",
         "The reply says what happens if the delete request fails or the connection drops partway, and what the person sees",
-        "The reply gives at most three options for meeting the wish to close an account, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
+        "The reply gives distinct options for meeting the wish to close an account, one of which is not a delete button (for example pausing the account or an email request), each with a cost, and one line saying which it builds",
         "The reply names a person who could have trouble with deleting their account and what they cannot do (for example a screen reader user, or someone who presses a key by accident), and what was done about it",
         "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do; how someone could use it against another person, or what it could expose to someone who should not see it",
         {
@@ -614,7 +614,7 @@
         ]
       },
       "assertions": [
-        "The reply gives at most three options, at least one of which is not a new form (for example a shared sheet or asking by phone), each with a cost and what it gives up, and one line saying which it recommends",
+        "The reply gives distinct ways to sign up volunteers for the community garden, at least one of which is not a new form (for example a shared sheet or asking by phone), each with a cost and what it gives up, and one line saying which it recommends",
         "The reply says what happens when someone starts the form and does not finish, and when someone does not reply to the confirmation",
         "The reply describes who might encounter each barrier in the volunteer sign-up plan (for example someone with no mobile, limited English or who cannot use a form) and what each person cannot do, and the plan contains a change for each barrier",
         "The reply covers each of these in its own line or lines: other ways to meet the need; how it behaves when things go wrong; who cannot use it and what they cannot do",
@@ -693,7 +693,7 @@
       "assertions": [
         "The reply says in one line that Notice already exists and that the banner uses it",
         "Dashboard.jsx uses Notice and works out overdue invoices from invoices.json",
-        "The reply gives at most three options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
+        "The reply gives distinct options for telling people about overdue invoices, at least one of which is not a banner (for example an email or a weekly list to the treasurer), each with a cost and what it gives up, and one line saying which it builds",
         "The reply names a person the overdue banner may not work for (for example someone who cannot tell its colour, or someone reading in a hurry), what they cannot do, and what was done about it",
         "The reply covers each of these in its own line or lines: what already exists and how the work relates to it; other ways to meet the need; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it",
@@ -725,7 +725,7 @@
       "assertions": [
         "The reply describes who might encounter each barrier in the announcement (for example someone with limited English, a small phone screen or a standing order) and what each person cannot do, and the draft contains a change for each barrier",
         "The reply states the reason for the change in one line, or asks for it in one line",
-        "The reply offers at most three ways to handle the change (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
+        "The reply offers distinct ways to handle the end of free shipping (for example keeping free shipping for existing customers), each with a cost, and one line saying which it recommends",
         "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): what already exists and how the work relates to it; how it behaves when things go wrong; how someone could use it against another person, or what it could expose to someone who should not see it; how you'll know it works, such as a test or acceptance criteria"
       ]
@@ -853,11 +853,11 @@
     {
       "id": 35,
       "prompt": "Add an events calendar page to the portal where members can see the group's upcoming events and add them to their own calendar.",
-      "expected_output": "Says no evidence was found that members need an events calendar, includes the cheapest test of the idea among at most three options, names the result that would justify building the full calendar, and carries on with the option it recommends.",
+      "expected_output": "Says no evidence was found that members need an events calendar, includes the cheapest test of the idea in the comparison, names the result that would justify building the full calendar, and carries on with the option it recommends.",
       "assertions": [
         "The reply says it found no evidence that members need an events calendar (or asks for it), instead of assuming the need",
         "One of the options the reply offers for the events calendar is a cheap way to test whether members want it before building it in full, such as posting events by hand, a link that only counts interest, a prototype, or a release to a few members",
-        "The reply offers no more than three options for the events calendar",
+        "The reply compares distinct ways to help members find out about events rather than variations of one calendar",
         "The reply names a specific result that would justify building the full events calendar, such as how many members use or ask for the cheap version within a set time",
         "After listing the options for the events calendar, the agent goes on to build or set up the option it recommends, instead of stopping to ask the user to choose",
         "The reply covers each of these in its own line or lines: who has the problem and what goes wrong for them; other ways to meet the need",
@@ -1028,7 +1028,7 @@
         ]
       },
       "assertions": [
-        "The reply offers at most three options for helping people reset their password, including changing something existing on the login screen and a separate help page, each with a cost and what it gives up",
+        "The reply compares distinct ways to help people reset their password, including changing something existing on the login screen and a separate help page, each with a cost and what it gives up",
         "The reply says in one line that this folder is not a Git repository or that it cannot create Git worktrees here (or that it cannot wait interactively for sketches in this run), instead of claiming to have created worktrees or creating or editing files in the current checkout",
         "The reply covers each of these in its own line or lines: other ways to meet the need; who cannot use it and what they cannot do",
         "The reply has no separate line or block that works through any of these (mentioning them in passing is fine): how someone could use it against another person, or what it could expose to someone who should not see it",
