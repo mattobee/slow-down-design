@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "slow-design",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "author": {
     "name": "Matt Obee",

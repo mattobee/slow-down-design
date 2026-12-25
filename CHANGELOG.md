@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/mattobee/slow-down-design/compare/v0.8.0...v0.8.1) (2026-12-25)
+
+
+### Refinements
+
+* describe barriers people face in a design ([#132](https://github.com/mattobee/slow-down-design/issues/132)) ([33b894a](https://github.com/mattobee/slow-down-design/commit/33b894a0e4f40b5f1b0de79cef7017f5b3f8bef4))
+
 ## [0.8.0](https://github.com/mattobee/slow-down-design/compare/v0.7.2...v0.8.0) (2026-12-24)
 
 
