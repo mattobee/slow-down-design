@@ -1,7 +1,7 @@
-# Mismatch: name who can't use it
+# Mismatch: look for barriers
 
 - Name two or three mismatches, across sight, hearing, movement, attention and memory, reading and language, situation (one hand, in a hurry, bright light), and data about people (names, genders or addresses that do not fit the field).
-- Say what the person cannot do, not what they need or that it is inaccessible. Name the person, not the standard.
+- Describe who might encounter the barrier, what it stops them from doing or makes harder, and what would help.
 - Fix what you can in this work. Say in one line what you could not.
 - Check these in code, or make them requirements in a plan or spec. In a mock-up, check what you can see and say the rest in your reply, such as focus order and accessible names:
   - every control works with a keyboard alone, in reading order, with visible focus
