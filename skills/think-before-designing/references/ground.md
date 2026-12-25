@@ -5,7 +5,7 @@ Search by likely names and synonyms, then by what it does, then in nearby files.
 1. Something in this product, codebase or design system: a feature, page, process, component or pattern. Use it the way the surrounding work does.
 2. A platform feature, such as a native control.
 
-If Compare alternatives also applies, use these findings to inform the comparison rather than choosing the first match. Report reuse in the comparison, not in a separate **Existing** block. Otherwise, take the first match that does the job.
+If the [Compare alternatives](alternatives.md) angle also applies, use these findings to inform the comparison rather than choosing the first match. Report reuse in the comparison, not in a separate **Existing** block. Otherwise, take the first match that does the job.
 
 - When proceeding with reuse, use or extend what you found in place if you can.
 - If you cannot change what you're reusing, use it through whatever it offers (an import, a library component, an API, a setting). Say so and stop only if what the request needs cannot be reached that way.
