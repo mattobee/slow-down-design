@@ -411,7 +411,7 @@ class ReportTest(unittest.TestCase):
                 for arm, count in (("skill", 1), ("none", 0))]
         meta = {"skill": "example", "commit": "abc", "dirty": False,
                 "started": "now", "runs": 1, "cases": [1]}
-        table = [line.split(" | ") for line in report.markdown(meta, report.summarise(rows), rows).splitlines()
+        table = [line.split(" | ") for line in report.markdown(meta, report.summarise(rows)).splitlines()
                  if line.startswith(("| Arm |", "| skill |", "| none |"))]
         self.assertEqual({line[0]: line[-1] for line in table},
                          {"| Arm": "UNKNOWN verdicts |", "| skill": "1 |", "| none": "0 |"})
