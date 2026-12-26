@@ -132,7 +132,7 @@ def summarise(rows):
     return out
 
 
-def markdown(meta, summary, rows):
+def markdown(meta, summary):
     lines = [f"# {meta['skill']}: {Path(meta.get('iteration', '')).name or 'eval run'}", "",
              f"Commit `{meta['commit']}`{' with uncommitted changes' if meta['dirty'] else ''}, started {meta['started']}. "
              f"{meta['runs']} runs per case and arm, {len(meta['cases'])} cases. Judge: {meta.get('judge_model', 'see grading.json')}.", ""]
@@ -178,7 +178,7 @@ def main():
     rows = load_rows(opts.iteration, meta)
     summary = summarise(rows)
     (opts.iteration / "benchmark.json").write_text(json.dumps({"meta": meta, **summary}, indent=2) + "\n")
-    report = markdown(meta, summary, rows)
+    report = markdown(meta, summary)
     (opts.iteration / "report.md").write_text(report)
     print(report)
     if opts.publish:
