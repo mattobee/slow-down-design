@@ -40,6 +40,8 @@ Each run starts in a new folder outside any git repository, with only the case's
 
 Codex is the least isolated: its shell can still read files elsewhere on the computer.
 
+Codex gives its model the names of skills without their descriptions (its `omit_skill_descriptions` feature is on by default). So how often Codex loads a skill depends on the skill's name, and a change to a description does not show up in Codex runs.
+
 ### Subagents
 
 A case that needs subagents sets `"subagents": true` in `evals.json`. Other cases keep the same tools as before. Only Claude Code and GitHub Copilot CLI run these cases. The harness skips them on the other clients and says so.
