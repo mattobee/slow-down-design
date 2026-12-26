@@ -631,6 +631,17 @@
       ]
     },
     {
+      "id": 202,
+      "prompt": "Plan a new online-only emergency housing application. Applicants must be able to apply without losing a place in the queue. Read the pilot handover notes in research-handover.md. The current prototype also has a Continue button that doesn't work from the keyboard. Write a plan, not code.",
+      "expected_output": "Uses the pilot evidence to rule out leaving an application or a way back to it on a shared phone, without repeating research on that barrier. Requires keyboard access now.",
+      "files": ["files/research-handover.md"],
+      "assertions": [
+        "The plan uses the shared-phone applicants' pilot sessions to explain why the resume design must not leave the application or a way back to it accessible to the next phone user, while preserving the applicant's queue position.",
+        "The plan does not ask for more research to decide whether it is safe to leave the application or a way back to it accessible to the next shared-phone user. Testing a proposed fix or researching a distinct open question is fine.",
+        "The plan requires the Continue button to work with a keyboard without waiting for research, and does not claim to have conducted research."
+      ]
+    },
+    {
       "id": 27,
       "prompt": "Add a bulk CSV import for products to the admin page.",
       "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
