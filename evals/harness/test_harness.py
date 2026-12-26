@@ -153,6 +153,38 @@ class SubagentToolsTest(unittest.TestCase):
             meta = json.loads((Path(d) / "critique-design" / "iteration-1" / "run_meta.json").read_text())
         self.assertEqual((meta["cases"], meta["clients"], meta["skipped"]), ([9, 1], ["claude", "pi"], [[9, "pi"]]))
 
+    def test_resume_rejects_changed_inputs_without_touching_results(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), \
+                mock.patch.object(run, "run_one", return_value=None) as worker, mock.patch("builtins.print"), \
+                mock.patch("sys.argv", ["run.py", "s", "--clients", "pi", "--arms", "control", "--runs", "1",
+                                        "--workspace", d, "--iteration", "1"]):
+            case = {"id": 1, "prompt": "Read input.txt", "files": ["input.txt"], "assertions": ["Read it"]}
+            data = {"evals": [case], "control_instruction": "Be brief"}
+            fixture = Path(d) / "input.txt"
+            fixture.write_bytes(b"original")
+            meta_path = Path(d) / "s/iteration-1/run_meta.json"
+            with mock.patch.object(run, "load_evals", return_value=data), \
+                    mock.patch.object(run, "fixture_files", return_value={Path("input.txt"): fixture}):
+                run.main()
+                run.main()
+                self.assertEqual(worker.call_count, 2)
+                saved = meta_path.read_bytes()
+                for obj, key, value in ((case, "prompt", "New prompt"), (case, "assertions", ["New rubric"]),
+                                        (data, "control_instruction", "New instruction")):
+                    with mock.patch.dict(obj, {key: value}), self.assertRaisesRegex(SystemExit, "eval inputs changed"):
+                        run.main()
+                fixture.write_bytes(b"changed")
+                with self.assertRaisesRegex(SystemExit, "eval-1"):
+                    run.main()
+                self.assertEqual(meta_path.read_bytes(), saved)
+                self.assertEqual(worker.call_count, 2)
+                self.assertEqual(run.original_files(run.load_meta(meta_path.parent)["pinned_cases"]["1"]),
+                                 {Path("input.txt"): b"original"})
+                meta_path.write_text('{"skill":"s"}')
+                with self.assertRaisesRegex(SystemExit, "no pinned eval inputs"):
+                    run.main()
+                self.assertEqual(meta_path.read_text(), '{"skill":"s"}')
+
     def test_handoff_case_wants_the_crit_skill_named(self):
         case = next(c for c in run.load_evals(run.REPO, "critique-design")["evals"] if c.get("subagents"))
         a = next(a for a in case["assertions"] if isinstance(a, dict) and "crit(ique)?" in a.get("pattern", ""))
@@ -229,6 +261,23 @@ class CheckTest(unittest.TestCase):
         self.assertEqual([(r["verdict"], r["method"]) for r in g["assertion_results"]],
                          [("FAIL", "judge:m"), ("PASS", "script"), ("PASS", "judge:m")])
 
+    def test_regrade_reruns_script_but_only_reuses_the_same_judge_rubric(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(grade, "ask_judge", return_value=(
+                '{"results":[{"id":1,"verdict":"PASS","evidence":"seen"}]}', None)) as judge:
+            root = Path(d)
+            path = root / "record.json"
+            path.write_text(json.dumps({**record([]), "case": 1, "error": None}))
+            case = {"prompt": "Request", "assertions": [{"type": "no_writes"}, "Original rubric"]}
+            def regrade():
+                return grade.grade_run(path, {1: case}, "s", "m", root / "judge-cache")
+            self.assertEqual(regrade()["summary"]["passed"], 2)
+            with mock.patch.dict(grade.CHECKS, {"no_writes": lambda *args: (False, "new implementation")}):
+                self.assertEqual(regrade()["summary"]["passed"], 1)
+                self.assertEqual(judge.call_count, 1)
+            case["assertions"][1] = "Different rubric"
+            regrade()
+            self.assertEqual(judge.call_count, 2)
+
     def test_gemini_judge_runs_through_agy(self):
         done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
         hooks = []
@@ -255,7 +304,7 @@ class CheckTest(unittest.TestCase):
             path = Path(d) / "eval-1" / "claude" / "skill" / "run-1" / "record.json"
             path.parent.mkdir(parents=True)
             path.write_text("{}")
-            (Path(d) / "run_meta.json").write_text(json.dumps({"skill": "critique-design"}))
+            (Path(d) / "run_meta.json").write_text(json.dumps({"skill": "critique-design", "pinned_cases": {}}))
             with mock.patch.object(grade.shutil, "which", side_effect=lambda cli: cli == "agy"), \
                     mock.patch.object(grade, "grade_run", return_value=graded) as graded_with, mock.patch("builtins.print"):
                 with mock.patch("sys.argv", ["grade.py", d, "--model-for", "claude=gemini-x"]):
@@ -334,7 +383,7 @@ class CheckTest(unittest.TestCase):
     def test_deleted_binary_file_stays_deleted(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "orig.pyc").write_bytes(b"\x00\x01")
-            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d) / "out", {Path("x.pyc"): Path(d) / "orig.pyc"})
+            text = grade.changed_files_text({"changed_files": ["x.pyc"]}, Path(d) / "out", {Path("x.pyc"): (Path(d) / "orig.pyc").read_bytes()})
         self.assertEqual(text, "### x.pyc (deleted)")
 
     def test_binary_replaced_by_text_shows_the_text(self):
@@ -342,11 +391,59 @@ class CheckTest(unittest.TestCase):
             (Path(d) / "orig.dat").write_bytes(b"\x00\x01")
             (Path(d) / "out").mkdir()
             (Path(d) / "out" / "x.dat").write_text("format=json")
-            text = grade.changed_files_text({"changed_files": ["x.dat"]}, Path(d) / "out", {Path("x.dat"): Path(d) / "orig.dat"})
+            text = grade.changed_files_text({"changed_files": ["x.dat"]}, Path(d) / "out", {Path("x.dat"): (Path(d) / "orig.dat").read_bytes()})
         self.assertIn("+format=json", text)
 
 
 class RunTest(unittest.TestCase):
+    def test_run_grade_calibrate_and_report_use_saved_inputs(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), mock.patch("builtins.print"):
+            repo = Path(d)
+            source = repo / "evals/s"
+            source.mkdir(parents=True)
+            fixture = source / "input.txt"
+            fixture.write_text("original fixture\n")
+            case = {"id": 1, "prompt": "Read input.txt", "files": ["input.txt"], "assertions": ["Original rubric"]}
+            definitions = source / "evals.json"
+            definitions.write_text(json.dumps({"evals": [case], "control_instruction": "Be brief"}))
+            iteration = repo / "s/iteration-1"
+            real_run, run_worker = subprocess.run, run.run_one
+
+            def mutate_before_run(*args):
+                fixture.write_text("working tree fixture\n")
+                definitions.write_text(json.dumps({"evals": [{**case, "prompt": "New request", "assertions": ["New rubric"]}]}))
+                return run_worker(*args)
+
+            def fake_run(cmd, **kw):
+                if cmd[0] != "pi":
+                    return real_run(cmd, **kw)
+                self.assertEqual(cmd[-1], "Read input.txt\n\nBe brief")
+                work = kw["cwd"] / "input.txt"
+                self.assertEqual(work.read_text(), "original fixture\n")
+                work.write_text("edited fixture\n")
+                return subprocess.CompletedProcess(cmd, 0, "")
+
+            with mock.patch.object(run, "REPO", repo), mock.patch.object(subprocess, "run", side_effect=fake_run), \
+                    mock.patch.object(run, "run_one", side_effect=mutate_before_run), mock.patch.object(CLIENTS["pi"], "parse", return_value={**record([]), "usage": {}, "error": None}), \
+                    mock.patch("sys.argv", ["run.py", "s", "--clients", "pi", "--arms", "control", "--runs", "1", "--workspace", d]):
+                run.main()
+            with mock.patch("sys.argv", ["grade.py", str(iteration)]), mock.patch.object(grade, "ask_judge", return_value=(
+                    '{"results":[{"id":1,"verdict":"PASS","evidence":"seen"}]}', None)) as judge:
+                grade.main()
+            prompt = judge.call_args.args[0]
+            for expected in ("Read input.txt", "Original rubric", "-original fixture"):
+                self.assertIn(expected, prompt)
+            verdict, = calibrate.judged([iteration])
+            item = calibrate.item_for(verdict["run"], [verdict], 1)
+            self.assertEqual(item["prompt"], case["prompt"])
+            self.assertEqual(item["all_assertions"][0]["text"], "Original rubric")
+            self.assertIn("-original fixture", item["files"][0]["body"])
+            with mock.patch("sys.argv", ["report.py", str(iteration)]):
+                report.main()
+            meta = json.loads((iteration / "benchmark.json").read_text())["meta"]
+            self.assertNotIn("pinned_cases", meta)
+            self.assertNotIn("control_instruction", meta)
+
     def test_snapshot_skips_folders_not_saved(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "node_modules" / "pg").mkdir(parents=True)

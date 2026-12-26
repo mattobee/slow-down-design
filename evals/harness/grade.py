@@ -5,7 +5,7 @@ Assertions in evals.json are either plain strings, graded by an LLM judge, or ob
 "type", graded by a script (see CHECKS). The judge runs through GitHub Copilot CLI, or
 Antigravity CLI (agy) for Gemini models. It sees the transcript without the arm, client or any
 file outside the run folder, must quote evidence for a PASS, and may answer UNKNOWN. Judge
-answers are cached by prompt, so regrading after a change to a scripted check, or rerunning
+answers are cached by prompt, so regrading after a change to how a scripted check runs, or rerunning
 after a crash, makes no new judge calls.
 
 Usage:
@@ -24,9 +24,8 @@ import tempfile
 import threading
 from pathlib import Path
 
-from run import fixture_files
+from run import REPO, load_meta, original_files
 
-REPO = Path(__file__).resolve().parents[2]
 JUDGE_MODEL = "claude-opus-5.5"
 JUDGE_FOR = {"claude": "gpt-6.2-sol"}  # so no judge grades its own family's work
 MAX_FILE_CHARS = 12000
@@ -208,7 +207,7 @@ def file_changes(record, outputs, originals):
     for f in record["changed_files"]:
         path, src = outputs / f, originals.get(Path(f))
         body = path.read_text(errors="replace") if path.is_file() else None
-        old = src.read_text(errors="replace") if src and src.is_file() else None
+        old = src.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n") if src is not None else None
         # binary, e.g. .pyc: a null byte cannot go in the judge's argv
         body, old = ("(binary file)" if t and "\0" in t else t for t in (body, old))
         diff = None if old is None else "".join(difflib.unified_diff(old.splitlines(True), (body or "").splitlines(True), "before", "after"))
@@ -288,11 +287,11 @@ def call_judge(prompt, model, cache_dir):
     raise RuntimeError(last)
 
 
-def judge_verdicts(case, record, outputs, judged, model, cache_dir, skill):
+def judge_verdicts(case, record, outputs, judged, model, cache_dir):
     """One judge call for all the (index, text) assertions in judged; returns (verdict, evidence) for each."""
     if not judged:
         return []
-    prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs, fixture_files(skill, case)),
+    prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs, original_files(case)),
                                  assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
     answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
     out = []
@@ -320,7 +319,7 @@ def grade_run(record_path, cases, skill, model, cache_dir):
         else:
             results.append(None)
             judged.append((i, a))
-    for (i, a), (verdict, evidence) in zip(judged, judge_verdicts(case, record, outputs, judged, model, cache_dir, skill)):
+    for (i, a), (verdict, evidence) in zip(judged, judge_verdicts(case, record, outputs, judged, model, cache_dir)):
         results[i] = {"text": a, "passed": verdict == "PASS", "verdict": verdict, "evidence": evidence, "method": f"judge:{model}"}
     passed = sum(r["passed"] for r in results)
     grading = {"error": None, "skill_loaded": loaded, "assertion_results": results,
@@ -339,14 +338,14 @@ def main():
     opts = ap.parse_args()
     model_for = {**({} if opts.judge_model else JUDGE_FOR), **dict(m.split("=", 1) for m in opts.model_for)}
     opts.judge_model = opts.judge_model or JUDGE_MODEL
+    meta = load_meta(opts.iteration)
+    skill = meta["skill"]
+    cases = {int(i): c for i, c in meta["pinned_cases"].items()}
     records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
     judges = {r: model_for.get(r.parts[-4], opts.judge_model) for r in records}
     missing = sorted({judge_cli(m) for m in judges.values() if not shutil.which(judge_cli(m))})
     if missing:
         raise SystemExit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
-    meta = json.loads((opts.iteration / "run_meta.json").read_text())
-    skill = meta["skill"]
-    cases = {c["id"]: c for c in json.loads((REPO / "evals" / skill / "evals.json").read_text())["evals"]}
     print(f"grading {len(records)} runs with {', '.join(sorted(set(judges.values())))}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs) as pool:
         futures = {pool.submit(grade_run, r, cases, skill, judges[r], opts.iteration / "judge-cache"): r for r in records}

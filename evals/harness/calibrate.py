@@ -38,7 +38,7 @@ def judged(iterations):
     """Every judge verdict in the graded iterations, with what is needed to show it."""
     out = []
     for it in iterations:
-        meta = json.loads((it / "run_meta.json").read_text())
+        meta = grade.load_meta(it)
         for g in sorted(it.glob("eval-*/*/*/run-*/grading.json")):
             grading = json.loads(g.read_text())
             if grading["error"]:
@@ -84,10 +84,10 @@ def pick(pool, n, per_run, seed):
 
 def item_for(run_dir, verdicts, n):
     record = json.loads((run_dir / "record.json").read_text())
-    case = next(c for c in json.loads((grade.REPO / "evals" / verdicts[0]["skill"] / "evals.json").read_text())["evals"] if c["id"] == record["case"])
+    case = grade.load_meta(run_dir.parents[3])["pinned_cases"][str(record["case"])]
     files = []
     cut = lambda t: t if len(t) <= MAX_FILE_CHARS else t[:MAX_FILE_CHARS] + "\n[... cut ...]"
-    for f, body, diff in grade.file_changes(record, run_dir / "outputs", grade.fixture_files(verdicts[0]["skill"], case)):
+    for f, body, diff in grade.file_changes(record, run_dir / "outputs", grade.original_files(case)):
         text = "(deleted)" if body is None else cut(body) + ("" if diff is None else "\n\n--- changes from the original ---\n" + cut(diff))
         files.append({"name": f, "body": text})
     item = {"order": n, "prompt": case["prompt"], "expected": case.get("expected_output", ""),
@@ -129,10 +129,10 @@ def second(opts):
         k = key[item_id]
         run_dir = Path(k["run"])
         record = json.loads((run_dir / "record.json").read_text())
-        case = next(c for c in json.loads((grade.REPO / "evals" / k["skill"] / "evals.json").read_text())["evals"] if c["id"] == record["case"])
+        case = grade.load_meta(run_dir.parents[3])["pinned_cases"][str(record["case"])]
         judged = [(i, a) for i, a in enumerate(case["assertions"]) if not (isinstance(a, dict) and "type" in a)]
         model = overrides.get(k["client"], opts.model)
-        verdicts = grade.judge_verdicts(case, record, run_dir / "outputs", judged, model, run_dir.parents[3] / "judge-cache", k["skill"])
+        verdicts = grade.judge_verdicts(case, record, run_dir / "outputs", judged, model, run_dir.parents[3] / "judge-cache")
         return item_id, model, {f"a{i + 1}": ve for (i, _), ve in zip(judged, verdicts)}
 
     with ThreadPoolExecutor(opts.j) as pool:
