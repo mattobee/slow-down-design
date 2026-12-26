@@ -412,6 +412,16 @@ class ReportTest(unittest.TestCase):
 
 
 class CalibrateTest(unittest.TestCase):
+    def test_second_rejects_the_first_judge_before_any_judge_call(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(grade, "judge_verdicts") as judge:
+            key = {"r001": {"client": "pi", "judge": "a"}, "r002": {"client": "claude", "judge": "b"}}
+            (Path(d) / "key.json").write_text(json.dumps(key))
+            (Path(d) / "items.json").write_text("[]")
+            with mock.patch("sys.argv", ["calibrate.py", "second", d, "--model", "c", "--model-for", "claude=b"]), \
+                    self.assertRaisesRegex(SystemExit, "for claude: b was the first judge"):
+                calibrate.main()
+            judge.assert_not_called()
+
     def test_pick_balances_and_caps_per_run(self):
         pool = [{"run": f"r{i // 5}", "skill": "s", "client": c, "arm": "skill", "verdict": "PASS" if i % 5 else "FAIL"}
                 for i, c in zip(range(100), ["pi", "claude"] * 50)]
