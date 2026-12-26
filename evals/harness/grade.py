@@ -297,12 +297,12 @@ def judge_verdicts(case, record, outputs, judged, model, cache_dir, skill):
         return []
     prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs, fixture_files(skill, case)),
                                  assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
-    answer = {str(r["id"]): r for r in call_judge(prompt, model, cache_dir).get("results", [])}
+    answer = {str(r["id"]).strip().removesuffix(".0"): r for r in call_judge(prompt, model, cache_dir).get("results", [])}
     out = []
     for n in range(1, len(judged) + 1):
         r = answer.get(str(n), {"evidence": "judge gave no verdict"})
         verdict = r.get("verdict")
-        out.append((verdict.upper() if isinstance(verdict, str) else "UNKNOWN", r.get("evidence", "")))
+        out.append((verdict.upper() if isinstance(verdict, str) and verdict.strip() else "UNKNOWN", r.get("evidence", "")))
     return out
 
 

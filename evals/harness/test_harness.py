@@ -348,18 +348,18 @@ class CheckTest(unittest.TestCase):
 
 class JudgeReplyTest(unittest.TestCase):
     def test_string_ids_and_absent_verdicts(self):
-        for first_id in (1, "1"):
+        for first_id in (1, 1.0, "1", " 1 "):
             with self.subTest(first_id=first_id), mock.patch.multiple(
                 grade, blind_transcript=mock.DEFAULT, changed_files_text=mock.DEFAULT,
                 fixture_files=mock.DEFAULT, call_judge=mock.DEFAULT,
             ) as stubs:
                 stubs["call_judge"].return_value = {"results": [
                     {"id": first_id, "verdict": "pass", "evidence": "matched"},
-                    {"id": "2", "verdict": None}, {"id": "3"},
+                    {"id": "2", "verdict": None}, {"id": "3"}, {"id": 4, "verdict": ""}, {"id": 5, "verdict": "  "},
                 ]}
                 self.assertEqual(grade.judge_verdicts(
-                    {"prompt": "test"}, {}, None, list(enumerate("abc")), "judge", None, "skill",
-                ), [("PASS", "matched"), ("UNKNOWN", ""), ("UNKNOWN", "")])
+                    {"prompt": "test"}, {}, None, list(enumerate("abcde")), "judge", None, "skill",
+                ), [("PASS", "matched")] + [("UNKNOWN", "")] * 4)
 
     def test_invalid_results_are_retried_and_not_cached(self):
         for reply in ({}, {"results": []}, {"results": {"id": 1}}, {"results": None}):
