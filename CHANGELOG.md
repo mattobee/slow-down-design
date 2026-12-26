@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.2](https://github.com/mattobee/slow-down-design/compare/v0.8.1...v0.8.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* add an icon for Agent Plugins clients ([#137](https://github.com/mattobee/slow-down-design/issues/137)) ([49c9ee4](https://github.com/mattobee/slow-down-design/commit/49c9ee48e4c56b19a6bdc412d209225c382beb62))
+
+
+### Refinements
+
+* **think-before-designing:** compare alternatives ([#134](https://github.com/mattobee/slow-down-design/issues/134)) ([6070218](https://github.com/mattobee/slow-down-design/commit/60702188ffcead12836e82267aeebc25edd0f753))
+* **think-before-designing:** recommend user research for uncertain barriers ([#141](https://github.com/mattobee/slow-down-design/issues/141)) ([03b8c3c](https://github.com/mattobee/slow-down-design/commit/03b8c3c739d44a1175253585033c564c065fc296))
+* **think-before-designing:** weigh existing solutions against other options ([#136](https://github.com/mattobee/slow-down-design/issues/136)) ([0d7ac73](https://github.com/mattobee/slow-down-design/commit/0d7ac73e73817f7ba4be94de6c91a46f3108d366))
+
 ## [0.8.1](https://github.com/mattobee/slow-down-design/compare/v0.8.0...v0.8.1) (2026-12-25)
 
 

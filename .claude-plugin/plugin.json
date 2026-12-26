@@ -1,7 +1,7 @@
 {
   "name": "slow-design",
   "displayName": "Slow Down Design",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
   "author": {
     "name": "Matt Obee",
