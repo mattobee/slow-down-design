@@ -137,10 +137,10 @@ def markdown(meta, summary, rows):
              f"Commit `{meta['commit']}`{' with uncommitted changes' if meta['dirty'] else ''}, started {meta['started']}. "
              f"{meta['runs']} runs per case and arm, {len(meta['cases'])} cases. Judge: {meta.get('judge_model', 'see grading.json')}.", ""]
     for client, c in summary["clients"].items():
-        lines += [f"## {client} ({c['model']})", "", "| Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        lines += [f"## {client} ({c['model']})", "", "| Arm | Runs | Pass rate | Cases with every run perfect | Skill loaded | Time | Tokens | UNKNOWN verdicts |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for arm, a in c["arms"].items():
             lines.append(f"| {arm} | {a['runs']} | {pct(a['pass_rate']['mean'])} ± {pct(a['pass_rate']['stddev'])} | {a['all_runs_perfect']} of {a['cases']} | "
-                         f"{pct(a['skill_loaded'])} | {a['time_seconds']['mean']:.0f}s | {'-' if a['tokens']['mean'] is None else format(a['tokens']['mean'], ',.0f')} |")
+                         f"{pct(a['skill_loaded'])} | {a['time_seconds']['mean']:.0f}s | {'-' if a['tokens']['mean'] is None else format(a['tokens']['mean'], ',.0f')} | {a['unknown_verdicts']} |")
         if c["comparisons"]:
             lines += ["", "| Comparison | Cases | Mean difference | 95% interval | Better / worse / same |", "| --- | --- | --- | --- | --- |"]
             for comp in c["comparisons"]:

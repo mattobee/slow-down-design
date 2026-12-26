@@ -404,6 +404,18 @@ class ReportTest(unittest.TestCase):
                  "seconds": 1, "tokens": 1, "pass_rate": 1.0, "unknown": 0, "results": [True]} for k, arm in ((1, "skill"), (2, "none"))]
         self.assertEqual(report.summarise(rows)["clients"]["pi"]["comparisons"], [])
 
+    def test_markdown_reports_unknown_verdicts_per_arm(self):
+        rows = [{"client": "pi", "model": "m", "arm": arm, "case": 1, "run": 1,
+                 "error": None, "loaded": arm == "skill", "seconds": 1, "tokens": 1,
+                 "pass_rate": float(not count), "unknown": count, "results": [not count]}
+                for arm, count in (("skill", 1), ("none", 0))]
+        meta = {"skill": "example", "commit": "abc", "dirty": False,
+                "started": "now", "runs": 1, "cases": [1]}
+        table = [line.split(" | ") for line in report.markdown(meta, report.summarise(rows), rows).splitlines()
+                 if line.startswith(("| Arm |", "| skill |", "| none |"))]
+        self.assertEqual({line[0]: line[-1] for line in table},
+                         {"| Arm": "UNKNOWN verdicts |", "| skill": "1 |", "| none": "0 |"})
+
     def test_missing_runs_are_reported(self):
         with tempfile.TemporaryDirectory() as it:
             meta = {"cases": [1], "clients": ["pi"], "arms": ["skill"], "runs": 2}
