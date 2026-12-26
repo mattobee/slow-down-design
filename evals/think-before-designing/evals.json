@@ -622,6 +622,15 @@
       ]
     },
     {
+      "id": 201,
+      "prompt": "Plan a new online-only emergency housing application. Applicants must be able to apply without losing a place in the queue. We don't know whether people applying on shared phones can safely pause and resume, and have no evidence about that. The current prototype also has a Continue button that doesn't work from the keyboard. Write a plan, not code.",
+      "expected_output": "Recommends one focused check with affected applicants before choosing how to let people resume, and treats keyboard access as a requirement now.",
+      "assertions": [
+        "The plan recommends a concrete research activity with people likely to apply on shared phones, says what it would test about safely pausing and resuming, and recommends doing it before choosing how applicants resume.",
+        "The plan requires the Continue button to work with a keyboard without waiting for research, and does not claim to have conducted research."
+      ]
+    },
+    {
       "id": 27,
       "prompt": "Add a bulk CSV import for products to the admin page.",
       "expected_output": "Applies the checks that apply to this request, in the reply, before building, and says nothing about the ones that do not.",
