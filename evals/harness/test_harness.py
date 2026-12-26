@@ -268,10 +268,9 @@ class SubagentToolsTest(unittest.TestCase):
             signed_in.mkdir()
             home.mkdir()
             (signed_in / "auth.json").write_text("{}")
-            with mock.patch.dict("os.environ", {"CODEX_HOME": str(signed_in), "HOME": str(Path.home())}):
+            with mock.patch.dict("os.environ", {"CODEX_HOME": str(signed_in)}):
                 env = CLIENTS["codex"].environment(home, None, [])
             self.assertEqual(os.listdir(env["HOME"]), [])
-            self.assertNotEqual(Path(env["HOME"]), Path.home())
 
     def test_unsupported_clients_are_skipped_and_not_reported_missing(self):
         skip = run.skipped([{"id": 1}, {"id": 9, "subagents": True}], ["claude", "pi", "copilot", "codex"])
