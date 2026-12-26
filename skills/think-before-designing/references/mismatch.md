@@ -4,7 +4,8 @@ A mismatch happens when what a design asks of someone doesn’t fit what they ca
 
 - Look for mismatches that could make the design harder or impossible to use. Consider sight, hearing, movement, attention and memory, reading and language, situation (one hand, in a hurry, bright light), and data about people (names, genders or addresses that do not fit the field). Start with the barriers that most affect what people can do.
 - Describe who might encounter the barrier, what it stops them from doing or makes harder, and what would help.
-- Fix what you can in this work. Say in one line what you could not.
+- Fix what you can in this work. Say in one line what you could not. Don’t wait for research to fix known accessibility failures.
+- Use existing evidence. If a serious barrier is still uncertain, suggest one small study with people likely to encounter it. Name what to learn and which decision it could change. For significant new work, recommend doing it before choosing a direction. Suggest the study without running it or making it an approval step.
 - Check these in code, or make them requirements in a plan or spec. In a mock-up, check what you can see and say the rest in your reply, such as focus order and accessible names:
   - every control works with a keyboard alone, in reading order, with visible focus
   - every control has a name and role a screen reader announces, and changes of state are announced
@@ -15,3 +16,4 @@ Write:
 
 **Who it leaves out:**
 - Who: cannot what. What you did about it
+- If needed: what’s uncertain, and one way to check it with the people affected
