@@ -172,6 +172,8 @@ def main():
     ap.add_argument("--publish", action="store_true", help="also copy report.md and the graded rows into evals/results/")
     opts = ap.parse_args()
     meta = json.loads((opts.iteration / "run_meta.json").read_text())
+    meta.pop("pinned_cases", None)  # keep private prompts and fixture contents out of published results
+    meta.pop("control_instruction", None)
     meta["iteration"] = opts.iteration.name  # a full path would publish the local home folder
     judge = {r.get("method") for g in opts.iteration.glob("eval-*/*/*/run-*/grading.json") for r in json.loads(g.read_text())["assertion_results"]}
     meta["judge_model"] = ", ".join(sorted(m.split(":", 1)[1] for m in judge if m and m.startswith("judge:"))) or "none"

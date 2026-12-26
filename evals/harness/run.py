@@ -14,6 +14,8 @@ Usage:
   evals/harness/run.py think-before-designing --clients claude,pi --arms none,skill --runs 3
 """
 import argparse
+import base64
+import os
 import concurrent.futures
 import hashlib
 import json
@@ -85,6 +87,25 @@ def fixture_files(skill, case):
     return {Path(*p[common:]): REPO / "evals" / skill / f for f, p in zip(files, parts)}
 
 
+def pinned_case(skill, case):
+    return {**case, "fixture_bytes": {str(rel): base64.b64encode(src.read_bytes()).decode("ascii")
+                                     for rel, src in fixture_files(skill, case).items()}}
+
+
+def original_files(case):
+    return {Path(rel): base64.b64decode(body) for rel, body in case.get("fixture_bytes", {}).items()}
+
+
+def load_meta(iteration):
+    path = iteration / "run_meta.json"
+    if not path.is_file():
+        sys.exit(f"{path} not found. Check the iteration folder; existing runs without metadata cannot be resumed or graded.")
+    meta = json.loads(path.read_text())
+    if "pinned_cases" not in meta:
+        sys.exit(f"{iteration}: no pinned eval inputs. Keep the existing results; start a new iteration for running or grading.")
+    return meta
+
+
 NOT_SAVED_DIRS = {"node_modules", ".git"}  # left out of outputs, so not counted as changes either
 
 
@@ -106,9 +127,9 @@ def run_one(job, opts, bundles, data):
     work = Path(tempfile.mkdtemp(prefix="eval-work-"))
     home = Path(tempfile.mkdtemp(prefix="eval-home-"))
     try:
-        for rel, src in fixture_files(opts.skill, case).items():
+        for rel, body in original_files(case).items():
             (work / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, work / rel)
+            (work / rel).write_bytes(body)
         before = snapshot(work)
         prompt = case["prompt"]
         if arm == "control":
@@ -200,6 +221,19 @@ def main():
 
     root = opts.workspace / opts.skill
     opts.out = root / f"iteration-{opts.iteration or next_iteration(root)}"
+    earlier = load_meta(opts.out) if (opts.out / "run_meta.json").exists() or any(opts.out.glob("eval-*")) else {}
+    pinned = earlier.get("pinned_cases", {})
+    selected = {c["id"] for c in cases} | {int(i) for i in pinned}
+    try:
+        current = {str(c["id"]): pinned_case(opts.skill, c) for c in data["evals"] if c["id"] in selected}
+    except FileNotFoundError as ex:
+        sys.exit(f"Missing eval fixture: {ex.filename}. Restore the fixture before running.")
+    changed = [f"eval-{i}" for i, case in pinned.items() if current.get(i) != case]
+    if "control" in earlier.get("arms", []) and earlier["control_instruction"] != data.get("control_instruction"):
+        changed.append("control instruction")
+    if changed:
+        sys.exit(f"{opts.out}: eval inputs changed ({', '.join(changed)}). Restore them or start a new iteration.")
+    cases = [current[str(c["id"])] for c in cases]
     opts.out.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="eval-bundles-"))
     bundles = {}
@@ -211,8 +245,6 @@ def main():
     # Resuming with a changed plugin would mix two versions in one result.
     plugin = {arm: hashlib.sha256(json.dumps(snapshot(b), sort_keys=True).encode()).hexdigest()[:16] for arm, b in bundles.items()}
     models = {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients}
-    old = opts.out / "run_meta.json"
-    earlier = json.loads(old.read_text()) if old.exists() else {}
     clash = [f"{arm} arm plugin" for arm in plugin if earlier.get("plugin", {}).get(arm, plugin[arm]) != plugin[arm]]
     clash += [f"{c} model" for c in models if earlier.get("models", {}).get(c, models[c]) != models[c]]
     if clash:
@@ -222,14 +254,16 @@ def main():
     union = lambda key, new: list(dict.fromkeys(earlier.get(key, []) + new))
     all_cases, all_clients = union("cases", [c["id"] for c in cases]), union("clients", clients)
     meta = {"skill": opts.skill, "clients": all_clients, "arms": union("arms", arms), "runs": max(opts.runs, earlier.get("runs", 0)),
-            "cases": all_cases, "plugin": {**earlier.get("plugin", {}), **plugin},
+            "cases": all_cases, "pinned_cases": current, "control_instruction": data.get("control_instruction"), "plugin": {**earlier.get("plugin", {}), **plugin},
             "models": {**earlier.get("models", {}), **models},
             "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
             "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),
             "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-    (opts.out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    pending = opts.out / ".run_meta.tmp"
+    pending.write_text(json.dumps(meta, indent=2) + "\n")
+    os.replace(pending, opts.out / "run_meta.json")
 
     # Interleave: every arm and client of one case and run number goes out together, in random order,
     # so a slow hour or a model change hits every arm alike.

@@ -14,7 +14,7 @@ python3 evals/harness/grade.py ../slow-down-design-workspace/harness/think-befor
 python3 evals/harness/report.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
 ```
 
-To resume a stopped round, run the same command with `--iteration N`. Finished runs are skipped. It won't resume if the plugin or a client's model has changed. Use `--cases 1,4` to run some cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
+To resume a stopped round, run the same command with `--iteration N`. Finished runs are skipped. The runner saves the case definitions and original fixtures in the iteration folder. If a saved case, fixture, control instruction in use, plugin or client model has changed, restore the original inputs or start a new iteration. Iterations created before input pinning can still be reported, but not resumed, graded or used to run either calibration judge. You can still score existing calibration results. Use `--cases 1,4` to run some cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
 
 Runs use your signed-in account on each client, and the judges use your GitHub Copilot account. Start with one case and one run to check the cost.
 
@@ -85,7 +85,7 @@ The judge sees the prompt, what the agent wrote and did, and the files it change
 
 Gemini judges run through Antigravity CLI (`agy`) with their tools blocked, but still load your own Antigravity settings and skills.
 
-Judge answers are cached in the iteration folder, so regrading after changing a scripted check makes no new judge calls.
+Grading and calibration use the saved case definitions, not the working tree. To try a different assertion, start a new iteration. If you change how a scripted check runs, you can grade the same iteration again: scripted checks run afresh and the judge reuses answers only for the same model and exact judge prompt.
 
 To check the judges against human labels, see [calibration.md](calibration.md).
 
