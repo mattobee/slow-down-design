@@ -207,8 +207,9 @@ class LoadCheckTest(unittest.TestCase):
                 "edit": {"type": "tool", "kind": "write", "name": "Edit", "path": "a.txt", "detail": None}}
         say = lambda *events: "print(" + repr("\n".join(json.dumps({e: 1}) for e in events)) + ", flush=True)"
         script_writes = "open('a.txt', 'w').close(); " + say("other")  # a file change that no step shows
+        quiet_write = say("other") + "; time.sleep(0.6); open('a.txt', 'w').close()"  # and one with no output after it
         for does, state in ((say("load"), "loaded"), (script_writes, "wrote"), (say("edit", "load"), "wrote"), (say("load", "edit"), "loaded"),
-                            (say("other"), None)):
+                            (quiet_write, "wrote"), (say("other"), None)):
             cmd = [sys.executable, "-c", f"import time; {does}; time.sleep({30 if state else 0})"]
             client = SimpleNamespace(default_model="m", command=lambda *a: cmd, environment=lambda *a: dict(os.environ),
                                      parse=lambda lines, cwd: {"error": "no result event", "usage": {},

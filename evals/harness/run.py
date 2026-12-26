@@ -161,9 +161,12 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
                         except subprocess.TimeoutExpired as ex:
                             interrupted = stopping.is_set()
                             captured = ex.stdout
-                            if opts.load_check and not interrupted and len(captured or "") != seen:  # new output: far enough to stop?
-                                seen = len(captured)
-                                stopped = load_state(client, events(as_text(captured), complete=True), work, before, opts.skill)
+                            if opts.load_check and not interrupted:
+                                if len(captured or "") != seen:  # new output: far enough to stop?
+                                    seen = len(captured)
+                                    stopped = load_state(client, events(as_text(captured), complete=True), work, before, opts.skill)
+                                elif snapshot(work) != before:  # a file changed while the client printed nothing
+                                    stopped = "wrote"
                             if not (interrupted or stopped) and time.monotonic() < deadline:
                                 continue
                             if interrupted:  # Ctrl-C as before: let the client stop what it started, then kill what is left
