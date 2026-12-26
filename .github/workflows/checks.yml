@@ -32,7 +32,7 @@ jobs:
           node-version: 24
       # ajv cannot open /dev/stdin when it is a pipe on Linux, so save the schema first.
       - run: |
-          curl -fsS -o "$RUNNER_TEMP/plugin.schema.json" https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
+          curl -fsS -o "$RUNNER_TEMP/plugin.schema.json" https://agent-plugins.org/schemas/1.1.0/plugin.schema.json
           npx -y ajv-cli@5 validate --spec=draft2020 -s "$RUNNER_TEMP/plugin.schema.json" -d plugin.json
 
   versions:

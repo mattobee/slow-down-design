@@ -72,7 +72,7 @@ Run these before committing. CI runs the same checks on every pull request (`.gi
 for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" >/dev/null || echo "invalid JSON: $f"; done
 
 # plugin.json matches the Agent Plugins schema
-curl -s https://agent-plugins.org/schemas/1.0.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
+curl -s https://agent-plugins.org/schemas/1.1.0/plugin.schema.json | npx -y ajv-cli@5 validate --spec=draft2020 -s /dev/stdin -d plugin.json
 
 # Every manifest has the release version
 python3 scripts/check-versions.py
