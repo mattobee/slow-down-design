@@ -508,6 +508,18 @@ class RunTest(unittest.TestCase):
             (Path(d) / "app.js").write_text("x")
             self.assertEqual(list(run.snapshot(Path(d))), ["app.js"])
 
+    def test_snapshot_leaves_out_a_file_removed_while_it_is_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "app.js").write_text("x")
+            (Path(d) / "gone.js").write_text("x")
+
+            def read(p):
+                if p.name == "gone.js":
+                    raise FileNotFoundError(p)
+                return b"x"
+            with mock.patch.object(Path, "read_bytes", read):
+                self.assertEqual(list(run.snapshot(Path(d))), ["app.js"])
+
     def test_fixture_paths_drop_shared_folders(self):
         case = {"files": ["evals/files/group/app/README.md", "evals/files/group/app/src/app.js"]}
         self.assertEqual(sorted(str(p) for p in run.fixture_files("s", case)), ["README.md", "src/app.js"])

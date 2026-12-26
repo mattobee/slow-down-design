@@ -93,8 +93,12 @@ NOT_SAVED_DIRS = {"node_modules", ".git"}  # left out of outputs, so not counted
 
 
 def snapshot(folder):
-    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*")
-            if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts)}
+    files = {}
+    for p in folder.rglob("*"):
+        if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts):
+            with suppress(FileNotFoundError):  # a load check reads the folder while the client works: it may have just removed this file
+                files[str(p.relative_to(folder))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return files
 
 
 def events(stdout, complete=False):
