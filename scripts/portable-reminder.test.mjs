@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('./remind.mjs', import.meta.url));
+const script = fileURLToPath(new URL('./portable-reminder.mjs', import.meta.url));
 const on = 'slow design reminder on';
 const off = 'slow design reminder reset';
 function run(input, data) {
@@ -41,6 +41,7 @@ test('invalid inputs and state failures do not gate ordinary prompts', t => {
   const data = mkdtempSync(join(tmpdir(), 'slow-design-'));
   t.after(() => rmSync(data, { recursive: true, force: true }));
   for (const input of ['', '{', 'null', '{}', '{"session_id":"x"}']) assert.deepEqual(run(input, data), {});
+  assert.match(run(JSON.stringify({ prompt: on }), data).reason, /Could not change/);
   assert.deepEqual(send(undefined, 'hello'), {});
   assert.match(send(undefined, on).reason, /Could not change/);
   writeFileSync(join(data, 'reminder-sessions'), 'not a directory');

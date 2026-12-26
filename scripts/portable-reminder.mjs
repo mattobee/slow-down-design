@@ -5,10 +5,10 @@ import { isAbsolute, join } from 'node:path';
 function result() {
   const { session_id: id, prompt } = JSON.parse(readFileSync(0, 'utf8')) ?? {};
   const data = process.env.PLUGIN_DATA;
-  if (typeof id !== 'string' || !id.trim() || typeof prompt !== 'string') return {};
   const enable = prompt === 'slow design reminder on';
   const reset = prompt === 'slow design reminder reset';
   try {
+    if (typeof id !== 'string' || !id.trim()) throw new Error('Missing session ID');
     if (!data || !isAbsolute(data)) throw new Error('Missing plugin data directory');
     const dir = join(data, 'reminder-sessions');
     const marker = join(dir, createHash('sha256').update(JSON.stringify(id)).digest('hex'));

@@ -112,5 +112,13 @@ By client:
 - Claude Code skips the editing check in `dontAsk` mode or if neither `jq` nor `python3` is installed. It also accepts `slow design wait` and `slow design auto` as prompts and offers to add `[SLOW DESIGN]` to its status line the first time you turn wait mode on.
 - OpenCode shows wait mode in the footer. Sessions where you turned it on keep wait mode and its editing check, even in unattended runs.
 - Pi skips the editing check outside the interactive terminal UI and shows wait mode in its status bar.
-- GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
+- GitHub Copilot CLI's `/slow-design wait` doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
+
+### Experimental portable reminders
+
+The repository's Agent Plugins 1.1 hook is off by default. In a client that supports portable prompt hooks, send exactly `slow design reminder on` as a plain-text prompt. The client should confirm without sending that control prompt to the model. Later prompts carry a short reminder to share consequential design choices, without pausing work. Send `slow design reminder reset` to stop new reminders. It doesn't remove earlier context. These aren't slash commands.
+
+The setting lasts for the current root session, including resumes. A new session starts off. The hook needs Node.js on `PATH` and private state under the client's plugin data directory. Don't use portable reminders alongside `/slow-design wait` in the same session. The two modes don't share state and may both remind the agent. Reset portable reminders before switching to native wait, or switch native wait back to auto before opting in. The npm package doesn't load the portable hook.
+
+For a local trial, run `node --test scripts/portable-reminder.test.mjs` or start Copilot CLI with `--plugin-dir /absolute/path/to/this/checkout` in an isolated test profile. Exit and restart without that flag to stop loading the checkout. The root package hasn't been exercised in an authenticated Copilot session. Windows isn't supported by the current state permission check. Marketplace installs, native discovery and overlap, missing Node.js behaviour and screen reader announcements aren't verified. Look for the hook's confirmation: `Slow Design reminders are on for this session.` or `New Slow Design reminders are off for this session.` A model reply isn't confirmation. [Hermes rejects the 1.1 manifest](https://github.com/mattobee/slow-down-design/issues/138).
 - Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.

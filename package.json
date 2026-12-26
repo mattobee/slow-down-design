@@ -39,7 +39,7 @@
     "skills/*/references/*.md"
   ],
   "scripts": {
-    "test": "node --test ai.opencode/index.test.js dev.pi/extension.test.js scripts/slow-design-mode.test.js"
+    "test": "node --test ai.opencode/index.test.js dev.pi/extension.test.js scripts/slow-design-mode.test.js scripts/portable-reminder.test.mjs"
   },
   "pi": {
     "extensions": [
