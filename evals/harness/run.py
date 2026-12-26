@@ -15,13 +15,17 @@ Usage:
 """
 import argparse
 import concurrent.futures
+from contextlib import suppress
 import hashlib
 import json
+import os
 import random
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -93,11 +97,13 @@ def snapshot(folder):
             if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts)}
 
 
-def run_one(job, opts, bundles, data):
+def run_one(job, opts, bundles, data, stopping=threading.Event()):
     case, client_name, arm, rep = job
     client = CLIENTS[client_name]
     dest = opts.out / f"eval-{case['id']}" / client_name / arm / f"run-{rep}"
     record_path = dest / "record.json"
+    if stopping.is_set():
+        return None
     if record_path.exists() and not json.loads(record_path.read_text())["error"]:
         return None
     if dest.exists():
@@ -121,11 +127,31 @@ def run_one(job, opts, bundles, data):
         env = client.environment(home, bundle, skills, subagents)
         start = time.monotonic()
         with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err:
-            try:
-                proc = subprocess.run(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err, text=True, timeout=TIMEOUT)
-                stdout, code = proc.stdout, proc.returncode
-            except subprocess.TimeoutExpired as ex:
-                stdout, code = (ex.stdout or b"").decode() if isinstance(ex.stdout, bytes) else (ex.stdout or ""), "timeout"
+            # Its own process group, so programs it starts are killed with it.
+            with subprocess.Popen(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                  stderr=err, text=True, start_new_session=True) as proc:
+                deadline = time.monotonic() + TIMEOUT
+                while True:
+                    try:
+                        stdout, _ = proc.communicate(timeout=max(0, min(0.25, deadline - time.monotonic())))
+                        code = proc.returncode
+                        break
+                    except subprocess.TimeoutExpired as ex:
+                        interrupted = stopping.is_set()
+                        if not interrupted and time.monotonic() < deadline:
+                            continue
+                        if interrupted:  # Ctrl-C as before: let the client stop what it started, then kill what is left
+                            with suppress(ProcessLookupError, PermissionError):
+                                os.killpg(proc.pid, signal.SIGINT)
+                            with suppress(subprocess.TimeoutExpired):
+                                proc.communicate(timeout=5)
+                        # macOS raises PermissionError when only the exited client is left in the group.
+                        with suppress(ProcessLookupError, PermissionError):
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        # Don't wait for EOF: a descendant may have left the group.
+                        stdout = (ex.stdout or b"").decode(errors="replace")
+                        code = "interrupted" if interrupted else "timeout"
+                        break
             out.write(stdout)
         seconds = time.monotonic() - start
         lines = [l for l in stdout.splitlines() if l.startswith("{")]
@@ -240,12 +266,17 @@ def main():
             group = [(case, c, a, rep) for c in clients if [case["id"], c] not in skip for a in arms]
             rng.shuffle(group)
             jobs += group
+    # Clients no longer share the terminal's process group, so a hangup or kill must stop them like Ctrl-C does.
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        if signal.getsignal(sig) != signal.SIG_IGN:  # keep nohup working
+            signal.signal(sig, signal.default_int_handler)
     print(f"{len(jobs)} runs -> {opts.out}", flush=True)
     done = 0
     try:
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=opts.jobs)
-        futures = {pool.submit(run_one, job, opts, bundles, data): job for job in jobs}
+        stopping = threading.Event()
         try:
+            futures = {pool.submit(run_one, job, opts, bundles, data, stopping): job for job in jobs}
             for future in concurrent.futures.as_completed(futures):
                 case, client, arm, rep = futures[future]
                 done += 1
@@ -261,6 +292,7 @@ def main():
                     status = f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed"
                     print(f"{label} {record['seconds']}s {status}", flush=True)
         except KeyboardInterrupt:  # stop queued runs from starting; finished runs are kept, so the same command resumes
+            stopping.set()
             print("stopping: waiting for runs in progress to end", flush=True)
             pool.shutdown(wait=True, cancel_futures=True)  # the plugin bundles are deleted below, so in-flight runs must end first
             raise

@@ -2,10 +2,14 @@
 Run with: python3 -m unittest discover evals/harness
 """
 import json
+import os
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import calibrate
@@ -133,6 +137,35 @@ class ParseTest(unittest.TestCase):
         rec = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {**item, "status": "in_progress"}}, {"type": "item.completed", "item": item},
                                            {"type": "item.completed", "item": {**item, "tool": "wait"}}), W)
         self.assertEqual([(s["kind"], s["prompt"], s["forked"]) for s in rec["steps"]], [("subagent", None, None)])
+
+
+class TimeoutTest(unittest.TestCase):
+    def test_timeout_ends_the_process_group_and_keeps_partial_output(self):
+        # A child in the client's group, then one that left the group and holds stdout after the client exits.
+        stays = ["sh", "-c", "echo '{}'; sleep 30 & echo $!; wait"]
+        leaves = [sys.executable, "-c", "import subprocess; print('{}', flush=True); "
+                  "print(subprocess.Popen(['sleep', '5'], start_new_session=True).pid)"]
+        for cmd, killed in ((stays, True), (leaves, False)):
+            client = SimpleNamespace(default_model="m", command=lambda *a: cmd, environment=lambda *a: dict(os.environ),
+                                     parse=lambda *a: {"error": None, "usage": {}})
+            with self.subTest(killed=killed), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}), \
+                    mock.patch.object(run, "TIMEOUT", 2):
+                start = time.monotonic()
+                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {})
+                self.assertLess(time.monotonic() - start, 4.5)
+                self.assertEqual(record["error"], "exit timeout")
+                first, pid = (Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split()
+                self.assertEqual(first, "{}")
+                if killed:
+                    for _ in range(50):  # the orphan is reaped a moment after it is killed
+                        try:
+                            os.kill(int(pid), 0)
+                        except ProcessLookupError:
+                            break
+                        time.sleep(0.02)
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(int(pid), 0)
 
 
 class SubagentToolsTest(unittest.TestCase):
