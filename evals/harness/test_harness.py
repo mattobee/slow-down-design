@@ -153,6 +153,18 @@ class SubagentToolsTest(unittest.TestCase):
             meta = json.loads((Path(d) / "critique-design" / "iteration-1" / "run_meta.json").read_text())
         self.assertEqual((meta["cases"], meta["clients"], meta["skipped"]), ([9, 1], ["claude", "pi"], [[9, "pi"]]))
 
+    def test_previous_arm_builds_and_records_one_ref(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), mock.patch.object(run, "run_one", lambda *a: None), \
+                mock.patch.object(run, "latest_tag", side_effect=["v1", "v2"]) as tag, mock.patch.object(run, "export_ref") as export, \
+                mock.patch.object(run, "build_bundle") as build, mock.patch.object(run, "snapshot", return_value={}), mock.patch("builtins.print"), \
+                mock.patch("sys.argv", ["run.py", "critique-design", "--clients", "pi", "--cases", "1", "--arms", "previous", "--runs", "1",
+                                        "--workspace", d, "--iteration", "1"]):
+            run.main()
+            meta = json.loads((Path(d) / "critique-design" / "iteration-1" / "run_meta.json").read_text())
+        tag.assert_called_once_with()
+        self.assertEqual((export.call_args.args[0], meta["previous_ref"]), ("v1", "v1"))
+        self.assertEqual(build.call_args.args[0], export.return_value)
+
     def test_handoff_case_wants_the_crit_skill_named(self):
         case = next(c for c in run.load_evals(run.REPO, "critique-design")["evals"] if c.get("subagents"))
         a = next(a for a in case["assertions"] if isinstance(a, dict) and "crit(ique)?" in a.get("pattern", ""))
