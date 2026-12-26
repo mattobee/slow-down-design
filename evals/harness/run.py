@@ -93,8 +93,31 @@ NOT_SAVED_DIRS = {"node_modules", ".git"}  # left out of outputs, so not counted
 
 
 def snapshot(folder):
-    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*")
-            if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts)}
+    files = {}
+    for p in folder.rglob("*"):
+        if p.is_file() and not NOT_SAVED_DIRS & set(p.relative_to(folder).parts):
+            with suppress(FileNotFoundError):  # a load check reads the folder while the client works: it may have just removed this file
+                files[str(p.relative_to(folder))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return files
+
+
+def events(stdout, complete=False):
+    """The JSON event lines in a client's output. complete drops a last line that is still being written."""
+    return [l for l in (stdout[:stdout.rfind("\n") + 1] if complete else stdout).splitlines() if l.startswith("{")]
+
+
+def load_state(client, lines, work, before, skill):
+    """How far a run has got in a load check: "loaded" the skill, "wrote" a file first, or None for neither."""
+    from grade import plain_write, skill_loaded  # not at the top: grade imports this module
+    try:
+        for step in client.parse(lines, work)["steps"]:  # whichever the agent did first
+            if skill_loaded({"steps": [step]}, skill):
+                return "loaded"
+            if plain_write(step):
+                return "wrote"
+    except Exception:  # run_one reports output it cannot parse
+        pass
+    return "wrote" if snapshot(work) != before else None  # a write the steps do not show, such as one a script made
 
 
 def run_one(job, opts, bundles, data, stopping=threading.Event()):
@@ -126,6 +149,8 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
         cmd = client.command(prompt, model, bundle, skills, subagents)
         env = client.environment(home, bundle, skills, subagents)
         start = time.monotonic()
+        seen, stopped = 0, None
+        as_text = lambda out: out if isinstance(out, str) else (out or b"").decode(errors="replace")
         with (dest / "transcript.jsonl").open("w") as out, (dest / "stderr.txt").open("w") as err:
             # Its own process group, so programs it starts are killed with it.
             with subprocess.Popen(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -139,9 +164,15 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
                             break
                         except subprocess.TimeoutExpired as ex:
                             interrupted = stopping.is_set()
-                            if not interrupted and time.monotonic() < deadline:
-                                continue
                             captured = ex.stdout
+                            if opts.load_check and not interrupted:
+                                if len(captured or "") != seen:  # new output: far enough to stop?
+                                    seen = len(captured)
+                                    stopped = load_state(client, events(as_text(captured), complete=True), work, before, opts.skill)
+                                elif snapshot(work) != before:  # a file changed while the client printed nothing
+                                    stopped = "wrote"
+                            if not (interrupted or stopped) and time.monotonic() < deadline:
+                                continue
                             if interrupted:  # Ctrl-C as before: let the client stop what it started, then kill what is left
                                 with suppress(ProcessLookupError, PermissionError):
                                     os.killpg(proc.pid, signal.SIGINT)
@@ -150,8 +181,8 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
                                 except subprocess.TimeoutExpired as later:
                                     captured = later.stdout or captured
                             # Don't wait for EOF: a descendant may have left the group.
-                            stdout = captured if isinstance(captured, str) else (captured or b"").decode(errors="replace")
-                            code = "interrupted" if interrupted else "timeout"
+                            stdout = as_text(captured)
+                            code = "interrupted" if interrupted else None if stopped else "timeout"
                             break
                 finally:  # however the client ended, nothing it started in its group is left running
                     # macOS raises PermissionError when only the exited client is left in the group.
@@ -159,9 +190,10 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
                         os.killpg(proc.pid, signal.SIGKILL)
             out.write(stdout)
         seconds = time.monotonic() - start
-        lines = [l for l in stdout.splitlines() if l.startswith("{")]
         try:
-            record = client.parse(lines, work)
+            record = client.parse(events(stdout, complete=bool(stopped)), work)
+            if stopped:  # it reached what the check measures, so the result it never sent, or an error after that, changes nothing
+                record["error"] = None
         except Exception as ex:  # a client changed its event format: keep the transcript, flag the run
             record = {"model": None, "steps": [], "reply": "", "texts": [], "usage": {}, "error": f"parse failed: {ex!r}"}
         if code not in (0, None) and not record["error"]:
@@ -169,6 +201,8 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
         after = snapshot(work)
         record.update(case=case["id"], client=client_name, arm=arm, run=rep, requested_model=model, seconds=round(seconds, 1),
                       changed_files=sorted(f for f in before.keys() | after.keys() if before.get(f) != after.get(f)), work_dir=str(work))
+        if opts.load_check:  # a run that ended by itself is checked once more, against all its output
+            record["load_check"] = stopped or load_state(client, events(stdout), work, before, opts.skill)
         shutil.copytree(work, dest / "outputs", ignore=shutil.ignore_patterns(*NOT_SAVED_DIRS))
         usage = record["usage"]
         (dest / "timing.json").write_text(json.dumps({"total_tokens": (usage.get("tokens_in") or 0) + (usage.get("tokens_out") or 0), "duration_ms": int(seconds * 1000)}) + "\n")
@@ -207,6 +241,8 @@ def main():
     ap.add_argument("--workspace", type=Path, default=REPO.parent / f"{REPO.name}-workspace" / "harness")
     ap.add_argument("--iteration", type=int, help="resume or name an iteration (default: next free number)")
     ap.add_argument("-j", "--jobs", type=int, default=2, help="runs at once")
+    ap.add_argument("--load-check", action="store_true",
+                    help="stop each run once it has loaded the skill or changed a file: a cheaper way to see how often the skill loads")
     opts = ap.parse_args()
 
     clients, arms = opts.clients.split(","), opts.arms.split(",")
@@ -246,6 +282,7 @@ def main():
     earlier = json.loads(old.read_text()) if old.exists() else {}
     clash = [f"{arm} arm plugin" for arm in plugin if earlier.get("plugin", {}).get(arm, plugin[arm]) != plugin[arm]]
     clash += [f"{c} model" for c in models if earlier.get("models", {}).get(c, models[c]) != models[c]]
+    clash += ["--load-check setting"] if earlier and earlier.get("load_check", False) != opts.load_check else []
     if clash:
         shutil.rmtree(scratch, ignore_errors=True)
         sys.exit(f"{opts.out.name} was run with a different {', '.join(clash)}. Start a new iteration instead.")
@@ -258,7 +295,7 @@ def main():
             "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
-            "previous_ref": previous_ref,
+            "previous_ref": previous_ref, "load_check": opts.load_check,
             "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     (opts.out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
@@ -294,7 +331,8 @@ def main():
                 if record is None:
                     print(f"{label} already done", flush=True)
                 else:
-                    status = f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed"
+                    status = (f"ERROR {record['error']}" if record["error"] else f"{len(record['changed_files'])} files changed" if not opts.load_check
+                              else "loaded" if record["load_check"] == "loaded" else "not loaded")
                     print(f"{label} {record['seconds']}s {status}", flush=True)
         except KeyboardInterrupt:  # stop queued runs from starting; finished runs are kept, so the same command resumes
             stopping.set()
@@ -302,6 +340,11 @@ def main():
             pool.shutdown(wait=True, cancel_futures=True)  # the plugin bundles are deleted below, so in-flight runs must end first
             raise
         pool.shutdown()
+        if opts.load_check:  # counted from the folder, so a resumed round reports every run
+            records = [json.loads(p.read_text()) for p in sorted(opts.out.glob("eval-*/*/*/run-*/record.json"))]
+            for client, arm in sorted({(r["client"], r["arm"]) for r in records}):
+                ran = [r for r in records if (r["client"], r["arm"]) == (client, arm) and not r["error"]]
+                print(f"{client} {arm}: loaded the skill in {sum(r['load_check'] == 'loaded' for r in ran)} of {len(ran)} runs", flush=True)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 

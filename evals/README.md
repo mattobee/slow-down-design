@@ -16,6 +16,8 @@ python3 evals/harness/report.py ../slow-down-design-workspace/harness/think-befo
 
 To resume a stopped round, run the same command with `--iteration N`. Finished runs are skipped. It won't resume if the plugin or a client's model has changed. Use `--cases 1,4` to run some cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
 
+To check only how often a skill loads, add `--load-check`. Each run stops once the agent has loaded the skill or changed a file, and the round ends with how many runs loaded it for each client and arm. A skill that loads after the agent's first edit counts as not loaded, so this suits skills that should load before any work, such as `think-before-designing`. These runs are incomplete, so `grade.py` won't grade them, and most clients report tokens only when a run ends, so they record none.
+
 Runs use your signed-in account on each client, and the judges use your GitHub Copilot account. Start with one case and one run to check the cost.
 
 ## Arms
