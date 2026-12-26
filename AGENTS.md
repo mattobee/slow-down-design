@@ -83,6 +83,9 @@ npm test --silent >/dev/null 2>&1 || echo "Pi extension or slow design script te
 # The eval harness tests pass
 python3 -m unittest discover evals/harness >/dev/null 2>&1 || echo "eval harness tests failed"
 
+# Every skill's frontmatter name matches its directory and its description fits in 1024 characters
+python3 scripts/check-skill-frontmatter.py
+
 # Every skill is linked from the README
 find skills -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while read -r d; do grep -q "($d" README.md || echo "missing from README: $d"; done
 ```
