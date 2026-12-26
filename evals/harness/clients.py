@@ -237,6 +237,8 @@ class Codex(Client):
     def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
         env["CODEX_HOME"] = str(home)
+        (home / "home").mkdir()
+        env["HOME"] = str(home / "home")  # Codex also loads skills from ~/.agents/skills, so give it a home with none
         # shortcut: Codex keeps its sign-in in CODEX_HOME, so each run gets a copy that run.py deletes afterwards
         shutil.copyfile(Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "auth.json", home / "auth.json")
         for skill in (skills if bundle else []):

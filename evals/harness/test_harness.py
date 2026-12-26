@@ -262,6 +262,17 @@ class SubagentToolsTest(unittest.TestCase):
         self.assertEqual(self.tools("codex", "--model"), "m")
         self.assertNotEqual(CLIENTS["codex"].default_model, "default")
 
+    def test_codex_gets_a_home_without_skills(self):
+        with tempfile.TemporaryDirectory() as d:
+            signed_in, home = Path(d) / "signed-in", Path(d) / "run"
+            signed_in.mkdir()
+            home.mkdir()
+            (signed_in / "auth.json").write_text("{}")
+            with mock.patch.dict("os.environ", {"CODEX_HOME": str(signed_in), "HOME": str(Path.home())}):
+                env = CLIENTS["codex"].environment(home, None, [])
+            self.assertEqual(os.listdir(env["HOME"]), [])
+            self.assertNotEqual(Path(env["HOME"]), Path.home())
+
     def test_unsupported_clients_are_skipped_and_not_reported_missing(self):
         skip = run.skipped([{"id": 1}, {"id": 9, "subagents": True}], ["claude", "pi", "copilot", "codex"])
         self.assertEqual(skip, [[9, "pi"], [9, "codex"]])

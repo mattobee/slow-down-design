@@ -34,7 +34,7 @@ Runs use your signed-in account on each client, and the judges use your GitHub C
 | Claude Code | `--plugin-dir`, with hooks | No user settings, memory, CLAUDE.md or MCP servers |
 | Pi | `--skill` for each skill | No user skills, extensions, context files or sessions |
 | GitHub Copilot CLI | `--plugin-dir`, with commands | An empty `COPILOT_HOME` for each run |
-| Codex | Skills copied into an empty `CODEX_HOME` | Only the sign-in file is copied in, and deleted after the run |
+| Codex | Skills copied into an empty `CODEX_HOME` | An empty home folder, so your own skills in `~/.agents/skills` stay out. Only the sign-in file is copied in, and deleted after the run |
 
 Each run starts in a new folder outside any git repository, with only the case's input files. The agent's plugin copy leaves out the evals, so it can't read the assertions.
 
