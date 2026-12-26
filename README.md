@@ -61,6 +61,19 @@ codex plugin marketplace add mattobee/slow-down-design
 codex plugin add slow-design@slow-down-design
 ```
 
+<details>
+<summary>Optional setting (skill descriptions)</summary>
+
+As of version 0.177.4, Codex tells its model the names of your skills but not what they're for. It still loads `think-before-designing` for most new design work, but often skips it for small additions, like a new field on a form. To give the model the descriptions of all your skills:
+
+```bash
+codex features disable omit_skill_descriptions
+```
+
+Codex then loads the skill more reliably, and sometimes for work that doesn't need it.
+
+</details>
+
 ### GitHub Copilot CLI
 
 ```bash
