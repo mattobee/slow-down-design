@@ -4,7 +4,7 @@
 
 ```bash
 python3 evals/harness/calibrate.py sample <graded iteration>... --out ../slow-down-design-workspace/harness/calibration-1
-python3 evals/harness/calibrate.py second ../slow-down-design-workspace/harness/calibration-1 --model claude-opus-5.5 --model-for claude=gpt-6.2-sol
+python3 evals/harness/calibrate.py second ../slow-down-design-workspace/harness/calibration-1 --model gemini-4-hydrogen-high
 python3 evals/harness/calibrate.py score ../slow-down-design-workspace/harness/calibration-1/key.json labels.json
 ```
 
