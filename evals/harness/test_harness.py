@@ -141,32 +141,35 @@ class ParseTest(unittest.TestCase):
 
 
 class TimeoutTest(unittest.TestCase):
-    def test_timeout_ends_the_process_group_and_keeps_partial_output(self):
+    def running(self, pid):  # a killed process can stay a zombie until init reaps it
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        return bool(state) and not state.startswith("Z")
+
+    def test_process_group_ends_with_the_client_and_keeps_partial_output(self):
         # A child in the client's group, then one that left the group and holds stdout after the client exits.
         stays = ["sh", "-c", "echo '{}'; sleep 30 & echo $!; wait"]
         leaves = [sys.executable, "-c", "import subprocess; print('{}', flush=True); "
                   "print(subprocess.Popen(['sleep', '5'], start_new_session=True).pid)"]
-        for cmd, killed in ((stays, True), (leaves, False)):
+        # A client that exits normally, leaving a child that does not hold stdout.
+        finishes = ["sh", "-c", "echo '{}'; sleep 30 >/dev/null 2>&1 & echo $!"]
+        for cmd, error, killed in ((stays, "exit timeout", True), (leaves, "exit timeout", False), (finishes, None, True)):
             client = SimpleNamespace(default_model="m", command=lambda *a: cmd, environment=lambda *a: dict(os.environ),
                                      parse=lambda *a: {"error": None, "usage": {}})
-            with self.subTest(killed=killed), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}), \
+            with self.subTest(error=error, killed=killed), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}), \
                     mock.patch.object(run, "TIMEOUT", 2):
                 start = time.monotonic()
                 opts = SimpleNamespace(out=Path(d), skill="s", models={})
                 record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {})
                 self.assertLess(time.monotonic() - start, 4.5)
-                self.assertEqual(record["error"], "exit timeout")
+                self.assertEqual(record["error"], error)
                 first, pid = (Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split()
                 self.assertEqual(first, "{}")
                 if killed:
-                    for _ in range(50):  # the orphan is reaped a moment after it is killed
-                        try:
-                            os.kill(int(pid), 0)
-                        except ProcessLookupError:
+                    for _ in range(50):  # the kill takes a moment to land
+                        if not self.running(pid):
                             break
                         time.sleep(0.02)
-                    with self.assertRaises(ProcessLookupError):
-                        os.kill(int(pid), 0)
+                    self.assertFalse(self.running(pid))
 
 
 class InterruptTest(unittest.TestCase):
