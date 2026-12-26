@@ -2,10 +2,15 @@
 Run with: python3 -m unittest discover evals/harness
 """
 import json
+import os
 import subprocess
+import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import calibrate
@@ -133,6 +138,67 @@ class ParseTest(unittest.TestCase):
         rec = CLIENTS["codex"].parse(lines({"type": "item.started", "item": {**item, "status": "in_progress"}}, {"type": "item.completed", "item": item},
                                            {"type": "item.completed", "item": {**item, "tool": "wait"}}), W)
         self.assertEqual([(s["kind"], s["prompt"], s["forked"]) for s in rec["steps"]], [("subagent", None, None)])
+
+
+class TimeoutTest(unittest.TestCase):
+    def running(self, pid):  # a killed process can stay a zombie until init reaps it
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        return bool(state) and not state.startswith("Z")
+
+    def test_process_group_ends_with_the_client_and_keeps_partial_output(self):
+        # A child in the client's group, then one that left the group and holds stdout after the client exits.
+        stays = ["sh", "-c", "echo '{}'; sleep 30 & echo $!; wait"]
+        leaves = [sys.executable, "-c", "import subprocess; print('{}', flush=True); "
+                  "print(subprocess.Popen(['sleep', '5'], start_new_session=True).pid)"]
+        # A client that exits normally, leaving a child that does not hold stdout.
+        finishes = ["sh", "-c", "echo '{}'; sleep 30 >/dev/null 2>&1 & echo $!"]
+        for cmd, error, killed in ((stays, "exit timeout", True), (leaves, "exit timeout", False), (finishes, None, True)):
+            client = SimpleNamespace(default_model="m", command=lambda *a: cmd, environment=lambda *a: dict(os.environ),
+                                     parse=lambda *a: {"error": None, "usage": {}})
+            with self.subTest(error=error, killed=killed), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}), \
+                    mock.patch.object(run, "TIMEOUT", 2):
+                start = time.monotonic()
+                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {})
+                self.assertLess(time.monotonic() - start, 4.5)
+                self.assertEqual(record["error"], error)
+                first, pid = (Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split()
+                self.assertEqual(first, "{}")
+                if killed:
+                    for _ in range(50):  # the kill takes a moment to land
+                        if not self.running(pid):
+                            break
+                        time.sleep(0.02)
+                    self.assertFalse(self.running(pid))
+
+
+class InterruptTest(unittest.TestCase):
+    def test_output_printed_while_shutting_down_is_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            ready = Path(d) / "ready"
+            cmd = [sys.executable, "-c", "import signal, sys, time; "
+                   "signal.signal(signal.SIGINT, lambda *a: (print('{\"last\": 1}'), sys.exit(0))); "
+                   "print('{}', flush=True); open(sys.argv[1], 'w').close(); time.sleep(30)", str(ready)]
+            client = SimpleNamespace(default_model="m", command=lambda *a: cmd,
+                                     parse=lambda *a: {"error": None, "usage": {}})
+            stopping = threading.Event()
+
+            def stop_when_ready():
+                for _ in range(500):
+                    if ready.exists():
+                        break
+                    time.sleep(0.02)
+                stopping.set()
+
+            with mock.patch.dict(run.CLIENTS, {"fake": client}):
+                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                stopper = threading.Thread(target=stop_when_ready)
+                # Started by the client's environment call, which comes after run_one's early stopping check.
+                client.environment = lambda *a: stopper.start() or dict(os.environ)
+                record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {}, stopping)
+                stopper.join()
+            self.assertEqual(record["error"], "exit interrupted")
+            self.assertEqual((Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split("\n"), ["{}", '{"last": 1}', ""])
 
 
 class SubagentToolsTest(unittest.TestCase):
