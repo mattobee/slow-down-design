@@ -205,9 +205,9 @@ def main():
     bundles = {}
     if "skill" in arms:
         bundles["skill"] = build_bundle(REPO, scratch / "skill")
+    previous_ref = opts.previous_ref or (latest_tag() if "previous" in arms else None)
     if "previous" in arms:
-        ref = opts.previous_ref or latest_tag()
-        bundles["previous"] = build_bundle(export_ref(ref, scratch / "previous-src"), scratch / "previous")
+        bundles["previous"] = build_bundle(export_ref(previous_ref, scratch / "previous-src"), scratch / "previous")
     # Resuming with a changed plugin would mix two versions in one result.
     plugin = {arm: hashlib.sha256(json.dumps(snapshot(b), sort_keys=True).encode()).hexdigest()[:16] for arm, b in bundles.items()}
     models = {c: opts.models.get(c, CLIENTS[c].default_model) for c in clients}
@@ -227,7 +227,7 @@ def main():
             "skipped": skipped([c for c in data["evals"] if c["id"] in all_cases], all_clients),
             "commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "dirty": bool(subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True).stdout.strip()),
-            "previous_ref": opts.previous_ref or (latest_tag() if "previous" in arms else None),
+            "previous_ref": previous_ref,
             "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     (opts.out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
