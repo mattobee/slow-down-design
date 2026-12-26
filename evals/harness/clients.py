@@ -228,7 +228,7 @@ class Copilot(Client):
 
 class Codex(Client):
     name = "codex"
-    default_model = "gpt-6.2-sol"  # pinned to the model Pi and Copilot use: Codex's default changes, and its event stream does not name the model
+    default_model = "gpt-6.3-astra"  # pinned to Codex's default in 0.177.4 so rounds can be compared: the default changes, and the event stream does not name the model
 
     def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-c", 'approval_policy="never"']
