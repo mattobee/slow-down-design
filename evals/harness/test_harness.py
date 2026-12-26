@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -166,6 +167,35 @@ class TimeoutTest(unittest.TestCase):
                         time.sleep(0.02)
                     with self.assertRaises(ProcessLookupError):
                         os.kill(int(pid), 0)
+
+
+class InterruptTest(unittest.TestCase):
+    def test_output_printed_while_shutting_down_is_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            ready = Path(d) / "ready"
+            cmd = [sys.executable, "-c", "import signal, sys, time; "
+                   "signal.signal(signal.SIGINT, lambda *a: (print('{\"last\": 1}'), sys.exit(0))); "
+                   "print('{}', flush=True); open(sys.argv[1], 'w').close(); time.sleep(30)", str(ready)]
+            client = SimpleNamespace(default_model="m", command=lambda *a: cmd,
+                                     parse=lambda *a: {"error": None, "usage": {}})
+            stopping = threading.Event()
+
+            def stop_when_ready():
+                for _ in range(500):
+                    if ready.exists():
+                        break
+                    time.sleep(0.02)
+                stopping.set()
+
+            with mock.patch.dict(run.CLIENTS, {"fake": client}):
+                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                stopper = threading.Thread(target=stop_when_ready)
+                # Started by the client's environment call, which comes after run_one's early stopping check.
+                client.environment = lambda *a: stopper.start() or dict(os.environ)
+                record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {}, stopping)
+                stopper.join()
+            self.assertEqual(record["error"], "exit interrupted")
+            self.assertEqual((Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split("\n"), ["{}", '{"last": 1}', ""])
 
 
 class SubagentToolsTest(unittest.TestCase):

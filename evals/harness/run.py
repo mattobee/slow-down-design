@@ -140,16 +140,19 @@ def run_one(job, opts, bundles, data, stopping=threading.Event()):
                         interrupted = stopping.is_set()
                         if not interrupted and time.monotonic() < deadline:
                             continue
+                        captured = ex.stdout
                         if interrupted:  # Ctrl-C as before: let the client stop what it started, then kill what is left
                             with suppress(ProcessLookupError, PermissionError):
                                 os.killpg(proc.pid, signal.SIGINT)
-                            with suppress(subprocess.TimeoutExpired):
-                                proc.communicate(timeout=5)
+                            try:  # keep what it prints while shutting down
+                                captured = proc.communicate(timeout=5)[0]
+                            except subprocess.TimeoutExpired as later:
+                                captured = later.stdout or captured
                         # macOS raises PermissionError when only the exited client is left in the group.
                         with suppress(ProcessLookupError, PermissionError):
                             os.killpg(proc.pid, signal.SIGKILL)
                         # Don't wait for EOF: a descendant may have left the group.
-                        stdout = (ex.stdout or b"").decode(errors="replace")
+                        stdout = captured if isinstance(captured, str) else (captured or b"").decode(errors="replace")
                         code = "interrupted" if interrupted else "timeout"
                         break
             out.write(stdout)
