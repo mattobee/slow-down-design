@@ -16,13 +16,15 @@ def scalar(value):
     else:
         if not value or value[0] in "#|>&*!{[":
             raise ValueError
-        return re.split(r"\s+#", value, maxsplit=1)[0].rstrip()
-    if not re.fullmatch(r"(?:\s+#.*|\s*)", value[end:]):
+        return re.split(r"[ \t]+#", value, maxsplit=1)[0].rstrip(" \t")
+    if not re.fullmatch(r"(?:[ \t]+#.*|[ \t]*)", value[end:]):
         raise ValueError
     return decoded
 
 
 assert scalar('"a \\"b\\"" # c') == 'a "b"' and scalar("'it''s'") == "it's" and scalar("a#b # c") == "a#b"
+# YAML keeps other Unicode whitespace, such as a no-break space, as part of the value.
+assert scalar("a\xa0#b\xa0") == "a\xa0#b\xa0"
 
 failed = False
 for path in sorted(Path("skills").glob("*/SKILL.md")):
@@ -37,7 +39,7 @@ for path in sorted(Path("skills").glob("*/SKILL.md")):
         matches = re.findall(rf"(?m)^{key}:[ \t]*(.*)((?:\n(?:[ \t].*)?)*)", header)
         try:
             (value, continuation), = matches
-            if any(line.strip()[:1] not in ("", "#") for line in continuation.split("\n")):
+            if any(line.strip(" \t")[:1] not in ("", "#") for line in continuation.split("\n")):
                 raise ValueError
             value = scalar(value)
         except ValueError:
