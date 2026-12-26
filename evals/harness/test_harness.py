@@ -358,6 +358,32 @@ class CheckTest(unittest.TestCase):
         self.assertIn("+format=json", text)
 
 
+class JudgeReplyTest(unittest.TestCase):
+    def test_string_ids_and_absent_verdicts(self):
+        for first_id in (1, 1.0, "1", " 1 "):
+            with self.subTest(first_id=first_id), mock.patch.multiple(
+                grade, blind_transcript=mock.DEFAULT, changed_files_text=mock.DEFAULT,
+                fixture_files=mock.DEFAULT, call_judge=mock.DEFAULT,
+            ) as stubs:
+                stubs["call_judge"].return_value = {"results": [
+                    {"id": first_id, "verdict": "pass", "evidence": "matched"},
+                    {"id": "2", "verdict": None}, {"id": "3"}, {"id": 4, "verdict": ""}, {"id": 5, "verdict": "  "},
+                ]}
+                self.assertEqual(grade.judge_verdicts(
+                    {"prompt": "test"}, {}, None, list(enumerate("abcde")), "judge", None, "skill",
+                ), [("PASS", "matched")] + [("UNKNOWN", "")] * 4)
+
+    def test_invalid_results_are_retried_and_not_cached(self):
+        for reply in ({}, {"results": []}, {"results": {"id": 1}}, {"results": None}):
+            with self.subTest(reply=reply), tempfile.TemporaryDirectory() as directory:
+                cache = Path(directory)
+                with mock.patch.object(grade, "ask_judge", return_value=(json.dumps(reply), None)) as ask:
+                    with self.assertRaisesRegex(RuntimeError, "unreadable judge reply"):
+                        grade.call_judge("test", "judge", cache)
+                    self.assertEqual(ask.call_count, 2)
+                self.assertEqual(list(cache.iterdir()), [])
+
+
 class RunTest(unittest.TestCase):
     def test_snapshot_skips_folders_not_saved(self):
         with tempfile.TemporaryDirectory() as d:
