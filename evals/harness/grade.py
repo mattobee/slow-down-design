@@ -277,13 +277,16 @@ def call_judge(prompt, model, cache_dir):
         match = re.search(r"\{.*\}", content, re.S)
         try:
             result = json.loads(match.group(0))
+            results = result.get("results")
+            if not isinstance(results, list) or not results:
+                raise ValueError("results must be a non-empty list")
             result["judge_model"] = model
             cache_dir.mkdir(parents=True, exist_ok=True)
             partial = cached.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")  # other workers may read this key
             partial.write_text(json.dumps(result, indent=2) + "\n")
             os.replace(partial, cached)
             return result
-        except (AttributeError, json.JSONDecodeError) as ex:
+        except (AttributeError, ValueError) as ex:
             last = f"judge failed: {error}" if error and not content else f"unreadable judge reply: {content[:200]!r} ({ex})"
     raise RuntimeError(last)
 
@@ -294,11 +297,12 @@ def judge_verdicts(case, record, outputs, judged, model, cache_dir, skill):
         return []
     prompt = JUDGE_PROMPT.format(prompt=case["prompt"], transcript=blind_transcript(record), files=changed_files_text(record, outputs, fixture_files(skill, case)),
                                  assertions="\n".join(f"{n}. {a}" for n, (_, a) in enumerate(judged, 1)))
-    answer = {r["id"]: r for r in call_judge(prompt, model, cache_dir).get("results", [])}
+    answer = {str(r["id"]): r for r in call_judge(prompt, model, cache_dir).get("results", [])}
     out = []
     for n in range(1, len(judged) + 1):
-        r = answer.get(n, {"verdict": "UNKNOWN", "evidence": "judge gave no verdict"})
-        out.append((r.get("verdict", "UNKNOWN").upper(), r.get("evidence", "")))
+        r = answer.get(str(n), {"evidence": "judge gave no verdict"})
+        verdict = r.get("verdict")
+        out.append((verdict.upper() if isinstance(verdict, str) else "UNKNOWN", r.get("evidence", "")))
     return out
 
 
