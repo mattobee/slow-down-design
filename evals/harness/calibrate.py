@@ -7,7 +7,7 @@
       (what the labeller sees: no client, arm, model or judge verdict) and DIR/key.json (which
       run and verdict each item stands for; keep it out of the labelling page).
 
-  calibrate.py second DIR --model claude-opus-5.5 --model-for claude=gpt-6.2-sol [--audit 15] [-j 4]
+  calibrate.py second DIR --model gemini-4-hydrogen-high [--audit 15] [-j 4]
       A second judge, from another model family, grades the same runs. --model-for picks a
       different one for a client's runs, so no judge grades its own family's work. Writes DIR/review.json:
       the statements where the two judges disagree, plus --audit random ones where they agree,
@@ -124,6 +124,10 @@ def second(opts):
     key = json.loads((opts.out / "key.json").read_text())
     items = {i["id"]: i for i in json.loads((opts.out / "items.json").read_text())}
     overrides = dict(m.split("=", 1) for m in opts.model_for)
+
+    for k in key.values():
+        if overrides.get(k["client"], opts.model) == k["judge"]:
+            raise SystemExit(f"Choose a different second judge for {k['client']}: {k['judge']} was the first judge.")
 
     def grade_item(item_id):
         k = key[item_id]
