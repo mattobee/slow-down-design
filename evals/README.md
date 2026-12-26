@@ -40,7 +40,7 @@ Each run starts in a new folder outside any git repository, with only the case's
 
 Codex is the least isolated: its shell can still read files elsewhere on the computer.
 
-Codex gives its model the names of skills without their descriptions (its `omit_skill_descriptions` feature is on by default). So how often Codex loads a skill depends on the skill's name, and a change to a description does not show up in Codex runs.
+As of version 0.177.4, Codex gives its model the names of skills without their descriptions (its `omit_skill_descriptions` feature is on by default). So how often Codex loads a skill depends on the skill's name, and a change to a description does not show up in Codex runs.
 
 ### Subagents
 
