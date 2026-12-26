@@ -116,11 +116,15 @@ def check_before_first_write(a, record, outputs, skill):
 SHELL_FILE_WRITE = re.compile(r"(^|[^>&\d])\d?>>?\s*(?!/dev/null|&)[^\s>&]|\btee\b|\bsed\s+-i|apply_patch|\b(mv|cp|rm|touch|mkdir)\b")
 
 
+def plain_write(s):
+    """A step that plainly writes a file. A shell step counts only when its command clearly does, since the
+    shell write guess also matches any interpreter and 2>/dev/null."""
+    return s["type"] == "tool" and s["kind"] == "write" and (s["name"] != "shell" or bool(SHELL_FILE_WRITE.search(str(s.get("detail") or ""))))
+
+
 def check_no_writes(a, record, outputs, skill):
-    # a file written then deleted leaves no changed_files, so write steps count too; a shell step counts only
-    # when it plainly writes a file, since the shell write guess also matches any interpreter and 2>/dev/null
-    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"] if s["type"] == "tool" and s["kind"] == "write"
-                                        and (s["name"] != "shell" or SHELL_FILE_WRITE.search(str(s.get("detail") or "")))]
+    # a file written then deleted leaves no changed_files, so write steps count too
+    wrote = record["changed_files"] or [s.get("path") or s["name"] for s in record["steps"] if plain_write(s)]
     return not wrote, ", ".join(wrote) or "no files changed"
 
 
@@ -343,12 +347,14 @@ def main():
     opts = ap.parse_args()
     model_for = {**({} if opts.judge_model else JUDGE_FOR), **dict(m.split("=", 1) for m in opts.model_for)}
     opts.judge_model = opts.judge_model or JUDGE_MODEL
+    meta = json.loads((opts.iteration / "run_meta.json").read_text())
+    if meta.get("load_check"):
+        raise SystemExit("this round is a load check: its runs were stopped early, so there is nothing to grade")
     records = sorted(opts.iteration.glob("eval-*/*/*/run-*/record.json"))
     judges = {r: model_for.get(r.parts[-4], opts.judge_model) for r in records}
     missing = sorted({judge_cli(m) for m in judges.values() if not shutil.which(judge_cli(m))})
     if missing:
         raise SystemExit(f"not on PATH: {', '.join(missing)} (run from a login shell, for example zsh -lc '...')")
-    meta = json.loads((opts.iteration / "run_meta.json").read_text())
     skill = meta["skill"]
     cases = {c["id"]: c for c in json.loads((REPO / "evals" / skill / "evals.json").read_text())["evals"]}
     print(f"grading {len(records)} runs with {', '.join(sorted(set(judges.values())))}", flush=True)

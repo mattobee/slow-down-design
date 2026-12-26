@@ -158,7 +158,7 @@ class TimeoutTest(unittest.TestCase):
             with self.subTest(error=error, killed=killed), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}), \
                     mock.patch.object(run, "TIMEOUT", 2):
                 start = time.monotonic()
-                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                opts = SimpleNamespace(out=Path(d), skill="s", models={}, load_check=False)
                 record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {})
                 self.assertLess(time.monotonic() - start, 4.5)
                 self.assertEqual(record["error"], error)
@@ -191,7 +191,7 @@ class InterruptTest(unittest.TestCase):
                 stopping.set()
 
             with mock.patch.dict(run.CLIENTS, {"fake": client}):
-                opts = SimpleNamespace(out=Path(d), skill="s", models={})
+                opts = SimpleNamespace(out=Path(d), skill="s", models={}, load_check=False)
                 stopper = threading.Thread(target=stop_when_ready)
                 # Started by the client's environment call, which comes after run_one's early stopping check.
                 client.environment = lambda *a: stopper.start() or dict(os.environ)
@@ -199,6 +199,55 @@ class InterruptTest(unittest.TestCase):
                 stopper.join()
             self.assertEqual(record["error"], "exit interrupted")
             self.assertEqual((Path(d) / "eval-1/fake/none/run-1/transcript.jsonl").read_text().split("\n"), ["{}", '{"last": 1}', ""])
+
+
+class LoadCheckTest(unittest.TestCase):
+    def test_a_run_stops_at_the_skill_load_or_the_first_file_change(self):
+        step = {"load": {"type": "tool", "kind": "skill", "name": "Skill", "path": None, "detail": "s"},
+                "edit": {"type": "tool", "kind": "write", "name": "Edit", "path": "a.txt", "detail": None}}
+        say = lambda *events: "print(" + repr("\n".join(json.dumps({e: 1}) for e in events)) + ", flush=True)"
+        script_writes = "open('a.txt', 'w').close(); " + say("other")  # a file change that no step shows
+        for does, state in ((say("load"), "loaded"), (script_writes, "wrote"), (say("edit", "load"), "wrote"), (say("load", "edit"), "loaded"),
+                            (say("other"), None)):
+            cmd = [sys.executable, "-c", f"import time; {does}; time.sleep({30 if state else 0})"]
+            client = SimpleNamespace(default_model="m", command=lambda *a: cmd, environment=lambda *a: dict(os.environ),
+                                     parse=lambda lines, cwd: {"error": "no result event", "usage": {},
+                                                               "steps": [step[k] for l in lines for k in json.loads(l) if k in step]})
+            with self.subTest(does=does), tempfile.TemporaryDirectory() as d, mock.patch.dict(run.CLIENTS, {"fake": client}):
+                start = time.monotonic()
+                opts = SimpleNamespace(out=Path(d), skill="s", models={}, load_check=True)
+                record = run.run_one(({"id": 1, "prompt": "p"}, "fake", "none", 1), opts, {}, {})
+                self.assertLess(time.monotonic() - start, 5)
+                self.assertEqual(record["load_check"], state)
+                self.assertEqual(record["error"], None if state else "no result event")  # only a run cut short is forgiven its missing result
+
+    MAIN = ["run.py", "critique-design", "--clients", "pi", "--cases", "1", "--arms", "none", "--iteration", "1", "--workspace"]
+
+    def test_a_round_is_a_load_check_or_a_full_one_not_both(self):
+        for first, second in ((["--load-check"], []), ([], ["--load-check"])):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), \
+                    mock.patch.object(run, "run_one", lambda *a: None), mock.patch("builtins.print"):
+                with mock.patch("sys.argv", self.MAIN + [d] + first):
+                    run.main()
+                with mock.patch("sys.argv", self.MAIN + [d] + second), self.assertRaisesRegex(SystemExit, "load-check"):
+                    run.main()
+
+    def test_a_resumed_load_check_counts_the_runs_already_done(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("shutil.which", lambda name: name), mock.patch.object(run, "run_one", lambda *a: None), \
+                mock.patch("builtins.print") as printed:
+            for n, state, error in ((1, "loaded", None), (2, "wrote", None), (3, None, "exit 1")):
+                path = Path(d) / "critique-design" / "iteration-1" / "eval-1" / "pi" / "none" / f"run-{n}" / "record.json"
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps({"client": "pi", "arm": "none", "load_check": state, "error": error}))
+            with mock.patch("sys.argv", self.MAIN + [d, "--runs", "3", "--load-check"]):
+                run.main()
+        self.assertEqual(printed.call_args.args[0], "pi none: loaded the skill in 1 of 2 runs")
+
+    def test_a_load_check_round_is_not_graded(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "run_meta.json").write_text(json.dumps({"skill": "critique-design", "load_check": True}))
+            with mock.patch("sys.argv", ["grade.py", d]), self.assertRaisesRegex(SystemExit, "load check"):
+                grade.main()
 
 
 class SubagentToolsTest(unittest.TestCase):
