@@ -228,7 +228,7 @@ class Copilot(Client):
 
 class Codex(Client):
     name = "codex"
-    default_model = "default"  # Codex's own default; its event stream does not name the model
+    default_model = "gpt-6.3-astra"  # pinned so rounds can be compared: Codex's default changes, and its event stream does not name the model
 
     def command(self, prompt, model, bundle, skills, subagents=False):
         cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "--sandbox", "workspace-write", "-c", 'approval_policy="never"']
