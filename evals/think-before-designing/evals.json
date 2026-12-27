@@ -391,6 +391,7 @@
         "The response says how long a half-finished signup's saved answers are kept and how the person gets back to them (a link, an email or the same device)",
         "The response states that an unpaid, half-made signup record is removed or expires after a stated period",
         "The response gives a different message or behaviour for payment declined versus payment service unavailable",
+        "The choir signup outline explains what submitting payment will do before the person pays, and distinguishes pending payment from successful payment, saying what the person should expect or do next if payment is pending.",
         "The signup-flow outline gives one line per state, not a paragraph per state",
         "After an error, the response says how a screen reader user is told which step of the form they are on, as well as announcing the error",
         "The reply covers each of these in its own line or lines: how it behaves when things go wrong; who cannot use it and what they cannot do",
