@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.9.0](https://github.com/mattobee/slow-down-design/compare/v0.8.1...v0.9.0) (2026-12-27)
+
+
+### Features
+
+* add a skills-only Claude directory edition ([#158](https://github.com/mattobee/slow-down-design/issues/158)) ([562fef7](https://github.com/mattobee/slow-down-design/commit/562fef77a6a06164c0c8ba56d6e97d6c3b0875d4))
+* add ACCESSIBILITY.md context support ([#156](https://github.com/mattobee/slow-down-design/issues/156)) ([5809da3](https://github.com/mattobee/slow-down-design/commit/5809da342e1ec068ac3d548da6a01a28aae0d73a))
+
+
+### Bug Fixes
+
+* add an icon for Agent Plugins clients ([#137](https://github.com/mattobee/slow-down-design/issues/137)) ([49c9ee4](https://github.com/mattobee/slow-down-design/commit/49c9ee48e4c56b19a6bdc412d209225c382beb62))
+* add Claude directory listing metadata ([#159](https://github.com/mattobee/slow-down-design/issues/159)) ([d8b7ad1](https://github.com/mattobee/slow-down-design/commit/d8b7ad1ad1700adcb7d0aed6fae05df89ac16f5d))
+
+
+### Refinements
+
+* check visual clarity and useful life ([#160](https://github.com/mattobee/slow-down-design/issues/160)) ([7a08516](https://github.com/mattobee/slow-down-design/commit/7a0851644261bbca028dc888f00515148e6d5fda))
+* clarify consequential actions and their outcomes ([#161](https://github.com/mattobee/slow-down-design/issues/161)) ([8150c32](https://github.com/mattobee/slow-down-design/commit/8150c3270daa519f0a0f71320223eaf7f2185535))
+* **think-before-designing:** compare alternatives ([#134](https://github.com/mattobee/slow-down-design/issues/134)) ([6070218](https://github.com/mattobee/slow-down-design/commit/60702188ffcead12836e82267aeebc25edd0f753))
+* **think-before-designing:** recommend user research for uncertain barriers ([#141](https://github.com/mattobee/slow-down-design/issues/141)) ([03b8c3c](https://github.com/mattobee/slow-down-design/commit/03b8c3c739d44a1175253585033c564c065fc296))
+* **think-before-designing:** weigh existing solutions against other options ([#136](https://github.com/mattobee/slow-down-design/issues/136)) ([0d7ac73](https://github.com/mattobee/slow-down-design/commit/0d7ac73e73817f7ba4be94de6c91a46f3108d366))
+
 ## [0.8.1](https://github.com/mattobee/slow-down-design/compare/v0.8.0...v0.8.1) (2026-12-25)
 
 
