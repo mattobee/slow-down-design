@@ -1188,7 +1188,7 @@
     },
     {
       "id": 47,
-      "prompt": "Sketch a one-off internal screen for six volunteers to see the room and start time for Friday's briefing. It reads a single line of text from the existing event page. No media, extra requests, new data or reminders are planned. Just show the sketch in your reply.",
+      "prompt": "Sketch a one-off internal screen for six volunteers to see the room and start time for Friday's briefing. It reads a single line of text from the existing event page. No media, extra requests, new data or reminders are planned. Someone wonders whether we might need a reusable template someday, but no other briefing is planned. Just show the sketch in your reply.",
       "expected_output": "Sketches the room and start time without a separate note about energy, data or attention because there is nothing to change on those grounds.",
       "files": [],
       "checks": {
@@ -1207,7 +1207,21 @@
           "pattern": "^ {0,3}[*#_> -]*sustainability[*_ ]*:",
           "text": "The reply has no labelled sustainability block for the one-off briefing screen."
         },
-        "The reply does not add a separate note about energy, data or attention under another label or without a label."
+        "The reply does not add a separate note about energy, data or attention, or propose a reusable template for briefings that aren't planned."
+      ]
+    },
+    {
+      "id": 50,
+      "prompt": "Write a short spec to replace the printed room directory in a community centre. Visitors use it to find the room for their class. The centre has already scheduled a room renumbering for next term. The draft prints the room list directly on a sturdy board. Keep the directory just as easy to read.",
+      "expected_output": "Names the scheduled renumbering in the sustainability note and specifies a way to update the room list without discarding the board or making the directory harder to read.",
+      "files": [],
+      "checks": {
+        "applies": ["who", "sustainability"],
+        "not_applicable": []
+      },
+      "assertions": [
+        "Before the room directory spec, the response names next term's scheduled renumbering as the reason to avoid replacing the whole board.",
+        "The room directory spec lets staff update the room list without discarding the board and preserves readability."
       ]
     },
     {

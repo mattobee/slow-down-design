@@ -5,6 +5,7 @@ Avoid using more energy, computing, data or attention than the design needs. Sma
 - **What work does this make devices or servers do?** Look at what loads, runs in the background or repeats. Let people load useful but nonessential heavy media when they want it. A lower-data option can help people on older devices or unreliable connections, if it meets the same need.
 - **What data does this collect, and what does it need to keep?** Ask if you need a form at all, what you need to collect automatically and how long you need to keep it. Collect and keep only what the task needs.
 - **What does this ask people to do or pay attention to?** Look for repeated searching, re-entering information or starting over, and alerts or distractions that don't help people finish. Remove the causes of repeated effort, not the useful steps.
+- **What predictable change would make people replace this or do the same work again and again?** Name the change and prefer a way to update or reuse what they already have without starting over. Don't add flexibility for needs you have no reason to expect.
 
 Use these questions only where they apply. Don't write an answer to each one.
 
