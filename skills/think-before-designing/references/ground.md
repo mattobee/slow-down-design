@@ -7,6 +7,8 @@ Search by likely names and synonyms, then by what it does, then in nearby files.
 
 If the [Compare alternatives](alternatives.md) angle also applies, use these findings to inform the comparison rather than choosing the first match. Otherwise, take the first match that does the job.
 
+Reuse and gaps:
+
 - When proceeding with reuse, use or extend what you found in place if you can.
 - If you cannot change what you're reusing, use it through whatever it offers (an import, a library component, an API, a setting). Say so and stop only if what the request needs cannot be reached that way.
 - Do not reuse a near match with different validation, error handling, accessibility or security. It is not the same thing.
