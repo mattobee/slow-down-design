@@ -1,0 +1,10 @@
+{
+  "name": "slow-design-directory",
+  "displayName": "Slow Down Design (Skills Only)",
+  "version": "0.8.1",
+  "description": "Three design skills to think before building, critique a design, and see what the agent decided. No wait mode.",
+  "author": {
+    "name": "Matt Obee"
+  },
+  "icon": "./.claude-plugin/icon.png"
+}

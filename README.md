@@ -98,6 +98,14 @@ npx skills add mattobee/slow-down-design
 
 Use `--agent` to pick an agent, and `--global` to install for your user instead of the current project.
 
+## Claude directory edition
+
+For a [Claude directory submission](https://claude.com/docs/plugins/submit.md), use repository `mattobee/slow-down-design`, branch `main` and plugin path `claude-directory` once the folder is on that branch. Don't submit the repository root for this edition. Local validation doesn't check whether the portal will accept it.
+
+The [directory edition](claude-directory/README.md) contains only the three skills. It doesn't add `/slow-design wait` or block edits. Use the full Claude Code install above if you need wait mode. Pick one edition so Claude doesn't see two copies of the same skills.
+
+See [how to sync and verify the submission folder](AGENTS.md#maintaining-the-claude-directory-edition).
+
 ## Making the agent wait
 
 Run `/slow-design wait` to make the agent wait for you every time it designs something new. It uses [think-before-designing](skills/think-before-designing), shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If no one can answer, the skill tells it to carry on where it can without making unresolved choices that could cause serious harm that's hard to undo.

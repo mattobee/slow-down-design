@@ -64,6 +64,19 @@ The version follows [Semantic Versioning](https://semver.org) and is set by the 
 
 [release-please](https://github.com/googleapis/release-please) keeps a release pull request open with the next version, the changelog and the version in every manifest. Merging it tags the release and publishes it on GitHub.
 
+## Maintaining the Claude directory edition
+
+Edit the canonical files in `skills/` first. Mirror changes to the three skill folders in `claude-directory/skills/` in the same commit, including new, renamed and deleted references. Copy changes to `assets/icon.png` and `LICENSE` to `claude-directory/.claude-plugin/icon.png` and `claude-directory/LICENSE`.
+
+The directory edition has its own name and description so people can distinguish it from the full plugin. The existing release process updates its manifest version alongside the full plugin's.
+
+Stage the copies, then run these from the repository root. The first should exit without output. The second requires Claude Code 2.1.305 or later and should report three skills and no other components. Neither installs the plugin or tests portal acceptance.
+
+```sh
+python3 scripts/check-claude-directory.py
+claude plugin validate ./claude-directory --profile directory --strict
+```
+
 ## Checks
 
 Run these before committing. CI runs the same checks on every pull request (`.github/workflows/checks.yml`). Each prints nothing but `plugin.json valid` and a single version line when everything is fine:
@@ -86,6 +99,9 @@ python3 -m unittest discover evals/harness >/dev/null 2>&1 || echo "eval harness
 
 # Every skill's frontmatter name matches its directory and its description fits in 1024 characters
 python3 scripts/check-skill-frontmatter.py
+
+# The Claude directory edition contains only the expected files and matches the canonical copies
+python3 scripts/check-claude-directory.py
 
 # Every skill is linked from the README
 find skills -mindepth 1 -maxdepth 1 -type d 2>/dev/null | while read -r d; do grep -q "($d" README.md || echo "missing from README: $d"; done
