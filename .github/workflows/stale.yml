@@ -1,0 +1,27 @@
+name: Label stale issues and pull requests
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-stale: 30
+          days-before-issue-close: -1
+          days-before-pr-close: -1
+          # Create the repository label before enabling this workflow.
+          stale-issue-label: stale
+          stale-pr-label: stale
+          stale-issue-message: ''
+          stale-pr-message: ''
+          remove-stale-when-updated: true
+          # Allow a full scan at current volume without relying on cache permissions.
+          operations-per-run: 100
