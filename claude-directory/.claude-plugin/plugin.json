@@ -1,0 +1,10 @@
+{
+  "name": "slow-design-directory",
+  "displayName": "Slow Design",
+  "version": "0.8.1",
+  "description": "Agent skills for more thoughtful design. Question the idea before building, critique the result, and check what the agent decided.",
+  "author": {
+    "name": "Matt Obee"
+  },
+  "icon": "./.claude-plugin/icon.png"
+}
