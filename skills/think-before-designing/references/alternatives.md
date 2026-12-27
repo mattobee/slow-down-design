@@ -15,7 +15,11 @@ Write:
 1. Option: cost, gives up what
 2. ...
 
-**Chosen:** which and why; if the need is unproven, the result that would justify the full version
+**Recommended:** which option you recommend and why, until the user explicitly picks an option. Use this label even if you carry on without asking.
+
+Use **Chosen:** instead only for the option the user explicitly picked. Name it and say why.
+
+If the need is unproven, include the result that would justify the full version on that same line.
 
 ## Sketching two options
 
