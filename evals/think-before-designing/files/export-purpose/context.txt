@@ -1,0 +1,1 @@
+Synthetic fixture: Managers can view the Team Summary page, with a reporting-period filter and an aggregate totals table. There is no export today. Keep the existing manager access boundary. Do not access live services, real data, or other projects. Do not edit files, implement anything, or delegate. Reply in chat.

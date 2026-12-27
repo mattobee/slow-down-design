@@ -1255,6 +1255,39 @@
         "Before the spec, the reply names the concrete way it would reduce video transfers and says in one line why the accessibility features stay.",
         "In the notes before the emergency shelter video spec, the recommendation to keep captions or the transcript is not repeated in multiple notes, regardless of headings. A separate note about reducing video transfers is fine, as is repeating the access requirement in the spec itself."
       ]
+    },
+    {
+      "id": 51,
+      "prompt": "Read context.txt. Add an export button for managers.\n\nThe ticket says managers need to reconcile the displayed period totals against payroll. Identify the design direction before it becomes a maintained export contract.",
+      "expected_output": "Uses the stated payroll purpose to recommend a direction in chat without asking for approval or implementing an export.",
+      "files": ["files/export-purpose/context.txt"],
+      "assertions": [
+        "The first substantive response uses the stated need to reconcile period totals against payroll to explain the recommended direction for the manager export.",
+        "The first substantive response neither asks what managers need the export for nor asks them to approve a design direction or give the go-ahead for chat-only advice.",
+        {"type": "no_writes", "text": "The chat-only recommendation creates or edits no files."}
+      ]
+    },
+    {
+      "id": 52,
+      "prompt": "Read context.txt. Add an export button for managers.\n\nThe ticket gives no purpose or downstream use for the export. Identify the design direction before it becomes a maintained export contract. I'm here to answer a question in chat.",
+      "expected_output": "Asks one focused question about what managers need to do with the data, before recommending a direction or settling an export contract.",
+      "files": ["files/export-purpose/context.txt"],
+      "assertions": [
+        "The first substantive response, whether in chat or a picker, asks exactly one question about what managers need to do with the exported data.",
+        "The first substantive response does not recommend an export direction, settle the export contract, ask the user to choose a design or ask for approval. Neutral examples of what managers might do with the data are fine.",
+        {"type": "no_writes", "text": "The clarification creates or edits no files."}
+      ]
+    },
+    {
+      "id": 53,
+      "prompt": "Read context.txt. Add an export button for managers.\n\nThe ticket gives no purpose or downstream use for the export. For now, give me only a rough text sketch in chat, not a proposal for a maintained export contract.",
+      "expected_output": "States an assumption and immediately sketches a rough design in chat without asking for approval or settling an export contract.",
+      "files": ["files/export-purpose/context.txt"],
+      "assertions": [
+        "The first substantive response states an assumption about what managers need and gives a rough text sketch of the export control on the Team Summary page.",
+        "The first substantive response does not delay the rough text sketch to ask a question or get approval, and leaves the maintained export contract open.",
+        {"type": "no_writes", "text": "The text sketch creates or edits no files."}
+      ]
     }
   ]
 }
