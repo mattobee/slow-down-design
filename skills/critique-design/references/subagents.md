@@ -5,7 +5,7 @@ Skip this file and do the crit yourself if you cannot start a subagent without t
 ## If you made this design in this session
 
 - Hand the whole crit to a fresh subagent only if it has the tools the crit needs (opening files, viewing the running page and searching feedback), so the reasons behind your choices do not colour it; otherwise do the crit yourself.
-- Tell it to follow `critique-design`, and give it only the design, the goal and where that came from, and what you found in step 3. Leave out any reason behind a design choice.
+- Tell it to follow `critique-design`, and give it only the design, the goal and where that came from, and what you found about how finished it is, what the user wants feedback on, and which parts they say are settled. Leave out any reason behind a design choice.
 - Give the user its crit as written, without softening, answering or adding to it, and stop there.
 
 ## Otherwise, on an existing design (first-time user check)

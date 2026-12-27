@@ -1,4 +1,4 @@
-# Harm: ask how it could be misused
+# Ask how it could be misused
 
 - Name the most likely way someone could use this against another person, or what it exposes to people who should not see it. For account changes, think of a shared device, a stolen session, or someone else at the keyboard.
 - Add one guard: a permission check, a private default, a rate limit, a confirmation, or not collecting the data at all.
