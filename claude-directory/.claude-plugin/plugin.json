@@ -6,5 +6,17 @@
   "author": {
     "name": "Matt Obee"
   },
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "design",
+    "ux",
+    "accessibility",
+    "design critique",
+    "agent skills",
+    "sustainability",
+    "inclusive design"
+  ],
+  "supportUrl": "https://github.com/mattobee/slow-down-design/issues",
+  "repository": "https://github.com/mattobee/slow-down-design",
+  "homepage": "https://slowdown.design"
 }
