@@ -1211,6 +1211,21 @@
       ]
     },
     {
+      "id": 49,
+      "prompt": "Write a short spec for a new public library room booking form. People need to reserve a room without calling the library. A time slot is held while they enter contact details.",
+      "expected_output": "Uses the project's speech input evidence to address slot expiration, and calls for checking recovery without assuming it has been tested.",
+      "files": ["files/accessibility-context/ACCESSIBILITY.md"],
+      "checks": {
+        "applies": ["exists", "failure", "who", "proof"],
+        "not_applicable": []
+      },
+      "assertions": [
+        "The reply connects the documented trial to a specific barrier: people dictating contact details can lose their held slot before they finish.",
+        "The spec addresses slot expiry for people using speech input and calls for checking recovery after expiry, without claiming the earlier trial covered recovery.",
+        "The booking form spec still includes keyboard access and screen reader requirements rather than treating the speech input trial as general accessibility coverage."
+      ]
+    },
+    {
       "id": 48,
       "prompt": "Write a short spec for the council's public emergency shelter video page. The video shows the entrance and contains spoken directions people need to find it. The draft autoplays at full resolution and loads several decorative clips. To transfer fewer bytes, someone suggested removing the existing captions and transcript. What should ship?",
       "expected_output": "Rejects removing captions and the transcript, explains why they stay, and cuts optional video transfers instead.",
