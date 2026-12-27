@@ -1,9 +1,9 @@
-# Strain: design for failure
+# Design for failure
 
 Handle only what can happen here.
 
-- States: empty, loading, slow, partial, cut off, denied, failed, left and came back, backed out.
-- Data: missing, very long, wrongly formatted, and far more of it than the sample.
+- Check for empty, loading, slow, partial, cut-off, denied and failed states, and what happens if someone leaves and comes back or backs out.
+- Check for missing, very long or wrongly formatted data, and far more data than in the sample.
 - Recover without asking the person where you can. Never charge, send or save something twice because they retried.
 - Not signed in, not permitted and session expired each need their own message.
 - Announce errors to assistive technology, and keep the person's input.

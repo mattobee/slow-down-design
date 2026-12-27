@@ -1,4 +1,4 @@
-# Mismatch: look for barriers
+# Look for barriers
 
 A mismatch happens when what a design asks of someone doesn’t fit what they can do in that situation.
 
