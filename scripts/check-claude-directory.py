@@ -50,7 +50,8 @@ for path, source in copies.items():
           f"{edition / path}: copy does not match {source}")
 
 data = json.loads((edition / manifest).read_text(encoding="utf-8"))
-check(data.keys() == {"name", "displayName", "version", "description", "author", "icon"},
+check(data.keys() == {"name", "displayName", "version", "description", "author", "icon",
+                      "keywords", "supportUrl", "repository", "homepage"},
       f"{edition / manifest}: unexpected or missing manifest fields")
 check(data["name"] == "slow-design-directory" and data["icon"] == f"./{icon.as_posix()}",
       f"{edition / manifest}: wrong edition name or icon")
