@@ -38,3 +38,23 @@ jobs:
           package-manager-cache: false
       - run: npm test
       - run: npm publish --access public
+
+  website:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Trigger Netlify build
+        env:
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK_URL" ]; then
+            echo '::error::NETLIFY_BUILD_HOOK_URL is not configured.'
+            exit 1
+          fi
+          if ! status=$(curl --disable --silent --output /dev/null --write-out '%{http_code}' \
+            --max-time 30 --request POST --globoff -- "$NETLIFY_BUILD_HOOK_URL") || [[ "$status" != 2?? ]]; then
+            echo '::error::Netlify build hook request failed.'
+            exit 1
+          fi
