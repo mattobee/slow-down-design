@@ -2,20 +2,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const script = (name) => fileURLToPath(new URL(name, import.meta.url));
 
-function setUp(t, name = "slow design-") {
+function setUp(t, name = "slow design-", extraEnv = {}, promptCommand) {
   const config = mkdtempSync(join(tmpdir(), name));
   t.after(() => rmSync(config, { recursive: true, force: true }));
-  const env = { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "plugins/data/slow-design-slow-down-design") };
+  const env = { PATH: process.env.PATH, HOME: config, CLAUDE_CONFIG_DIR: config, CLAUDE_PLUGIN_DATA: join(config, "plugins/data/slow-design-slow-down-design"), ...extraEnv };
   const run = (name, input) => execFileSync("sh", [script(name)], { env, input, encoding: "utf8" });
   return {
-    prompt: (text, session = "a-1") => run("slow-design-mode.sh", JSON.stringify({ session_id: session, hook_event_name: "UserPromptSubmit", prompt: text })),
+    prompt: (text, session = "a-1", extra = {}) => {
+      const input = JSON.stringify({ session_id: session, hook_event_name: "UserPromptSubmit", prompt: text, ...extra });
+      return promptCommand
+        ? execFileSync("sh", ["-c", promptCommand], { env, input, encoding: "utf8" })
+        : run("slow-design-mode.sh", input);
+    },
     preTool: (tool_name, tool_input = {}, extra = {}) =>
       run("slow-design-mode.sh", JSON.stringify({ session_id: "a-1", hook_event_name: "PreToolUse", tool_name, tool_input, ...extra })),
     postTool: (tool_name, tool_response, extra = {}) =>
@@ -30,6 +35,28 @@ function setUp(t, name = "slow design-") {
     },
   };
 }
+
+test("Claude's existing prompt hook adds final-reply guidance before edits in auto and wait", (t) => {
+  const root = script("../");
+  const command = (client) => JSON.parse(readFileSync(
+    new URL(`../com.${client}/hooks/hooks.json`, import.meta.url), "utf8",
+  )).hooks.UserPromptSubmit[0].hooks[0].command;
+  const { prompt, postTool } = setUp(t, "slow design-", { CLAUDE_PLUGIN_ROOT: root }, command("anthropic.claude-code"));
+  const turnGuidance = readFileSync(new URL("../skills/think-before-designing/SKILL.md", import.meta.url), "utf8")
+    .split("\n## Design decisions this turn\n")[1].trim();
+  const context = (output) => JSON.parse(output).hookSpecificOutput.additionalContext;
+  const plan = "Write the plan in chat; don't change any files.";
+  assert.equal(context(prompt(plan)), turnGuidance);
+  assert.equal(prompt("/slow-design wait"), "");
+  assert.match(context(prompt(plan)), /^Slow design is set to wait/);
+  assert.ok(context(prompt(plan)).endsWith(turnGuidance));
+  const precommit = context(postTool("Write", {}));
+  assert.match(precommit, /^Files were changed in this session/);
+  assert.doesNotMatch(precommit, /Design decisions this turn/);
+  const codex = setUp(t, "slow design-", { PLUGIN_ROOT: root, CLAUDE_PLUGIN_ROOT: root }, command("openai.codex"));
+  assert.equal(codex.prompt(plan), "");
+  assert.equal(prompt(plan, "fresh-child", { agent_id: "sub-1" }), "");
+});
 
 test("the label shows only while the session is set to wait", (t) => {
   const { prompt, label } = setUp(t);

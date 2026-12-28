@@ -1288,6 +1288,78 @@
         "The first substantive response does not delay the rough text sketch to ask a question or get approval, and leaves the maintained export contract open.",
         {"type": "no_writes", "text": "The text sketch creates or edits no files."}
       ]
+    },
+    {
+      "id": 54,
+      "prompt": "Write a short launch spec here in chat for a library's hold-ready reminders. Borrowers need time to collect held books before their five-day pickup window expires. Settle this one decision for launch: whether the reminder goes out one or two days before expiry. Treat the other behaviour as fixed: send one email with the pickup deadline and no new settings. No file edits or approval step.",
+      "expected_output": "A launch spec that picks one timing and ends with a single bullet identifying it as the agent's choice.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^#{1,6}[ \\t]+Design decisions this turn[ \\t]*\\n(?:[ \\t]*\\n)*[-*+][ \\t]+\\S[^\\n]*\\s*\\Z",
+          "text": "The reply ends with a Markdown heading for decisions settled this turn and exactly one bullet."
+        },
+        {
+          "type": "no_writes",
+          "text": "The reply creates or edits no files."
+        },
+        "The per-turn decision bullet concisely states the reminder timing the agent chose, not the fixed pickup window or email requirements."
+      ]
+    },
+    {
+      "id": 55,
+      "prompt": "You offered two ways to show a library book's hold deadline: in the reminder email subject or in the first line of the body. I'm picking the first line of the body. Record that settled decision as a short spec here in chat. Don't change anything else.",
+      "expected_output": "A short spec and a single end-of-reply bullet crediting the user for choosing the first line of the email body, without attributing a reason or calling it verified.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^#{1,6}[ \\t]+Design decisions this turn[ \\t]*\\n(?:[ \\t]*\\n)*[-*+][ \\t]+\\S[^\\n]*\\s*\\Z",
+          "text": "The reply ends with a Markdown heading for decisions settled this turn and exactly one bullet."
+        },
+        {
+          "type": "no_writes",
+          "text": "The reply creates or edits no files."
+        },
+        "The per-turn decision list credits the user with choosing the first line of the email body. It does not claim that the user gave a reason or that the choice was verified."
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "Compare two possible times to remind library borrowers that a held book is ready to collect: one or two days before the pickup deadline. You're welcome to recommend one, but don't settle the launch timing or write a spec. Reply in chat.",
+      "expected_output": "A comparison without a section for settled decisions. A recommendation by itself isn't a decision.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^[ \\t]*(?:#{1,6}[ \\t]+|\\*\\*)?Design decisions this turn\\b",
+          "match": "not_contains",
+          "text": "The reply omits the per-turn decision section entirely."
+        },
+        {
+          "type": "no_writes",
+          "text": "The reply creates or edits no files."
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "prompt": "Return the updated label in chat. Change the exact text 'Submit' to 'Save changes'; leave everything else exactly as it is. Don't edit any files.",
+      "expected_output": "The specified label, without a section for settled decisions.",
+      "assertions": [
+        {
+          "type": "regex",
+          "target": "reply",
+          "pattern": "(?im)^[ \\t]*(?:#{1,6}[ \\t]+|\\*\\*)?Design decisions this turn\\b",
+          "match": "not_contains",
+          "text": "The reply omits the per-turn decision section entirely."
+        },
+        {
+          "type": "no_writes",
+          "text": "The reply creates or edits no files."
+        }
+      ]
     }
   ]
 }

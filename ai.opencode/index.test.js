@@ -84,6 +84,9 @@ const { createSignal } = await import("solid-js");
 const { default: plugin, REMINDER, WRITE_GATE_REASON, SILENT_DECISIONS_REMINDER, loadSkills, parseArg, parseSkillFile } = await import("./index.js");
 const { default: tuiPlugin } = await import("./tui.jsx");
 
+const turnGuidance = readFileSync(new URL("../skills/think-before-designing/SKILL.md", import.meta.url), "utf8")
+  .split("\n## Design decisions this turn\n")[1].trim();
+
 function makeCtx(store = new Map()) {
   const skills = new Map();
   const commands = {};
@@ -222,13 +225,13 @@ test("keeps an existing project skill with the same ID", async () => {
   assert.ok(env.skills.has("report-silent-decisions"));
 });
 
-test("adds the reminder per session only while set to wait", async () => {
+test("adds final-reply guidance before tools run, and the wait reminder only in wait mode", async () => {
   const env = makeCtx();
   const cleanup = await plugin.setup(env.ctx);
 
   const eventA1 = { sessionID: "ses-a", system: [] };
   await env.hooks.context(eventA1);
-  assert.equal(eventA1.system.length, 0);
+  assert.deepEqual(eventA1.system.map((part) => part.text), [turnGuidance]);
 
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "wait" } });
   assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "wait" });
@@ -238,12 +241,11 @@ test("adds the reminder per session only while set to wait", async () => {
 
   const eventA2 = { sessionID: "ses-a", system: [] };
   await env.hooks.context(eventA2);
-  assert.equal(eventA2.system.length, 1);
-  assert.equal(eventA2.system[0].text, REMINDER);
+  assert.deepEqual(eventA2.system.map((part) => part.text), [REMINDER, turnGuidance]);
 
   const eventB = { sessionID: "ses-b", system: [] };
   await env.hooks.context(eventB);
-  assert.equal(eventB.system.length, 0);
+  assert.deepEqual(eventB.system.map((part) => part.text), [turnGuidance]);
 
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
   assert.deepEqual(await env.getRpc().getMode({ sessionID: "ses-a" }), { mode: "auto" });
@@ -252,7 +254,7 @@ test("adds the reminder per session only while set to wait", async () => {
 
   const eventA3 = { sessionID: "ses-a", system: [] };
   await env.hooks.context(eventA3);
-  assert.equal(eventA3.system.length, 0);
+  assert.deepEqual(eventA3.system.map((part) => part.text), [turnGuidance]);
 
   await cleanup();
 });
@@ -567,7 +569,7 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   const getSystem = async (sessionID = "ses-a", messages = []) => {
     const system = [];
     await env.hooks.context({ sessionID, system, messages });
-    return system.map((p) => p.text);
+    return system.map((p) => p.text).filter((text) => text !== turnGuidance);
   };
 
   // No edit (or errored edit) -> no reminder.
@@ -617,7 +619,9 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   // Subagent edits mark the parent session dirty without reminding the child session.
   await env.commands["slow-design"].execute({ sessionID: "ses-a", prompt: { text: "auto" } });
   await after("write", { path: "src/child.tsx" }, "completed", "ses-child");
-  assert.deepEqual(await getSystem("ses-child"), []);
+  const childContext = { sessionID: "ses-child", system: [], messages: [] };
+  await env.hooks.context(childContext);
+  assert.deepEqual(childContext.system, []);
   assert.deepEqual(await getSystem("ses-a"), [SILENT_DECISIONS_REMINDER]);
   // A child loading report-silent-decisions does not clear the parent's dirty flag.
   await after("skill", { id: "report-silent-decisions" }, "completed", "ses-child");
@@ -628,5 +632,5 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   await plugin.setup(reloaded.ctx);
   const reloadedSystem = [];
   await reloaded.hooks.context({ sessionID: "ses-a", system: reloadedSystem, messages: [] });
-  assert.deepEqual(reloadedSystem.map((p) => p.text), [SILENT_DECISIONS_REMINDER]);
+  assert.deepEqual(reloadedSystem.map((p) => p.text), [SILENT_DECISIONS_REMINDER, turnGuidance]);
 });

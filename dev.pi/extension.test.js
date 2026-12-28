@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import slowDesign, { QUESTION_TOOL, REMINDER, WRITE_GATE_REASON, SILENT_DECISIONS_REMINDER, completeArgs, isOn, parseArg } from "./extension.js";
 
+const turnGuidance = readFileSync(new URL("../skills/think-before-designing/SKILL.md", import.meta.url), "utf8")
+  .split("\n## Design decisions this turn\n")[1].trim();
+
 function fakePi(existingTools = []) {
   const pi = { commands: {}, handlers: {}, entries: [], tools: {} };
   for (const tool of existingTools) pi.tools[tool.name] = tool;
@@ -40,22 +43,22 @@ test("latest saved setting wins, default auto", () => {
   assert.equal(isOn([e(true), { type: "message" }, e(false)]), false);
 });
 
-test("adds the reminder only while set to wait", async () => {
+test("adds final-reply guidance before tools run, and the wait reminder only in wait mode", async () => {
   const pi = fakePi();
   const sections = {};
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
-  assert.equal(sections["slow-design"], undefined);
+  assert.deepEqual(sections, { "slow-design-turn-decisions": turnGuidance });
 
   await pi.commands["slow-design"].handler("wait", {});
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
   assert.match(sections["slow-design"], /think-before-designing/);
   const replaced = await pi.handlers.before_agent_start({ systemPrompt: "base" });
-  assert.match(replaced.systemPrompt, /^base\n\nSlow design is set to wait/);
+  assert.equal(replaced.systemPrompt, `base\n\n${REMINDER}\n\n${turnGuidance}`);
 
   await pi.commands["slow-design"].handler("auto", {});
   await pi.handlers.before_agent_start({ systemPromptOptions: { sections } });
-  assert.equal(sections["slow-design"], undefined);
-  assert.equal(await pi.handlers.before_agent_start({ systemPrompt: "base" }), undefined);
+  assert.deepEqual(sections, { "slow-design-turn-decisions": turnGuidance });
+  assert.equal((await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt, `base\n\n${turnGuidance}`);
 });
 
 test("shows the status label only while set to wait", async () => {
@@ -205,7 +208,7 @@ test("reminds about silent decisions after file edits until report-silent-decisi
 
   // No edit (or errored edit) -> no reminder.
   assert.equal((await readSections())["slow-design-decisions"], undefined);
-  assert.equal(await pi.handlers.before_agent_start({ systemPrompt: "base" }), undefined);
+  assert.equal((await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt, `base\n\n${turnGuidance}`);
   await pi.handlers.tool_result({ type: "tool_result", toolName: "write", input: { path: "src/a.js" }, isError: true });
   assert.equal((await readSections())["slow-design-decisions"], undefined);
 
@@ -233,7 +236,7 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   });
   assert.equal(secondEdit, undefined);
   assert.equal((await readSections())["slow-design-decisions"], SILENT_DECISIONS_REMINDER);
-  assert.equal((await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt, `base\n\n${SILENT_DECISIONS_REMINDER}`);
+  assert.equal((await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt, `base\n\n${SILENT_DECISIONS_REMINDER}\n\n${turnGuidance}`);
 
   // Failed read keeps reminder; completed read clears it.
   await pi.handlers.tool_result({ type: "tool_result", toolName: "read", input: { path: "skills/report-silent-decisions/SKILL.md" }, isError: true });
@@ -251,10 +254,10 @@ test("reminds about silent decisions after file edits until report-silent-decisi
     isError: false,
   });
   assert.equal(afterClearEdit.content.at(-1).text, SILENT_DECISIONS_REMINDER);
-  assert.deepEqual(await readSections(), { "slow-design": REMINDER, "slow-design-decisions": SILENT_DECISIONS_REMINDER });
+  assert.deepEqual(await readSections(), { "slow-design": REMINDER, "slow-design-decisions": SILENT_DECISIONS_REMINDER, "slow-design-turn-decisions": turnGuidance });
   assert.equal(
     (await pi.handlers.before_agent_start({ systemPrompt: "base" })).systemPrompt,
-    `base\n\n${REMINDER}\n\n${SILENT_DECISIONS_REMINDER}`,
+    `base\n\n${REMINDER}\n\n${SILENT_DECISIONS_REMINDER}\n\n${turnGuidance}`,
   );
   await pi.handlers.message_start(
     {
@@ -263,7 +266,7 @@ test("reminds about silent decisions after file edits until report-silent-decisi
     },
     uiCtx,
   );
-  assert.deepEqual(await readSections(), { "slow-design": REMINDER });
+  assert.deepEqual(await readSections(), { "slow-design": REMINDER, "slow-design-turn-decisions": turnGuidance });
 
   // Session restore preserves dirty state on /resume and resets on /new.
   await pi.handlers.tool_result({ type: "tool_result", toolName: "edit", input: { path: "src/c.js" }, content: [], isError: false });
