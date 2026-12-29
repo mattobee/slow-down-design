@@ -70,28 +70,7 @@ copilot plugin install slow-design@slow-down-design
 
 ### Hermes Agent
 
-Direct Git install is blocked on the tested Hermes version. Hermes 1.1.2 reported `BLOCKED` with 32 findings when installing revision `60be665`. The direct-install findings haven't been cleared. Keep scanning on. If Hermes blocks the install or asks for confirmation, stop. Don't force it.
-
-The [Hermes catalog admission check](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission) is separate. It reported an `inline_shell_exec` caution at [lines 69–70 of the Claude directory validator at that revision](https://github.com/mattobee/slow-down-design/blob/60be665b61f690bcad29438e7e3313ca589738a8/scripts/check-claude-directory.py#L69-L70). Those lines define a regex that rejects shell directives, not a command the plugin runs. That explains the admission caution, not the 32 direct-install findings. Catalog review applies to the exact commit proposed for listing. This plugin isn't listed.
-
-For reference, `--no-enable` keeps installation and enablement separate. Live installation, enablement and skill discovery haven't been verified:
-
-```bash
-hermes plugins install mattobee/slow-down-design --no-enable
-```
-
-Only if an install succeeds in future, enable the plugin and list plugins to check that `slow-design` is enabled:
-
-```bash
-hermes plugins enable slow-design
-hermes plugins list
-```
-
-Ask Hermes to open `slow-design:think-before-designing` with `skill_view`. To open its bundled reference, ask for the same skill with `file_path` set to `references/ground.md`. If the skill doesn't show up after enabling the plugin, start a new Hermes session and try again.
-
-Hermes gets the three skills only. There's no `/slow-design wait` or `/slow-design auto`, and the plugin doesn't add prompt reminders or block edits.
-
-While working on a task, the skills can ask Hermes to read project files, use network tools to open a live design or look for feedback, or delegate a critique if those tools are available. If you opt in to sketching alternatives, the agent can edit files or create frames in a connected design tool. For code sketches it can also run Git commands to create and clean up temporary worktrees and branches, and apply the option you choose to your working branch if you ask. The plugin doesn't do any of that on install or enable. It adds no Hermes hooks, background jobs, telemetry, credential access or MCP servers.
+Slow Down Design provides three skills. It doesn’t add `/slow-design` commands, reminders or edit blocking. Nothing runs on install or enable. During a task, the skills may read project files, use network tools or delegate a critique. If you opt into code sketches, the agent may edit files and run Git commands to manage temporary worktrees.
 
 ### OpenCode
 
