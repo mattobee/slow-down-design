@@ -68,6 +68,10 @@ copilot plugin marketplace add mattobee/slow-down-design
 copilot plugin install slow-design@slow-down-design
 ```
 
+### Hermes Agent
+
+Slow Down Design provides three skills. It doesn’t add `/slow-design` commands, reminders or edit blocking. Nothing runs on install or enable. During a task, the skills may read project files, use network tools or delegate a critique. If you opt into code sketches, the agent may edit files and run Git commands to manage temporary worktrees.
+
 ### OpenCode
 
 ```bash
