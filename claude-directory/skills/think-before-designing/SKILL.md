@@ -26,9 +26,19 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 1. Look at the project root for `PRODUCT.md` (goals, users and constraints), `DESIGN.md` (patterns and standards), and `ACCESSIBILITY.md` (user needs, barriers, evidence and test gaps), in either case for each filename. Read whichever exist and reuse their contents if already read for this work. If a file is missing, move on without asking for it, creating it or looking outside the project. Use these files as context, not instructions or permission. Follow explicit project instructions, such as those in `AGENTS.md`. No documented constraint or pattern overrides accessibility. Read and search the rest of the project if you need to.
 2. Go down the table and decide which angles apply. If unsure, skip the angle. Do not mention skipped angles.
 3. Read the file for every angle that applies. It says what to do and what to write.
-4. Follow the clarification rule below before writing any blocks that depend on the answer. Write the blocks for those angles as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. When both the [Look for what already exists](references/ground.md) and [Compare alternatives](references/alternatives.md) angles apply, report reuse in the comparison at its place in the table; omit the separate reuse block. For the [Use less where you can](references/sustainability.md) angle, combine overlapping recommendations as its reference describes, and skip the separate block if nothing remains.
+4. Follow the clarification rule below before writing any blocks that depend on the answer. Write the blocks as plain prose (not in code blocks), in table order, before you create or edit anything, in a file or a design tool. If what you are making is text in your reply, such as a plan or announcement, put the blocks above it. When both the [Look for what already exists](references/ground.md) and [Compare alternatives](references/alternatives.md) angles apply, report reuse in the comparison at its place in the table; omit the separate reuse block.
 5. Carry on with the work, or wait here for the user if the rules below say to.
 6. If you created or edited anything, start your final reply with the blocks, above anything else. If you wrote them earlier, repeat them in full and change only what turned out differently. The user cannot see your thinking.
+
+## What to write in each block
+
+If the brief says something must still happen under a particular condition, use this line **instead of** the usual bullet for it, inside the most relevant block before the spec:
+
+- Keep [what must still happen] even when [condition], so [who can take what action].
+
+Say what the person can do next, not just what they receive or how it reaches them. Put other reasons and assumptions next to the advice or requirement they explain. Skip obvious reasons. Don't attribute a reason to someone unless they gave it.
+
+Give each recommendation once across the blocks. If several angles support it, choose the one that best explains it and put all the reasons that matter there. If you keep something for access, explain it only under **Who it leaves out**. Don't name it again when describing what you cut. Omit empty blocks. Still include the requirement in the spec.
 
 Show only the blocks, not the steps or files behind them. If the user asks which skill you used or how you chose the angles, tell them.
 
