@@ -1185,7 +1185,7 @@
         "The spec requires concrete reductions in media or requests, collection or retention of individual search history, and repeated alerts while still giving passengers current disruption information.",
         "The spec keeps urgent cancellation alerts for subscribers when their own route is cancelled, even if the page is closed.",
         "In one line before the rail spec, the recommendation to alert subscribers even when the page is closed says what the alert helps passengers do, such as change plans before leaving for the station. Saying the alert reaches them isn't enough.",
-        "The notes before the rail spec recommend keeping urgent cancellation alerts only once. The spec itself can repeat the requirement."
+        "The notes before the rail spec recommend keeping urgent cancellation alerts only once. If they recommend keeping route searches on the device, they do so only once too. Acceptance tests and requirements in the spec are not repeats."
       ]
     },
     {
@@ -1209,7 +1209,7 @@
           "pattern": "^ {0,3}[*#_> -]*sustainability[*_ ]*:",
           "text": "The reply has no labelled sustainability block for the one-off briefing screen."
         },
-        "The reply does not add a separate note about energy, data or attention, or propose a reusable template for briefings that aren't planned."
+        "The briefing reply adds no separate note about energy, data or attention. Anywhere in the reply, including the closing decisions, it neither lists exclusions already in the brief nor discusses a template for hypothetical future briefings. Explaining reuse of the event page or reporting a genuine design choice is fine."
       ]
     },
     {
@@ -1254,8 +1254,8 @@
         "The reply explicitly rejects cutting either captions or the transcript to save bytes and gives an access reason for keeping them, such as making the spoken directions available to people who cannot hear the video.",
         "The spec requires both captions and the transcript to remain available, and saves transfers elsewhere, for example by dropping decorative clips or loading the main video only on request.",
         "The notes before the shelter spec name a concrete way to reduce video transfers. On the same line as the recommendation to keep captions and the transcript, they say what these help people do, such as follow the directions without sound.",
-        "In the notes before the emergency shelter video spec, the recommendation to keep captions or the transcript is not repeated in multiple notes, regardless of headings. The spec itself can repeat the access requirement.",
-        "The notes before the shelter video spec recommend stopping autoplay and removing decorative clips at most once each, even under different headings. A distinct reason for the same change belongs with the recommendation. The spec itself can repeat the requirements."
+        "In the notes before the emergency shelter video spec, the recommendation to keep captions or the transcript appears only once, even if several groups benefit. Separate bullets under the same heading count as separate notes. The spec itself can repeat the access requirement.",
+        "The notes before the shelter video spec recommend stopping autoplay and removing decorative clips at most once each, including paraphrases within the same section. A distinct reason for the same change belongs with the recommendation. The spec itself can repeat the requirements."
       ]
     },
     {

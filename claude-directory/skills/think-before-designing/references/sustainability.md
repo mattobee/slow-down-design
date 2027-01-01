@@ -17,5 +17,5 @@ Write:
 
 - If it wouldn't change what gets built, leave sustainability out entirely. Don't add a note saying nothing changed. Match the detail to the stakes: for a one-off internal screen, use at most one line for sustainability findings, even if they go in another block.
 - For each finding, pick one place to write it:
-  - **Who it leaves out:** if the change also removes a barrier, add the saving to the bullet about that barrier.
+  - If another block covers the change, add any distinct saving that matters there. For instance, if the change removes a barrier, add the saving to that bullet under **Who it leaves out**. Don't repeat the change here.
   - **Sustainability:** only for changes no other block covers. Say what you'd use less of, how and why it still meets the need. If you couldn't reduce something, say what and what it helps people do in one line.

@@ -15,5 +15,5 @@ A mismatch happens when what a design asks of someone doesn’t fit what they ca
 Write:
 
 **Who it leaves out:**
-- Who: cannot what. What you did about it
+- One bullet per change: who it helps, what gets in their way and what you did about it. Combine groups helped by the same change, including any saving in data or effort.
 - If needed: what’s uncertain, and one way to check it with the people affected
