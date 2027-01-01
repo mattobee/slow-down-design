@@ -10,6 +10,8 @@ REMINDER="Slow design is set to wait. When designing something new, whether a pl
 WRITE_GATE_REASON="Slow design is set to wait. Show the user what you wrote for each think-before-designing angle and wait for their reply before creating or editing anything."
 SILENT_DECISIONS_REMINDER="Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified."
 
+TURN_DECISIONS_GUIDANCE="When the turn's work is done, end your reply with the Markdown heading “Design decisions this turn” and one short, specific bullet per material design or product choice settled this turn, even in chat-only work. Combine duplicates. Credit who chose, including choices the user made or explicitly approved this turn. Don't invent attribution or reasons, or treat approval as verification. Beyond naming the choice, skip details already given above; give a reason only if new and needed. Exclude fixed requirements and constraints, open options, recommendations not taken, earlier choices, critique or no-op work, routine implementation, internal engineering and exact instructions leaving no choice. Omit the section if empty. Keep required preflight and wait replies in place. Don't make this an approval step or repeat the separate report-silent-decisions report."
+
 # Parse JSON stdin into 11 newline-separated fields (parser + 10 values) so nested tool_input
 # content cannot spoof top-level keys like session_id, tool_name, agent_id or permission_mode.
 parse_json() {
@@ -363,6 +365,9 @@ parse_json | {
   if [ -f "$dirty" ] && [ -z "$agent_id" ]; then
     touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
     notes="${notes:+$notes }$SILENT_DECISIONS_REMINDER"
+  fi
+  if [ "$event" = "UserPromptSubmit" ] && [ "${1:-}" = "claude" ] && [ -z "$agent_id" ]; then
+    notes="${notes:+$notes }$TURN_DECISIONS_GUIDANCE"
   fi
   [ -n "$notes" ] && say "$notes"
   exit 0

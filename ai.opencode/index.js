@@ -13,6 +13,9 @@ export const WRITE_GATE_REASON =
 export const SILENT_DECISIONS_REMINDER =
   "Files were changed in this session. Before committing or opening a pull request, load the report-silent-decisions skill to list the choices made without human involvement, formatted so it can drop straight into a pull request description. The skill skips output silently if only internal engineering changed or every choice was specified.";
 
+const TURN_DECISIONS_GUIDANCE =
+  "When the turn's work is done, end your reply with the Markdown heading “Design decisions this turn” and one short, specific bullet per material design or product choice settled this turn, even in chat-only work. Combine duplicates. Credit who chose, including choices the user made or explicitly approved this turn. Don't invent attribution or reasons, or treat approval as verification. Beyond naming the choice, skip details already given above; give a reason only if new and needed. Exclude fixed requirements and constraints, open options, recommendations not taken, earlier choices, critique or no-op work, routine implementation, internal engineering and exact instructions leaving no choice. Omit the section if empty. Keep required preflight and wait replies in place. Don't make this an approval step or repeat the separate report-silent-decisions report.";
+
 const VALUES = ["wait", "auto"];
 const OLD_NAMES = { on: "wait", off: "auto" }; // from before the rename
 const WRITE_TOOLS = new Set(["write", "edit", "patch", "apply_patch", "multiedit"]);
@@ -301,6 +304,9 @@ export default Plugin.define({
         }
         if (await isDirty(event.sessionID)) {
           event.system.push({ type: "text", text: SILENT_DECISIONS_REMINDER });
+        }
+        if ((await ownerSessionID(event.sessionID)) === event.sessionID) {
+          event.system.push({ type: "text", text: TURN_DECISIONS_GUIDANCE });
         }
       }),
     );

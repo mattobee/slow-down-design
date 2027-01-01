@@ -1,12 +1,14 @@
 ---
 name: report-silent-decisions
-description: Lists the decisions you made without human involvement, ranked by what they will cost to change later. Use after you write or change a plan, spec, flow, screen or code of any size, before committing or opening a pull request on work you changed, or when the user asks what you decided or assumed, for a summary of what you did, what to check or review before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip when the work is only internal engineering, such as storage, schemas, API shape, concurrency or libraries, or a single edit the user specified exactly, such as a rename or a copy change.
+description: Lists the decisions you made without human involvement, ranked by what they will cost to change later. Use before committing or opening a pull request on work you changed, or when the user asks what you decided or assumed, for a summary of what you did, what to check or review before it ships or goes to the team, what is risky, or whether calls were made they should know about. Skip when the work is only internal engineering, such as storage, schemas, API shape, concurrency or libraries, or a single edit the user specified exactly, such as a rename or a copy change.
 license: MIT
 ---
 
 # Surfacing silent decisions
 
 When you make something, some decisions happen without human involvement. Report them, so the work isn't a black box and the user can see and question what went into it. Some are expensive to reverse and go unnoticed for months. List the design and product ones: what people see, read and can do, and who can do it. Leave out internal engineering choices such as storage, schemas, API shape, concurrency, libraries and how code is split, unless they change what people see or can do.
+
+This ranked report is separate from the short list of choices settled in the current turn. Don't append this report to an ordinary reply just because you made something.
 
 Say nothing about choices the user specified. If they specified every choice, carry on without comment.
 

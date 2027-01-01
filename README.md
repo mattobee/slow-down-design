@@ -102,6 +102,12 @@ npx skills add mattobee/slow-down-design
 
 Use `--agent` to pick an agent, and `--global` to install for your user instead of the current project.
 
+## Design decisions this turn
+
+The full plugin for Claude Code, OpenCode and Pi asks the agent to end its reply with a short list of material design choices settled in that turn, including choices you made together. It covers plans and specs written in chat too. If nothing was settled, there's no section.
+
+This is guidance, not an output check. Codex, the Claude skills-only edition and other clients get it when they load `think-before-designing`, not on every prompt. The ranked [silent decisions report](skills/report-silent-decisions) is still separate: ask for it when you want to review the agent's choices, or use it before a commit or pull request.
+
 ## Making the agent wait
 
 Run `/slow-design wait` to make the agent wait for you every time it designs something new. It uses [think-before-designing](skills/think-before-designing), shows you what it wrote for each angle, and waits for you to agree or change something before it makes anything. If no one can answer, the skill tells it to carry on where it can without making unresolved choices that could cause serious harm that's hard to undo.
@@ -117,4 +123,4 @@ By client:
 - OpenCode shows wait mode in the footer. Sessions where you turned it on keep wait mode and its editing check, even in unattended runs.
 - Pi skips the editing check outside the interactive terminal UI and shows wait mode in its status bar.
 - GitHub Copilot CLI doesn't remind the agent on every prompt, so in a long session it may stop waiting. Run `/slow-design wait` again to remind it.
-- Codex and Antigravity CLI don't support wait mode yet (Codex doesn't load the plugin hook). Installs through the skills CLI only copy the skills, not the plugin.
+- Codex and Antigravity CLI don't provide the wait flow described above. Installs through the skills CLI only copy the skills, not the plugin.
