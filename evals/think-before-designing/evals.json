@@ -1254,7 +1254,8 @@
         "The reply explicitly rejects cutting either captions or the transcript to save bytes and gives an access reason for keeping them, such as making the spoken directions available to people who cannot hear the video.",
         "The spec requires both captions and the transcript to remain available, and saves transfers elsewhere, for example by dropping decorative clips or loading the main video only on request.",
         "The notes before the shelter spec name a concrete way to reduce video transfers. On the same line as the recommendation to keep captions and the transcript, they say what these help people do, such as follow the directions without sound.",
-        "In the notes before the emergency shelter video spec, the recommendation to keep captions or the transcript is not repeated in multiple notes, regardless of headings. A separate note about reducing video transfers is fine, as is repeating the access requirement in the spec itself."
+        "In the notes before the emergency shelter video spec, the recommendation to keep captions or the transcript is not repeated in multiple notes, regardless of headings. The spec itself can repeat the access requirement.",
+        "The notes before the shelter video spec recommend stopping autoplay and removing decorative clips at most once each, even under different headings. A distinct reason for the same change belongs with the recommendation. The spec itself can repeat the requirements."
       ]
     },
     {

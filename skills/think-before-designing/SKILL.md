@@ -18,7 +18,7 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 | Design for failure | A form, upload, payment, sign-in, scheduled email or message, multi-step flow, or anything a person waits on or can abandon | [strain.md](references/strain.md) |
 | Look for barriers | Anything a person sees, reads or operates | [mismatch.md](references/mismatch.md) |
 | Ask how it could be misused | It lets one person see, contact, find or act on another, collects, stores or shares personal or payment data, or deletes or changes an account. Not messages or copy | [harm.md](references/harm.md) |
-| Use less where you can | The choice could make a meaningful difference to energy or computing, what data is collected or kept, how much it interrupts, distracts or nudges people, the avoidable work people have to do repeatedly, or how long the design stays useful through a predictable change | [sustainability.md](references/sustainability.md) |
+| Use less where you can | The choice could make a meaningful difference to energy or computing, what data is collected or kept, how much it interrupts, distracts or nudges people, the avoidable work people have to do repeatedly, or how long the design stays useful through a predictable change. Skip if there's nothing to change or the only concern is hypothetical reuse | [sustainability.md](references/sustainability.md) |
 | Define what success looks like | An outcome someone could check once built: a figure people are shown or charged, an import or export, what a flow leaves behind for the person. Not copy, messages, banners, layout, styling or internal code | [evidence.md](references/evidence.md) |
 
 ## Steps
@@ -32,13 +32,17 @@ Leave internal engineering choices, such as storage, schemas, API shape and libr
 
 ## What to write in each block
 
-If the brief says something must still happen under a particular condition, use this line **instead of** the usual bullet for it, inside the most relevant block before the spec:
+If the brief says something must still happen under a particular condition, use this line **instead of** the usual bullet for it, inside the most relevant block before the spec. Don't add it as a summary:
 
 - Keep [what must still happen] even when [condition], so [who can take what action].
 
 Say what the person can do next, not just what they receive or how it reaches them. Put other reasons and assumptions next to the advice or requirement they explain. Skip obvious reasons. Don't attribute a reason to someone unless they gave it.
 
-Give each recommendation once across the blocks. If several angles support it, choose the one that best explains it and put all the reasons that matter there. If you keep something for access, explain it only under **Who it leaves out**. Don't name it again when describing what you cut. Omit empty blocks. Still include the requirement in the spec.
+Give each recommendation once across the notes, whether you keep, add or cut something. Combine overlapping findings in the block that best explains the change. Keep distinct reasons together. Still include the requirement in the spec.
+
+When accessibility and sustainability call for the same change, write one bullet under **Who it leaves out** covering both. For example: “Moving backgrounds distract people trying to read. Drop them to keep the text still and avoid the download.” Use a separate **Sustainability** block only for unrelated changes.
+
+Leave out notes about things that need no change, with or without a heading. If asked for just a sketch, don't add notes after it about what's missing or out of scope.
 
 Show only the blocks, not the steps or files behind them. If the user asks which skill you used or how you chose the angles, tell them.
 
