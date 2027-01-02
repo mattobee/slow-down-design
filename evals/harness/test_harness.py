@@ -393,6 +393,20 @@ class CheckTest(unittest.TestCase):
                 CLIENTS["copilot"].environment(Path(home), None, [])
             self.assertFalse(Path(home, "config.json").exists())
 
+    def test_codespaces_keeps_saved_copilot_login_unless_overridden(self):
+        account = {"lastLoggedInUser": {"host": "https://github.com", "login": "tester"}}
+        for token, overrides, saved in (
+            ("ghu_test", {}, True), ("ghs_test", {"GH_TOKEN": ""}, True),
+            ("ghu_test", {"CODESPACES": "false"}, False), ("github_pat_test", {}, False),
+            ("ghs_test", {"GH_TOKEN": "explicit"}, False), ("ghu_test", {"COPILOT_GITHUB_TOKEN": "explicit"}, False),
+        ):
+            with self.subTest(token=token, overrides=overrides), tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home:
+                Path(source, "config.json").write_text(json.dumps(account))
+                env = {"COPILOT_HOME": source, "CODESPACES": "true", "GITHUB_TOKEN": token, **overrides}
+                with mock.patch.dict(os.environ, env, clear=True):
+                    CLIENTS["copilot"].environment(Path(home), None, [])
+                self.assertEqual(Path(home, "config.json").exists(), saved)
+
     def test_copilot_token_needs_no_saved_account(self):
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home, mock.patch.dict(
             os.environ, {"COPILOT_HOME": source, "GH_TOKEN": "explicit"}, clear=True

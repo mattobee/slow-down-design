@@ -196,7 +196,9 @@ class Copilot(Client):
         env.pop("COPILOT_CUSTOM_INSTRUCTIONS_DIRS", None)
         # The keychain holds the token, but Copilot needs to know which account to ask for.
         config = Path(env.get("COPILOT_HOME") or Path.home() / ".copilot") / "config.json"
-        if not any(env.get(k) for k in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")):
+        token = env.get("GITHUB_TOKEN", "")
+        codespaces_token = env.get("CODESPACES") == "true" and token.startswith(("ghu_", "ghs_"))
+        if not env.get("COPILOT_GITHUB_TOKEN") and not env.get("GH_TOKEN") and (not token or codespaces_token):
             account = copilot_account(config)
             if account:
                 (Path(home) / "config.json").write_text(json.dumps({"lastLoggedInUser": account}))
