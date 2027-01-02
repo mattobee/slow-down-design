@@ -430,6 +430,10 @@ class CheckTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
             run_cli.return_value = subprocess.CompletedProcess([], 1, '{"type":', "Authentication failed: private")
             self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Authentication failed"))
+            events = lines({"type": "assistant.message", "data": {"content": "Rate limit"}},
+                           {"type": "session.error", "data": {"message": "Authentication failed: private"}})
+            run_cli.return_value = subprocess.CompletedProcess([], 1, "\n".join(events) + '\n{"type":"result",', "")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Authentication failed"))
             run_cli.return_value = subprocess.CompletedProcess([], 0, '{"type":', "")
             self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Invalid event output"))
 

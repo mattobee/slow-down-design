@@ -265,7 +265,18 @@ def ask_judge(prompt, model):
     try:
         record = CLIENTS["copilot"].parse(events, work)
     except json.JSONDecodeError:
+        # A partial event invalidates the reply, not the errors Copilot already reported.
         diagnostic = proc.stderr.lower()
+        for line in events:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("type") != "session.error" or event.get("agentId"):
+                continue
+            data = event.get("data")
+            if isinstance(data, dict) and isinstance(data.get("message"), str):
+                diagnostic += "\n" + data["message"].lower()
         fallback = "copilot: Invalid event output"
     else:
         if not proc.returncode and not record["error"]:
