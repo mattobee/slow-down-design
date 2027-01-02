@@ -16,6 +16,6 @@ Use these questions only where they apply. Don't write an answer to each one.
 Write:
 
 - If it wouldn't change what gets built, leave sustainability out entirely. Don't add a note saying nothing changed. Match the detail to the stakes: for a one-off internal screen, use at most one line for sustainability findings, even if they go in another block.
-- If another angle makes the same recommendation, write it once in the most relevant block and keep both reasons if they matter to the decision. Write a separate sustainability block only for findings that change what gets built and aren't already covered.
-
-**Sustainability:** what you'd use less of, how and why it still meets the need. If you couldn't reduce something, say what and what it helps people do in one line (the same line for a one-off internal screen).
+- For each finding, pick one place to write it:
+  - If another block covers the change, add any distinct saving that matters there. For instance, if the change removes a barrier, add the saving to that bullet under **Who it leaves out**. Don't repeat the change here.
+  - **Sustainability:** only for changes no other block covers. Say what you'd use less of, how and why it still meets the need. If you couldn't reduce something, say what and what it helps people do in one line.
