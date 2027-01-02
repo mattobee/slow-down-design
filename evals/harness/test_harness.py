@@ -377,6 +377,22 @@ class CheckTest(unittest.TestCase):
             Path(source, "config.json").write_text("// Copilot state\n" + json.dumps(state))
             self.assertEqual(grade.ask_judge("p", "gpt-x"), ("ok", ""))
 
+    def test_invalid_copilot_config_never_exposes_its_contents(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home, mock.patch.dict(
+            os.environ, {"COPILOT_HOME": source}, clear=True
+        ):
+            config = Path(source, "config.json")
+            for raw in (b'private\xff', b'{"token":"private"', b'[]', b'{"lastLoggedInUser":"private"}'):
+                with self.subTest(raw=raw):
+                    config.write_bytes(raw)
+                    with self.assertRaisesRegex(RuntimeError, "^Cannot read Copilot config.json$"):
+                        CLIENTS["copilot"].environment(Path(home), None, [])
+            config.unlink()
+            config.mkdir()
+            with self.assertRaisesRegex(RuntimeError, "^Cannot read Copilot config.json$"):
+                CLIENTS["copilot"].environment(Path(home), None, [])
+            self.assertFalse(Path(home, "config.json").exists())
+
     def test_copilot_token_needs_no_saved_account(self):
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home, mock.patch.dict(
             os.environ, {"COPILOT_HOME": source, "GH_TOKEN": "explicit"}, clear=True

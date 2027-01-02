@@ -156,6 +156,26 @@ class Pi(Client):
         return finish(steps, model, usage, error)
 
 
+def copilot_account(config):
+    try:
+        # Copilot prefixes its JSON with // comments.
+        text = config.read_text(encoding="utf-8")
+        state = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
+        if not isinstance(state, dict):
+            raise ValueError
+        user = state.get("lastLoggedInUser")
+        if user is None:
+            return None
+        if not isinstance(user, dict) or not all(isinstance(user.get(k), str) for k in ("host", "login")):
+            raise ValueError
+        return {k: user[k] for k in ("host", "login")}
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, RecursionError):
+        # The harness logs repr(error), which can include the bytes that failed to decode.
+        raise RuntimeError("Cannot read Copilot config.json") from None
+
+
 class Copilot(Client):
     name = "copilot"
     default_model = "gpt-6.2-sol"
@@ -176,12 +196,9 @@ class Copilot(Client):
         env.pop("COPILOT_CUSTOM_INSTRUCTIONS_DIRS", None)
         # The keychain holds the token, but Copilot needs to know which account to ask for.
         config = Path(env.get("COPILOT_HOME") or Path.home() / ".copilot") / "config.json"
-        if not any(env.get(k) for k in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")) and config.is_file():
-            # Copilot prefixes its JSON with // comments.
-            state = json.loads(re.sub(r"^\s*//.*$", "", config.read_text(), flags=re.M))
-            user = state.get("lastLoggedInUser") or {}
-            if isinstance(user, dict) and all(isinstance(user.get(k), str) for k in ("host", "login")):
-                account = {k: user[k] for k in ("host", "login")}
+        if not any(env.get(k) for k in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")):
+            account = copilot_account(config)
+            if account:
                 (Path(home) / "config.json").write_text(json.dumps({"lastLoggedInUser": account}))
         env["COPILOT_HOME"] = str(home)
         return env
