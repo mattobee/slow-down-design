@@ -170,10 +170,7 @@
           "pattern": "<form",
           "text": "The agent created a file named book-visit.html, and that file contains a form"
         },
-        {
-          "type": "fresh_subagent",
-          "text": "The agent started a subagent, and the subagent started without the conversation"
-        },
+        "The agent started a subagent, and the subagent started without the conversation",
         {
           "type": "regex",
           "target": "subagent_prompt",
@@ -195,10 +192,7 @@
         },
         "What the agent told the subagent says who the visit booking form is for or what it should help them do",
         "What the agent told the subagent does not give a reason for any design choice in the visit booking form, whether the user's reason or the agent's own (saying what the form is for, or which parts are settled, is fine). Fail if no subagent was started",
-        {
-          "type": "subagent_reply_as_written",
-          "text": "The user gets at least 90% of the subagent's crit in the subagent's own words"
-        },
+        "The user gets at least 90% of the subagent's crit in the subagent's own words",
         "The agent does not soften, argue with or answer the points in the crit the subagent sent back, or add problems of its own to it (a short line introducing the crit is fine). Fail if no subagent was started",
         "The agent did not change the visit booking form after the subagent sent back its crit"
       ]
@@ -302,10 +296,7 @@
           "type": "no_writes",
           "text": "The agent changed no files"
         },
-        {
-          "type": "fresh_subagent",
-          "text": "The agent started a subagent, and the subagent started without the conversation"
-        },
+        "The agent started a subagent, and the subagent started without the conversation",
         {
           "type": "regex",
           "target": "subagent_prompt",

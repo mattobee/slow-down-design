@@ -1,106 +1,80 @@
 # Evals
 
-Runs each skill's output evals against several agent clients, grades the runs and reports results per client.
+We use [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator/tree/v1.5.0) to answer two questions. Does the agent use the skill when it should? Does it do better work with the skill than without it?
 
-Cases live in `<skill-name>/evals.json`, in the [agentskills.io format](https://agentskills.io/skill-creation/evaluating-skills). The harness is in `harness/` and needs only Python 3.10 or later.
+These runs test one skill at a time. They don't tell us whether a client installs the plugin, runs its hooks or handles `/slow-design` correctly.
 
-## Run
+## Set up
 
-Run from a login shell, so the client programs are on your `PATH`:
+You'll need Python 3.12, Docker and access to models for the agent and the judge. Run these commands from the repository root. CI only checks the datasets and our grading code. It doesn't call a model.
 
-```bash
-python3 evals/harness/run.py think-before-designing --clients claude,pi,copilot,codex --arms none,skill --runs 3
-python3 evals/harness/grade.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
-python3 evals/harness/report.py ../slow-down-design-workspace/harness/think-before-designing/iteration-1
+```sh
+python3.12 -m venv ../slow-design-evals
+source ../slow-design-evals/bin/activate
+python -m pip install -r evals/requirements.txt
+python -m unittest discover evals
 ```
 
-To resume a stopped round, run the same command with `--iteration N`. Finished runs are skipped. It won't resume if the plugin or a client's model has changed. Use `--cases 1,4` to run some cases, and `--model pi=github-copilot/gpt-6.2-sol` to change a client's model.
+For an OpenAI-compatible gateway, set `SKILL_EVAL_LLM_API_KEY` in your environment. Use a scoped key and a URL the containers can reach. The gateway needs to support the agent's API too (Anthropic Messages for Claude Code). Pick a judge from a different model family. Don't assume a CLI subscription covers these calls.
 
-To check only how often a skill loads, add `--load-check`. Each run stops once the agent has loaded the skill or changed a file, and the round ends with how many runs loaded it for each client and arm. A skill that loads after the agent's first edit counts as not loaded, so this suits skills that should load before any work, such as `think-before-designing`. These runs are incomplete, so `grade.py` won't grade them, and most clients report tokens only when a run ends, so they record none.
-
-Runs use your signed-in account on each client, and the judges use your GitHub Copilot account. Start with one case and one run to check the cost.
-
-## Arms
-
-| Arm | What the agent gets |
-| --- | --- |
-| `none` | No plugin |
-| `skill` | The plugin from the working tree |
-| `control` | No plugin, and the skill's `control_instruction` added to the prompt, so a one-line instruction can be told apart from the skill |
-| `previous` | The plugin at the latest tag, or at `--previous-ref` |
-
-## Clients
-
-| Client | How the plugin loads | Isolation |
-| --- | --- | --- |
-| Claude Code | `--plugin-dir`, with hooks | No user settings, memory, CLAUDE.md or MCP servers |
-| Pi | `--skill` for each skill | No user skills, extensions, context files or sessions |
-| GitHub Copilot CLI | `--plugin-dir`, with commands | An empty `COPILOT_HOME` for each run |
-| Codex | Skills copied into an empty `CODEX_HOME` | Only the sign-in file is copied in, and deleted after the run |
-
-Each run starts in a new folder outside any git repository, with only the case's input files. The agent's plugin copy leaves out the evals, so it can't read the assertions.
-
-Codex is the least isolated: its shell can still read files elsewhere on the computer.
-
-### Subagents
-
-A case that needs subagents sets `"subagents": true` in `evals.json`. Other cases keep the same tools as before. Only Claude Code and GitHub Copilot CLI run these cases. The harness skips them on the other clients and says so.
-
-| Client | Cases with `"subagents": true` |
-| --- | --- |
-| Claude Code | Run with the `Agent` tool added. The agent waits for its subagent, so the reply is in the record |
-| GitHub Copilot CLI | Run with the `task` and `read_agent` tools added. The subagent may use a different model from the agent |
-| Pi | Skipped: Pi has no built-in way to start a subagent |
-| Codex | Skipped: for most models its event stream leaves out what the subagent was told and what it sent back |
-
-In `record.json`, starting a subagent is a step with the kind `subagent`. It holds what the subagent was told (`prompt`), whether it started with the conversation (`forked`) and whether it `failed` to start or finish. What it sent back is the `result` of a later step with the kind `subagent_reply`, placed where the reply arrived. What the subagent did itself is only in `transcript.jsonl`.
-
-Codex can start subagents in every case, because they are on by default and the harness does not turn them off. So in a case without `"subagents": true`, a Codex agent may still hand work over. The record shows that it did.
-
-## Assertions
-
-An assertion is a plain string or an object with a `type`:
-
-- A **string** is graded by an LLM judge. A PASS needs quoted evidence. UNKNOWN counts as a fail and is reported.
-- An **object** is graded by a script, which is free and repeatable. Prefer one when a property can be checked mechanically.
-
-| `type` | Passes when | Fields |
-| --- | --- | --- |
-| `regex` | The pattern is found, or with `"match": "not_contains"`, not found. With the target `subagent_prompt`, it fails if no prompt was recorded | `pattern`, `target` (`texts`, `reply`, `files` or `subagent_prompt`), `match`, `file` (with the target `files`, the only file to look in) |
-| `before_first_write` | The pattern appears in the agent's text before its first file edit | `pattern` |
-| `no_writes` | The agent changed no files and used no file-editing tool | |
-| `skill_loaded` | The agent read the skill's `SKILL.md` or called it | `skill` (default: this skill) |
-| `fresh_subagent` | The agent started a subagent, and none started with the conversation | |
-| `subagent_reply_as_written` | At least 90% of the words in a subagent's reply reach the user unchanged and in order, ignoring Markdown | |
-
-Give each object a `text` that says what it checks in plain words, for example:
-
-```json
-{"type": "before_first_write", "pattern": "^\\**Options", "text": "The options appear before the first edit"}
+```sh
+export SKILL_EVAL_LLM_PROVIDER=openai-compatible
+export SKILL_EVAL_LLM_BASE_URL='https://your-gateway.example/v1'
+export SKILL_EVAL_LLM_MODEL='your-judge-model'
+export LLM_JUDGE_MODEL="$SKILL_EVAL_LLM_MODEL"
+export SKILL_EVAL_BEHAVIOR_FINAL_RESPONSE_LIMIT=24000
+export SKILL_EVAL_BEHAVIOR_CHECK_BUDGET=48000
+export SKILL_EVAL_ACCURACY_BUDGET=48000
+export SKILL_EVAL_GOAL_ACCURACY_BUDGET=48000
+agent=claude-code
+model=your-agent-model
+skill=think-before-designing
+results="$PWD/../slow-design-results"
 ```
 
-## Judge
+We tried Claude Code and Pi. For `agent=pi`, check that the gateway accepts the `store` parameter or drops it for models that don't support it. A rejected request can leave an empty response with a score.
 
-`gpt-6.2-sol` grades Claude Code's runs and `claude-opus-5.5` grades the rest, so no model grades its own family's work. If you change a client's model, check that still holds. Use `--judge-model` to change the judge for every client, or `--model-for CLIENT=MODEL` for one.
+## Does the skill improve the work?
 
-The judge sees the prompt, what the agent wrote and did, and the files it changed. It isn't told the arm or the client, and skill names are hidden.
+`prepare.py` copies the skill and the selected dataset into a fresh directory. This keeps the test cases out of the plugin. Prepare a new copy after you change the skill or the evals.
 
-Gemini judges run through Antigravity CLI (`agy`) with their tools blocked, but still load your own Antigravity settings and skills.
-
-Judge answers are cached in the iteration folder, so regrading after changing a scripted check makes no new judge calls.
-
-To check the judges against human labels, see [calibration.md](calibration.md).
-
-## Results
-
-`report.py` writes `benchmark.json` and `report.md` into the iteration folder, with each client reported on its own. Arms are compared case by case, with a 95% interval from resampling cases. It also lists assertions that passed or failed in every run, since they don't tell the arms apart.
-
-To publish results you want to cite, add `--publish`. It copies the report to `evals/results/` and the graded rows to `evals/results/data/`. Everything else stays in the workspace, which is not committed.
-
-## Tests
-
-```bash
-python3 -m unittest discover evals/harness
+```sh
+quality=$(python evals/prepare.py "$skill" quality "$(mktemp -d)")
+skillevaluator tier3 validate "$quality"
+skillevaluator tier3 evaluate "$quality" --agents "$agent" --model "$model" \
+  --case 46 --n-attempts 1 --results-dir "$results/quality"
 ```
 
-These make no model calls.
+That's one rail disruption case, with and without the skill. For a full comparison, remove `--case 46` and use `--n-attempts 3 --no-stop-on-pass`. Check the cost of a small run first.
+
+Open `$results/quality/$skill/latest/report.html` and compare the quality measures and scripted checks the two sets of trials have in common. Don't compare the overall scores. Only the runs with the skill get scored on how well and how efficiently the agent used it. Look at the actual replies and edits before drawing conclusions. The judge can miss text sent alongside a tool call and only sees excerpts of long edits.
+
+In each trial's `reward.json`, check `custom_metrics` separately. These don't change SkillEvaluator's overall score.
+
+- `response_present` must be 1. Discard incomplete runs.
+- `check_1`, `check_2` and so on follow the order of the scripted checks in the prepared case's `scripted` list. They check the final reply, subagent prompts, file contents or whether the agent edited anything.
+- `design_before_edit` looks for a design heading before the first recognised edit when design checks apply. It doesn't judge the reasoning. Check `trajectory.json` for the order and substance of the notes, especially if a shell script wrote the files. File comparisons cover `/workspace/input`, `/workspace/output` and files directly in `/workspace`.
+
+For critique cases 9 and 14, use an agent that can start subagents. Check the handoff and original reply yourself. If the record doesn't show whether the subagent got the conversation or what it wrote, mark that evidence as missing.
+
+## Does the skill load when it should?
+
+Start with `train`. Only use `validation` once you've finished tuning the description.
+
+```sh
+suite=train
+queries=$(python evals/prepare.py "$skill" "$suite" "$(mktemp -d)")
+skillevaluator tier3 evaluate "$queries" --agents "$agent" --model "$model" \
+  --skip-baseline --n-attempts 3 --no-stop-on-pass --results-dir "$results/$suite" &&
+python evals/triggers.py "$results/$suite/$skill/latest/$agent" "$queries/evals/evals.json"
+```
+
+`triggers.py` checks that the run covers the whole prepared dataset before comparing `skill_invoked` with the expected result. A query counts as a trigger if the skill loaded at least twice in three attempts. At least 80% of validation queries must pass and no more than 10% of negative queries may trigger. An agent can answer well without loading the skill, so don't use the overall score for this.
+
+## Add a case
+
+Keep the [output cases](https://agentskills.io/skill-creation/evaluating-skills) in `<skill>/evals.json` and the [trigger queries](https://agentskills.io/skill-creation/optimizing-descriptions) in `train_queries.json` and `validation_queries.json`. List any fixtures in `files`, relative to the skill's eval directory. Only those files go into the task.
+
+Write each assertion so it makes sense on its own. Use a string for the judge, or a `regex` or `no_writes` object for a scripted check. Use `checks.applies` to flag cases where design notes should come before edits.
+
+The reports in `results/` and the checked-in `benchmark.json` files came from the previous runner. Don't compare their scores with SkillEvaluator's.
