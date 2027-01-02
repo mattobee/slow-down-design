@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0](https://github.com/mattobee/slow-down-design/compare/v0.9.0...v0.10.0) (2027-01-02)
+
+
+### Features
+
+* list new design decisions after each turn ([#168](https://github.com/mattobee/slow-down-design/issues/168)) ([98f0c60](https://github.com/mattobee/slow-down-design/commit/98f0c60c06e0179a8e8afa6e06d6168e9260d223))
+
+
+### Refinements
+
+* ask about missing goals before recommending a design ([#166](https://github.com/mattobee/slow-down-design/issues/166)) ([969dd66](https://github.com/mattobee/slow-down-design/commit/969dd6645813d1c4b1207ebeed720949f3739045))
+* distinguish agent recommendations from user choices ([#164](https://github.com/mattobee/slow-down-design/issues/164)) ([a22c827](https://github.com/mattobee/slow-down-design/commit/a22c827783b8b610b5195cf322c4ee45e9c8b828))
+* **think-before-designing:** explain each recommendation once ([#173](https://github.com/mattobee/slow-down-design/issues/173)) ([7c5ad6a](https://github.com/mattobee/slow-down-design/commit/7c5ad6ab11625b32fe1ab84dd465a77ea6aef5fb))
+
 ## [0.9.0](https://github.com/mattobee/slow-down-design/compare/v0.8.1...v0.9.0) (2026-12-27)
 
 
