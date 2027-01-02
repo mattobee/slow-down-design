@@ -363,8 +363,12 @@ parse_json | {
   notes=""
   [ -f "$flag" ] && notes="$REMINDER"
   if [ -f "$dirty" ] && [ -z "$agent_id" ]; then
-    touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
-    notes="${notes:+$notes }$SILENT_DECISIONS_REMINDER"
+    # Said once when the files changed. Each copy stays in the conversation, so repeat it only on a prompt about committing.
+    # shortcut: English words only, so other languages get the one note; match the commit command itself if that matters
+    if [ ! -f "$notified" ] || printf '%s' "$prompt" | grep -Eq '(^|[^a-z0-9])(commit(s|ted|ting)?|push(es|ed|ing)?|pull request|merge request|pr)([^a-z0-9]|$)'; then
+      touch "$notified" 2>/dev/null || printf 'slow-design: could not mark dirty notified (%s)\n' "$notified" >&2
+      notes="${notes:+$notes }$SILENT_DECISIONS_REMINDER"
+    fi
   fi
   if [ "$event" = "UserPromptSubmit" ] && [ "${1:-}" = "claude" ] && [ -z "$agent_id" ]; then
     notes="${notes:+$notes }$TURN_DECISIONS_GUIDANCE"

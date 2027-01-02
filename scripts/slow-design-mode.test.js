@@ -415,7 +415,7 @@ test("shell metacharacters in prompts are not evaluated", (t) => {
   assert.throws(() => execFileSync("test", ["-e", marker]));
 });
 
-test("reminds about silent decisions after file edits until report-silent-decisions runs, and skips subagents", (t) => {
+test("reminds about silent decisions once after file edits, and again on prompts about committing, until report-silent-decisions runs", (t) => {
   const { prompt, postTool } = setUp(t);
 
   // No edit (or errored edit) -> no reminder in auto mode.
@@ -423,13 +423,16 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   assert.equal(postTool("Write", { isError: true }, { tool_input: { file_path: "src/app.tsx" } }), "");
   assert.equal(prompt("Commit these changes"), "");
 
-  // Completed edit in auto mode -> immediate same-run PostToolUse reminder (once), plus next prompt reminder.
+  // Completed edit in auto mode -> immediate same-run PostToolUse reminder (once). After that only a prompt about committing repeats it.
   const firstEditOut = JSON.parse(postTool("Edit", {}, { tool_input: { file_path: "src/app.tsx" } })).hookSpecificOutput;
   assert.equal(firstEditOut.hookEventName, "PostToolUse");
   assert.match(firstEditOut.additionalContext, /report-silent-decisions/);
   assert.equal(postTool("Write", {}, { tool_input: { file_path: "src/app2.tsx" } }), "");
-  const reminded = JSON.parse(prompt("Open a PR")).hookSpecificOutput.additionalContext;
-  assert.match(reminded, /report-silent-decisions/);
+  for (const about of ["Commit", "I committed it, now push", "Open a pull request", "open a merge request", "Open a PR.", "/commit"]) {
+    assert.match(JSON.parse(prompt(about)).hookSpecificOutput.additionalContext, /report-silent-decisions/, about);
+  }
+  // A longer word that only contains one of those words does not repeat it.
+  for (const other of ["Fix the committee page", "Rename PushButton", "Improve the April report"]) assert.equal(prompt(other), "", other);
 
   // Failed Skill load keeps reminder; completed Skill load clears it.
   assert.equal(postTool("Skill", { isError: true }, { tool_input: { skill: "slow-design:report-silent-decisions" } }), "");
@@ -483,6 +486,13 @@ test("reminds about silent decisions after file edits until report-silent-decisi
   assert.equal(postTool("Agent", {}, { tool_input: { prompt: "Done" } }), "");
   assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
   assert.equal(prompt("Commit"), "");
+
+  // A subagent edit the parent has not been told about: the next prompt says it once, whatever it asks.
+  assert.equal(postTool("Write", {}, { agent_id: "sub-3", tool_input: { file_path: "src/child3.tsx" } }), "");
+  assert.match(JSON.parse(prompt("Explain this file")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(prompt("Explain this file"), "");
+  assert.match(JSON.parse(prompt("Commit")).hookSpecificOutput.additionalContext, /report-silent-decisions/);
+  assert.equal(postTool("Skill", {}, { tool_input: { skill: "report-silent-decisions" } }), "");
 
   // Other sessions stay isolated.
   assert.match(
