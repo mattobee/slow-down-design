@@ -357,6 +357,106 @@ class CheckTest(unittest.TestCase):
         self.assertEqual([(r["verdict"], r["method"]) for r in g["assertion_results"]],
                          [("FAIL", "judge:m"), ("PASS", "script"), ("PASS", "judge:m")])
 
+    def test_copilot_judge_uses_only_the_keychain_account(self):
+        account = {"host": "https://github.com", "login": "tester"}
+        state = {"lastLoggedInUser": {**account, "token": "private"}, "installedPlugins": ["personal"]}
+
+        def fake_run(cmd, env, **_):
+            home = Path(env["COPILOT_HOME"])
+            self.assertNotEqual(home, Path(source))
+            self.assertEqual(json.loads((home / "config.json").read_text()), {"lastLoggedInUser": account})
+            self.assertNotIn("COPILOT_SKILLS_DIRS", env)
+            self.assertNotIn("COPILOT_CUSTOM_INSTRUCTIONS_DIRS", env)
+            self.assertIn("--no-custom-instructions", cmd)
+            events = lines({"type": "assistant.message", "data": {"content": "ok"}}, {"type": "result", "exitCode": 0})
+            return subprocess.CompletedProcess(cmd, 0, "\n".join(events), "")
+
+        with tempfile.TemporaryDirectory() as source, mock.patch.dict(os.environ, {
+            "COPILOT_HOME": source, "COPILOT_SKILLS_DIRS": "personal", "COPILOT_CUSTOM_INSTRUCTIONS_DIRS": "personal",
+        }, clear=True), mock.patch.object(grade.subprocess, "run", side_effect=fake_run):
+            Path(source, "config.json").write_text("// Copilot state\n" + json.dumps(state))
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("ok", ""))
+
+    def test_invalid_copilot_config_never_exposes_its_contents(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home, mock.patch.dict(
+            os.environ, {"COPILOT_HOME": source}, clear=True
+        ):
+            config = Path(source, "config.json")
+            for raw in (b'private\xff', b'{"token":"private"', b'[]', b'{"lastLoggedInUser":"private"}'):
+                with self.subTest(raw=raw):
+                    config.write_bytes(raw)
+                    with self.assertRaisesRegex(RuntimeError, "^Cannot read Copilot config.json$"):
+                        CLIENTS["copilot"].environment(Path(home), None, [])
+            config.unlink()
+            config.mkdir()
+            with self.assertRaisesRegex(RuntimeError, "^Cannot read Copilot config.json$"):
+                CLIENTS["copilot"].environment(Path(home), None, [])
+            self.assertFalse(Path(home, "config.json").exists())
+
+    def test_codespaces_keeps_saved_copilot_login_unless_overridden(self):
+        account = {"lastLoggedInUser": {"host": "https://github.com", "login": "tester"}}
+        for token, overrides, saved in (
+            ("ghu_test", {}, True), ("ghs_test", {"GH_TOKEN": ""}, True),
+            ("ghu_test", {"CODESPACES": "false"}, False), ("github_pat_test", {}, False),
+            ("ghs_test", {"GH_TOKEN": "explicit"}, False), ("ghu_test", {"COPILOT_GITHUB_TOKEN": "explicit"}, False),
+        ):
+            with self.subTest(token=token, overrides=overrides), tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home:
+                Path(source, "config.json").write_text(json.dumps(account))
+                env = {"COPILOT_HOME": source, "CODESPACES": "true", "GITHUB_TOKEN": token, **overrides}
+                with mock.patch.dict(os.environ, env, clear=True):
+                    CLIENTS["copilot"].environment(Path(home), None, [])
+                self.assertEqual(Path(home, "config.json").exists(), saved)
+
+    def test_copilot_token_needs_no_saved_account(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as home, mock.patch.dict(
+            os.environ, {"COPILOT_HOME": source, "GH_TOKEN": "explicit"}, clear=True
+        ):
+            Path(source, "config.json").write_text("not JSON")
+            env = CLIENTS["copilot"].environment(Path(home), None, [])
+            self.assertEqual(env["GH_TOKEN"], "explicit")
+            self.assertFalse(Path(home, "config.json").exists())
+
+    def test_copilot_auth_failure_is_not_a_bad_reply_or_cached(self):
+        events = lines({"type": "assistant.message", "data": {"content": '{"results":[{}]}'}},
+                       {"type": "result", "exitCode": 1})
+        failed = subprocess.CompletedProcess([], 1, "\n".join(events), "Error: Authentication failed\nsecret")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"COPILOT_HOME": d}, clear=True), \
+                mock.patch.object(grade.subprocess, "run", return_value=failed):
+            with self.assertRaisesRegex(RuntimeError, "^judge failed: copilot: Authentication failed$"):
+                grade.call_judge("p", "gpt-x", Path(d))
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_copilot_truncated_event_does_not_hide_failure(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            run_cli.return_value = subprocess.CompletedProcess([], 1, '{"type":', "Authentication failed: private")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Authentication failed"))
+            events = lines({"type": "assistant.message", "data": {"content": "Rate limit"}},
+                           {"type": "session.error", "data": {"message": "Authentication failed: private"}})
+            run_cli.return_value = subprocess.CompletedProcess([], 1, "\n".join(events) + '\n{"type":"result",', "")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Authentication failed"))
+            run_cli.return_value = subprocess.CompletedProcess([], 0, '{"type":', "")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Invalid event output"))
+
+    def test_copilot_diagnostics_do_not_include_credentials(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            for message, cause in (
+                ("No authentication information found.", "Authentication failed"),
+                ("Classic Personal Access Tokens (ghp_) are not supported by Copilot.", "Classic tokens are not supported"),
+                ("connect ECONNREFUSED", "Connection failed"),
+            ):
+                with self.subTest(message=message):
+                    run_cli.return_value = subprocess.CompletedProcess([], 1, "", message + " private")
+                    self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: " + cause))
+
+    def test_copilot_error_ignores_words_in_judge_evidence(self):
+        reply = {"type": "assistant.message", "data": {"content": "The example mentions a rate limit"}}
+        error = {"type": "session.error", "data": {"message": "Model not available: private"}}
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            for events, stderr in ((lines(reply, error), ""), (lines(reply), "Model not available: private")):
+                with self.subTest(stderr=stderr):
+                    run_cli.return_value = subprocess.CompletedProcess([], 1, "\n".join(events), stderr)
+                    self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Model not available"))
+
     def test_gemini_judge_runs_through_agy(self):
         done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
         hooks = []
@@ -370,8 +470,9 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(called.call_args.args[0][0], "agy")
             done.stdout = json.dumps({"status": "ERROR", "error": "no quota"})
             self.assertEqual(grade.ask_judge("p", "gemini-x"), ("", "no quota"))
-            done.stdout = ""
-            grade.ask_judge("p", "gpt-x")
+            done.stdout = json.dumps({"type": "session.error", "data": {"message": "Model not available: private"}})
+            with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}):
+                self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Model not available"))
             self.assertEqual(called.call_args.args[0][0], "copilot")
         hook = hooks[0]["no-tools"]["PreToolUse"][0]
         self.assertEqual(hook["matcher"], "*")

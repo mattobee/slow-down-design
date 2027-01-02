@@ -35,7 +35,7 @@ Runs use your signed-in account on each client, and the judges use your GitHub C
 | --- | --- | --- |
 | Claude Code | `--plugin-dir`, with hooks | No user settings, memory, CLAUDE.md or MCP servers |
 | Pi | `--skill` for each skill | No user skills, extensions, context files or sessions |
-| GitHub Copilot CLI | `--plugin-dir`, with commands | An empty `COPILOT_HOME` for each run |
+| GitHub Copilot CLI | `--plugin-dir`, with commands | A fresh `COPILOT_HOME` with only the account name and host for keychain sign-in |
 | Codex | Skills copied into an empty `CODEX_HOME` | Only the sign-in file is copied in, and deleted after the run |
 
 Each run starts in a new folder outside any git repository, with only the case's input files. The agent's plugin copy leaves out the evals, so it can't read the assertions.
@@ -82,6 +82,8 @@ Give each object a `text` that says what it checks in plain words, for example:
 ## Judge
 
 `gpt-6.2-sol` grades Claude Code's runs and `claude-opus-5.5` grades the rest, so no model grades its own family's work. If you change a client's model, check that still holds. Use `--judge-model` to change the judge for every client, or `--model-for CLIENT=MODEL` for one.
+
+Copilot judges use the same isolated home as Copilot runs. If your sign-in isn't in the system keychain, set `COPILOT_GITHUB_TOKEN` in your environment. The harness doesn't copy tokens from your Copilot config. After fixing sign-in, rerun `grade.py` on the saved iteration. You don't need to rerun the agents.
 
 The judge sees the prompt, what the agent wrote and did, and the files it changed. It isn't told the arm or the client, and skill names are hidden.
 

@@ -156,6 +156,26 @@ class Pi(Client):
         return finish(steps, model, usage, error)
 
 
+def copilot_account(config):
+    try:
+        # Copilot prefixes its JSON with // comments.
+        text = config.read_text(encoding="utf-8")
+        state = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
+        if not isinstance(state, dict):
+            raise ValueError
+        user = state.get("lastLoggedInUser")
+        if user is None:
+            return None
+        if not isinstance(user, dict) or not all(isinstance(user.get(k), str) for k in ("host", "login")):
+            raise ValueError
+        return {k: user[k] for k in ("host", "login")}
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, RecursionError):
+        # The harness logs repr(error), which can include the bytes that failed to decode.
+        raise RuntimeError("Cannot read Copilot config.json") from None
+
+
 class Copilot(Client):
     name = "copilot"
     default_model = "gpt-6.2-sol"
@@ -172,7 +192,17 @@ class Copilot(Client):
 
     def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
-        env["COPILOT_HOME"] = str(home)  # sign-in comes from the system keychain, not this folder
+        env.pop("COPILOT_SKILLS_DIRS", None)
+        env.pop("COPILOT_CUSTOM_INSTRUCTIONS_DIRS", None)
+        # The keychain holds the token, but Copilot needs to know which account to ask for.
+        config = Path(env.get("COPILOT_HOME") or Path.home() / ".copilot") / "config.json"
+        token = env.get("GITHUB_TOKEN", "")
+        codespaces_token = env.get("CODESPACES") == "true" and token.startswith(("ghu_", "ghs_"))
+        if not env.get("COPILOT_GITHUB_TOKEN") and not env.get("GH_TOKEN") and (not token or codespaces_token):
+            account = copilot_account(config)
+            if account:
+                (Path(home) / "config.json").write_text(json.dumps({"lastLoggedInUser": account}))
+        env["COPILOT_HOME"] = str(home)
         return env
 
     def parse(self, lines, cwd):

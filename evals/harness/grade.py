@@ -24,6 +24,7 @@ import tempfile
 import threading
 from pathlib import Path
 
+from clients import CLIENTS
 from run import fixture_files
 
 REPO = Path(__file__).resolve().parents[2]
@@ -258,16 +259,41 @@ def ask_judge(prompt, model):
             return (reply.get("response") or "", "") if ok else ("", reply.get("error") or str(reply.get("status")))
         proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
                                "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
-                              cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
-    content, error = "", ""
-    for line in proc.stdout.splitlines():
-        if line.startswith("{"):
-            event = json.loads(line)
-            if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
-                content = event["data"]["content"]
-            elif event["type"] == "session.error":
-                error = (event.get("data") or {}).get("message", "")
-    return content, error
+                              cwd=work, env=CLIENTS["copilot"].environment(home, None, []),
+                              capture_output=True, text=True, timeout=600)
+    events = [line for line in proc.stdout.splitlines() if line.startswith("{")]
+    try:
+        record = CLIENTS["copilot"].parse(events, work)
+    except json.JSONDecodeError:
+        # A partial event invalidates the reply, not the errors Copilot already reported.
+        diagnostic = proc.stderr.lower()
+        for line in events:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("type") != "session.error" or event.get("agentId"):
+                continue
+            data = event.get("data")
+            if isinstance(data, dict) and isinstance(data.get("message"), str):
+                diagnostic += "\n" + data["message"].lower()
+        fallback = "copilot: Invalid event output"
+    else:
+        if not proc.returncode and not record["error"]:
+            return record["reply"], ""
+        diagnostic = ((record["error"] or "") + "\n" + proc.stderr).lower()
+        fallback = "copilot session failed"
+    # Diagnostics go into grading.json. Don't copy raw CLI output or credentials.
+    if "classic personal access token" in diagnostic or "classic pat" in diagnostic:
+        return "", "copilot: Classic tokens are not supported"
+    if "no authentication information found" in diagnostic:
+        return "", "copilot: Authentication failed"
+    if any(code in diagnostic for code in ("econnrefused", "econnreset", "etimedout", "enotfound")):
+        return "", "copilot: Connection failed"
+    for cause in ("Authentication failed", "Permission denied", "Rate limit", "Quota exceeded", "Model not available"):
+        if cause.lower() in diagnostic:
+            return "", f"copilot: {cause}"
+    return "", f"copilot exit {proc.returncode}" if proc.returncode else fallback
 
 
 def call_judge(prompt, model, cache_dir):
@@ -278,6 +304,9 @@ def call_judge(prompt, model, cache_dir):
     last = None
     for _ in range(2):
         content, error = ask_judge(prompt, model)
+        if error:
+            last = f"judge failed: {error}"
+            continue
         match = re.search(r"\{.*\}", content, re.S)
         try:
             result = json.loads(match.group(0))
@@ -291,7 +320,7 @@ def call_judge(prompt, model, cache_dir):
             os.replace(partial, cached)
             return result
         except (AttributeError, ValueError) as ex:
-            last = f"judge failed: {error}" if error and not content else f"unreadable judge reply: {content[:200]!r} ({ex})"
+            last = f"unreadable judge reply: {content[:200]!r} ({ex})"
     raise RuntimeError(last)
 
 
