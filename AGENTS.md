@@ -16,7 +16,7 @@ When changing a skill or plugin behaviour, read [PRODUCT.md](PRODUCT.md).
 - `ai.opencode/`: the OpenCode V2 plugin for the skills and `/slow-design wait|auto`, with its tests. Run them with `npm test`.
 - `dev.pi/`: the Pi extension for `/slow-design wait|auto`, with its tests. Run them with `npm test`.
 - `package.json`: the Pi package manifest, published to npm as `@mattobee/slow-design` so it appears in the [Pi package gallery](https://pi.dev/packages). Pi only reads it from the root, so it cannot go in `dev.pi/`. Its `files` list controls what gets published.
-- `evals/`: each skill's evals in `evals/<skill-name>/`, kept out of `skills/` so they are not installed with the skills, and the harness that runs them against several agent clients. See `evals/README.md`.
+- `evals/`: each skill's evals in `evals/<skill-name>/`, kept out of `skills/` so they are not installed with the skills, and the files that prepare them for SkillEvaluator. See `evals/README.md`.
 - `scripts/slow-design-mode.sh`: the `/slow-design wait|auto` hook, shared by Claude Code and Codex. `npm test` covers it too.
 - `scripts/slow-design-statusline.sh`: prints `[SLOW DESIGN]` for Claude Code's status line while the session is set to wait.
 - `.claude-plugin/`, `.codex-plugin/`, `.github/plugin/`, `.agents/plugins/`: manifests and marketplaces for individual agents.
@@ -30,8 +30,8 @@ When changing a skill or plugin behaviour, read [PRODUCT.md](PRODUCT.md).
 - Trigger evals live in `evals/<skill-name>/train_queries.json` and `validation_queries.json`, in the format from [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions). A query may add `files`, the input files to put in the agent's folder, as in `evals.json`. Run each query 3 times. Tune the description against train failures only. A description passes when at least 80% of validation queries pass and no more than 10% of should-not-trigger queries fire.
 - Output-quality evals live in `evals/<skill-name>/evals.json`, with any input files under `evals/<skill-name>/files/`, in the format from [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills).
 - Write each assertion so it makes sense without the others or the skill. Name what it refers to ("The line naming the design system component also says why it was picked", not "The same line says why"), and describe the skill's sections in plain words rather than by their headings.
-- Run output-quality evals with the harness in `evals/`, which covers Claude Code, Pi, GitHub Copilot CLI and Codex. See `evals/README.md`. Prefer a scripted assertion (an object with a `type`) to a string whenever the property can be checked mechanically.
-- `evals.json` may add three fields to the agentskills.io format: a top-level `control_instruction`, the one-line instruction for the control arm, a per-case `checks` (think-before-designing) listing which design checks apply, and a per-case `subagents`, set to `true` when the agent needs to be able to start subagents.
+- Run output-quality evals with NVIDIA SkillEvaluator, with and without the skill. See `evals/README.md`. Prefer a scripted assertion (an object with a `type`) to a string whenever the property can be checked mechanically.
+- Use `checks.applies` in think-before-designing cases to mark when to check for design notes before edits. Mark cases that need a client with subagents with `subagents: true`.
 
 ## README
 
@@ -94,8 +94,8 @@ python3 scripts/check-versions.py
 # The Pi extension and slow design script tests pass
 npm test --silent >/dev/null 2>&1 || echo "Pi extension or slow design script tests failed"
 
-# The eval harness tests pass
-python3 -m unittest discover evals/harness >/dev/null 2>&1 || echo "eval harness tests failed"
+# With evals/requirements.txt installed, the eval tests and SkillEvaluator validation pass
+python3 -m unittest discover evals >/dev/null 2>&1 || echo "eval tests failed"
 
 # Every skill's frontmatter name matches its directory and its description fits in 1024 characters
 python3 scripts/check-skill-frontmatter.py

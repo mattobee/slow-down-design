@@ -52,12 +52,16 @@ jobs:
           node-version: 24
       - run: npm test
 
-  harness:
-    name: Harness tests
+  evals:
+    name: Eval tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: python3 -m unittest discover evals/harness
+      - run: python3 -m venv "$RUNNER_TEMP/evals"
+      - run: |
+          source "$RUNNER_TEMP/evals/bin/activate"
+          python -m pip install -r evals/requirements.txt
+          python -m unittest discover evals
 
   skill-frontmatter:
     name: Skill frontmatter
