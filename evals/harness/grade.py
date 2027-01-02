@@ -24,6 +24,7 @@ import tempfile
 import threading
 from pathlib import Path
 
+from clients import CLIENTS
 from run import fixture_files
 
 REPO = Path(__file__).resolve().parents[2]
@@ -258,16 +259,21 @@ def ask_judge(prompt, model):
             return (reply.get("response") or "", "") if ok else ("", reply.get("error") or str(reply.get("status")))
         proc = subprocess.run(["copilot", "--model", model, "-p", prompt, "--output-format", "json", "--no-custom-instructions",
                                "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
-                              cwd=work, env={**os.environ, "COPILOT_HOME": home}, capture_output=True, text=True, timeout=600)
-    content, error = "", ""
-    for line in proc.stdout.splitlines():
-        if line.startswith("{"):
-            event = json.loads(line)
-            if event["type"] == "assistant.message" and (event.get("data") or {}).get("content"):
-                content = event["data"]["content"]
-            elif event["type"] == "session.error":
-                error = (event.get("data") or {}).get("message", "")
-    return content, error
+                              cwd=work, env=CLIENTS["copilot"].environment(home, None, []),
+                              capture_output=True, text=True, timeout=600)
+    if not proc.returncode:
+        events = [line for line in proc.stdout.splitlines() if line.startswith("{")]
+        record = CLIENTS["copilot"].parse(events, work)
+        if not record["error"]:
+            return record["reply"], ""
+        diagnostic = record["error"].lower()
+    else:
+        diagnostic = (proc.stderr + "\n" + proc.stdout).lower()
+    # Diagnostics go into grading.json. Don't copy raw CLI output or credentials.
+    for cause in ("Authentication failed", "Permission denied", "Rate limit", "Quota exceeded", "Model not available"):
+        if cause.lower() in diagnostic:
+            return "", f"copilot: {cause}"
+    return "", f"copilot exit {proc.returncode}" if proc.returncode else "copilot session failed"
 
 
 def call_judge(prompt, model, cache_dir):
@@ -278,6 +284,9 @@ def call_judge(prompt, model, cache_dir):
     last = None
     for _ in range(2):
         content, error = ask_judge(prompt, model)
+        if error:
+            last = f"judge failed: {error}"
+            continue
         match = re.search(r"\{.*\}", content, re.S)
         try:
             result = json.loads(match.group(0))
@@ -291,7 +300,7 @@ def call_judge(prompt, model, cache_dir):
             os.replace(partial, cached)
             return result
         except (AttributeError, ValueError) as ex:
-            last = f"judge failed: {error}" if error and not content else f"unreadable judge reply: {content[:200]!r} ({ex})"
+            last = f"unreadable judge reply: {content[:200]!r} ({ex})"
     raise RuntimeError(last)
 
 

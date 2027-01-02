@@ -172,7 +172,18 @@ class Copilot(Client):
 
     def environment(self, home, bundle, skills, subagents=False):
         env = super().environment(home, bundle, skills)
-        env["COPILOT_HOME"] = str(home)  # sign-in comes from the system keychain, not this folder
+        env.pop("COPILOT_SKILLS_DIRS", None)
+        env.pop("COPILOT_CUSTOM_INSTRUCTIONS_DIRS", None)
+        # The keychain holds the token, but Copilot needs to know which account to ask for.
+        config = Path(env.get("COPILOT_HOME") or Path.home() / ".copilot") / "config.json"
+        if not any(env.get(k) for k in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")) and config.is_file():
+            # Copilot prefixes its JSON with // comments.
+            state = json.loads(re.sub(r"^\s*//.*$", "", config.read_text(), flags=re.M))
+            user = state.get("lastLoggedInUser") or {}
+            if isinstance(user, dict) and all(isinstance(user.get(k), str) for k in ("host", "login")):
+                account = {k: user[k] for k in ("host", "login")}
+                (Path(home) / "config.json").write_text(json.dumps({"lastLoggedInUser": account}))
+        env["COPILOT_HOME"] = str(home)
         return env
 
     def parse(self, lines, cwd):
