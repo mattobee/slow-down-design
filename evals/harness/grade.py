@@ -262,15 +262,27 @@ def ask_judge(prompt, model):
                               cwd=work, env=CLIENTS["copilot"].environment(home, None, []),
                               capture_output=True, text=True, timeout=600)
     events = [line for line in proc.stdout.splitlines() if line.startswith("{")]
-    record = CLIENTS["copilot"].parse(events, work)
-    if not proc.returncode and not record["error"]:
-        return record["reply"], ""
-    diagnostic = ((record["error"] or "") + "\n" + proc.stderr).lower()
+    try:
+        record = CLIENTS["copilot"].parse(events, work)
+    except json.JSONDecodeError:
+        diagnostic = proc.stderr.lower()
+        fallback = "copilot: Invalid event output"
+    else:
+        if not proc.returncode and not record["error"]:
+            return record["reply"], ""
+        diagnostic = ((record["error"] or "") + "\n" + proc.stderr).lower()
+        fallback = "copilot session failed"
     # Diagnostics go into grading.json. Don't copy raw CLI output or credentials.
+    if "classic personal access token" in diagnostic or "classic pat" in diagnostic:
+        return "", "copilot: Classic tokens are not supported"
+    if "no authentication information found" in diagnostic:
+        return "", "copilot: Authentication failed"
+    if any(code in diagnostic for code in ("econnrefused", "econnreset", "etimedout", "enotfound")):
+        return "", "copilot: Connection failed"
     for cause in ("Authentication failed", "Permission denied", "Rate limit", "Quota exceeded", "Model not available"):
         if cause.lower() in diagnostic:
             return "", f"copilot: {cause}"
-    return "", f"copilot exit {proc.returncode}" if proc.returncode else "copilot session failed"
+    return "", f"copilot exit {proc.returncode}" if proc.returncode else fallback
 
 
 def call_judge(prompt, model, cache_dir):

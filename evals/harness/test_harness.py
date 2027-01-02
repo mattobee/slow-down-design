@@ -426,6 +426,24 @@ class CheckTest(unittest.TestCase):
                 grade.call_judge("p", "gpt-x", Path(d))
             self.assertEqual(list(Path(d).iterdir()), [])
 
+    def test_copilot_truncated_event_does_not_hide_failure(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            run_cli.return_value = subprocess.CompletedProcess([], 1, '{"type":', "Authentication failed: private")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Authentication failed"))
+            run_cli.return_value = subprocess.CompletedProcess([], 0, '{"type":', "")
+            self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Invalid event output"))
+
+    def test_copilot_diagnostics_do_not_include_credentials(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            for message, cause in (
+                ("No authentication information found.", "Authentication failed"),
+                ("Classic Personal Access Tokens (ghp_) are not supported by Copilot.", "Classic tokens are not supported"),
+                ("connect ECONNREFUSED", "Connection failed"),
+            ):
+                with self.subTest(message=message):
+                    run_cli.return_value = subprocess.CompletedProcess([], 1, "", message + " private")
+                    self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: " + cause))
+
     def test_copilot_error_ignores_words_in_judge_evidence(self):
         reply = {"type": "assistant.message", "data": {"content": "The example mentions a rate limit"}}
         error = {"type": "session.error", "data": {"message": "Model not available: private"}}
