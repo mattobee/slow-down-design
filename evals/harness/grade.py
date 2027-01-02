@@ -261,14 +261,11 @@ def ask_judge(prompt, model):
                                "--disable-builtin-mcps", "--no-auto-update", "--available-tools", ""],
                               cwd=work, env=CLIENTS["copilot"].environment(home, None, []),
                               capture_output=True, text=True, timeout=600)
-    if not proc.returncode:
-        events = [line for line in proc.stdout.splitlines() if line.startswith("{")]
-        record = CLIENTS["copilot"].parse(events, work)
-        if not record["error"]:
-            return record["reply"], ""
-        diagnostic = record["error"].lower()
-    else:
-        diagnostic = (proc.stderr + "\n" + proc.stdout).lower()
+    events = [line for line in proc.stdout.splitlines() if line.startswith("{")]
+    record = CLIENTS["copilot"].parse(events, work)
+    if not proc.returncode and not record["error"]:
+        return record["reply"], ""
+    diagnostic = ((record["error"] or "") + "\n" + proc.stderr).lower()
     # Diagnostics go into grading.json. Don't copy raw CLI output or credentials.
     for cause in ("Authentication failed", "Permission denied", "Rate limit", "Quota exceeded", "Model not available"):
         if cause.lower() in diagnostic:

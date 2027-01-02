@@ -412,6 +412,15 @@ class CheckTest(unittest.TestCase):
                 grade.call_judge("p", "gpt-x", Path(d))
             self.assertEqual(list(Path(d).iterdir()), [])
 
+    def test_copilot_error_ignores_words_in_judge_evidence(self):
+        reply = {"type": "assistant.message", "data": {"content": "The example mentions a rate limit"}}
+        error = {"type": "session.error", "data": {"message": "Model not available: private"}}
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "explicit"}), mock.patch.object(grade.subprocess, "run") as run_cli:
+            for events, stderr in ((lines(reply, error), ""), (lines(reply), "Model not available: private")):
+                with self.subTest(stderr=stderr):
+                    run_cli.return_value = subprocess.CompletedProcess([], 1, "\n".join(events), stderr)
+                    self.assertEqual(grade.ask_judge("p", "gpt-x"), ("", "copilot: Model not available"))
+
     def test_gemini_judge_runs_through_agy(self):
         done = mock.Mock(stdout=json.dumps({"status": "SUCCESS", "response": '{"results": []}'}), stderr="", returncode=0)
         hooks = []
